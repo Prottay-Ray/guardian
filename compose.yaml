@@ -55,8 +55,6 @@ services:
       GUARDIAN_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
       # Only because this runs on one computer without HTTPS.
       GUARDIAN_COOKIE_SECURE: "false"
-      # The console passes on the address of the browser.
-      GUARDIAN_FORWARD_HEADERS_STRATEGY: native
     # Your services load their flows from here.
     ports:
       - "127.0.0.1:${GUARDIAN_SERVER_PORT:-8080}:8080"
