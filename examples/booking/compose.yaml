@@ -19,7 +19,7 @@ x-service: &service
 services:
   # Creates the services, their credentials and the flow at the first start.
   booking-setup:
-    image: python:3.14-alpine
+    image: python:3.15-alpine
     entrypoint: ["python", "/example/setup.py"]
     environment:
       GUARDIAN_SERVER_URL: http://guardian-server:8080
