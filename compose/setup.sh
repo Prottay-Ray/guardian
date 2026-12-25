@@ -9,9 +9,14 @@ create() {
   fi
 }
 
-create GUARDIAN_DB_PASSWORD "$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')"
+# Only letters and digits, so that a double-click selects all of it. Without the ones that look alike.
+password() {
+  tr -dc 'a-km-zA-HJ-NP-Z2-9' < /dev/urandom | head -c "$1"
+}
+
+create GUARDIAN_DB_PASSWORD "$(password 32)"
 create GUARDIAN_MASTER_KEY "$(head -c 32 /dev/urandom | base64)"
-create GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD "$(head -c 12 /dev/urandom | base64 | tr '+/' '-_')"
+create GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD "$(password 20)"
 
 # guardian-server runs as this user. PostgreSQL reads its password as root.
 chown 10001 ./*
