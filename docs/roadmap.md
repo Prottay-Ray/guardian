@@ -32,6 +32,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | Multi-factor sign-in for local passwords | With single sign-on, the identity provider does this better. Local accounts then remain for emergencies |
 | Violations of all services in the console | Teams already have a place for metrics and logs, and Guardian delivers both. A second one would need storage and a retention policy |
 | Allowed networks for single stages, for example for a payment webhook | The application or its gateway already checks who calls a webhook, and a signature is stronger than an address |
+| Examples that are kept with a flow and run as tests | Trying out a flow comes first. Its use will show what is worth keeping |
 | Notifications | Alerts belong into the monitoring that a company already has |
 | A library of flow templates | The booking example and import cover the start. Which templates help will show in use |
 | Merging edits that conflict | A conflict is always reported, and rare with small teams per flow |
@@ -48,6 +49,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | One cookie for each flow instead of one for all | With `CLIENT`, the cookie is the only copy of a run. In a shared cookie, parallel responses of two flows would overwrite each other |
 | Allowed networks of the console are set in the deployment, those of a service in the console | A mistake in the console could otherwise lock out everyone who could correct it |
 | Every stage has a time limit, and a run ends after 30 days at the latest | Nothing stays in Redis forever, and an application does not have to know every old version of a flow. What has to be remembered for longer belongs in the database of the application |
+| Agents get tokens that only work for the MCP server, with at most the rights of an Editor | A token that also worked for the REST API could do everything that the tools leave out |
 | An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
 | Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |
 | OSV-Scanner checks dependencies in every repository, and actions are pinned to a commit | One tool for Gradle, npm and images, which needs no account |
