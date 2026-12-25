@@ -157,7 +157,9 @@ Paid
 | Use a value of the first request in the second one | [Pass values on](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on) |
 | Answer blocked requests in your own way, for example with a redirect | [Answer blocked requests](https://github.com/Prottay-Ray/guardian-java-sdk#answer-blocked-requests) |
 | Let a flow cover several services | [Several services in one flow](https://github.com/Prottay-Ray/guardian-java-sdk#several-services-in-one-flow) |
-| Make sure that a payment counts exactly once | [Use Redis](https://github.com/Prottay-Ray/guardian-java-sdk#use-redis), and the [booking example](../examples/booking/README.md#try-to-pay-twice) |
+| Make sure that a payment counts exactly once | [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md), and the [booking example](../examples/booking/README.md#try-to-pay-twice) |
+| Test your application without a Guardian server | [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk#test-your-application) |
+| Protect the runs of users who sign in | [Let a run belong to its user](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/users.md) |
 | Run Guardian for your company | [Guardian in production](production.md) |
 
 ## If something does not work

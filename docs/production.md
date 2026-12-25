@@ -93,7 +93,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 
 Only stages with `SERVER` storage use it. Use `SERVER` for steps that must count exactly once, such as a payment, and `CLIENT` for everything else. **Never use `SERVER` for the first stage of a public flow.** Everybody can call it as often as they like, and each call would take room in your Redis. The console warns about it.
 
-A run of the booking example takes about 2 KB. It grows with the values that your application stores in it, which can have 16 KB at most. So 100,000 users who are between two such stages at the same time need about 200 MB. The README of the SDK has [the settings and the rights](https://github.com/Prottay-Ray/guardian-java-sdk#use-redis) of the Redis user.
+A run of the booking example takes about 2 KB. It grows with the values that your application stores in it, which can have 16 KB at most. So 100,000 users who are between two such stages at the same time need about 200 MB. [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md) has the settings of this Redis and the rights of its user.
 
 ## 6. Introduce a flow
 

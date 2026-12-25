@@ -44,7 +44,7 @@ These alerts know nothing about the Redis for runs itself. Watch it like any dat
 
 In Grafana, choose **Dashboards → New → Import**, upload [dashboard.json](dashboard.json) and choose your Prometheus.
 
-**Before you change a flow from `MONITOR` to `ENFORCE`,** choose the flow and a time with normal traffic, and look at **Would be blocked**. These requests would fail. **Where requests are refused** shows the stage and the reason. [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk#see-what-guardian-does) explains each reason.
+**Before you change a flow from `MONITOR` to `ENFORCE`,** choose the flow and a time with normal traffic, and look at **Would be blocked**. These requests would fail. **Where requests are refused** shows the stage and the reason. [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md) explains each reason.
 
 ## Test
 
