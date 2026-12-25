@@ -1,6 +1,6 @@
 # Start Guardian on your computer
 
-This starts guardian-server, the console, PostgreSQL and Redis with one command. It is for trying Guardian out, not for production.
+This starts guardian-server, the console, PostgreSQL and Redis with one command. It is for trying Guardian out, not for production. To see a flow at work first, start the [booking example](../examples/booking/README.md) instead, which includes all of this.
 
 You need Git and a current version of Docker, which includes Compose.
 

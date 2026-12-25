@@ -1,51 +1,53 @@
 # Status
 
-Updated on 25 December 2026, round 2. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 25 December 2026, round 3. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
 | Part | State |
 |---|---|
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, container image, and delivery of the configuration to SDKs |
-| guardian-console | All of the above in the browser except allowed networks, and a guide from the empty installation to the first published flow |
-| guardian-java-sdk | Loads the configuration and keeps it up to date, on Spring Boot 3.5 and 4. **No request is checked yet** |
-| guardian | Starts server and console with one command ([quickstart](quickstart.md)). README, specification, roadmap |
+| guardian-console | All of the above in the browser, a guide from the empty installation to the first published flow, and everything to paste into a service |
+| guardian-java-sdk | **Blocks requests that break a flow**, on Spring Boot 3.5 and 4, for flows whose runs are in the cookie. Runs in Redis (`SERVER`) and lookups are not built yet |
+| guardian | Starts everything with one command. The [booking example](../examples/booking/README.md) shows a flow across two services |
 
-**The newest console does not fit the newest server yet.** The server renamed `contextStoragePolicy` to `storagePolicy`, and the console still sends the old name, which the server does not know. Until the console follows, flows cannot be built with the `main` branches of both.
+**With `CLIENT` storage, an old cookie can repeat a stage.** This is by design, and critical steps need `SERVER`. Until the SDK supports it, Guardian cannot protect a payment completely.
 
-## Round 1: finished and reviewed
+## Round 2: finished and reviewed
 
 | Repository | Result | How it was reviewed |
 |---|---|---|
-| guardian-server | Data model and API without the known gaps, storage policy for the whole run, times from when a version takes effect, allowed networks, trusted proxies, image, CI, OpenAPI document | Read the migrations and the main changes, ran the image |
-| guardian-console | First steps, storage with what it makes certain, phones, clearer messages, image without root | Used in the browser from the empty installation to a published flow, in light and dark. The access lists, services and users pages were not reviewed again |
-| guardian-java-sdk | All decisions, signed loading and refreshing of the configuration | Read the decisions and the main classes. Not used in an application yet |
+| guardian-java-sdk | Rules of a flow, encrypted cookie, `FlowContext`, monitoring, start from a saved file | Read the code. Used in the booking example with a real guardian-server: order, price check, context between services, `MONITOR`, a changed cookie and unusual paths |
+| guardian-console | New API of the server, allowed networks, SDK configuration to paste, legend below the canvas | Read the code of the new pages. Used in the browser: locked a running service out through its allowed networks, and saw that it kept its last flows |
+| guardian-server | Two warnings about old cookies, no setting without an audience, and a measurement of the delivery | Read the changes and the proposal |
 
-**The most important result:** the SDK's search through random flows showed that the first design let an old cookie pay twice. The specification has the corrected one, section J.
+**Found in the review, and given back:**
 
-## In progress: round 2
+- A user with a run of an older version could pass a stage that only the new version has. The SDK closes this first.
+- A run could live forever, so no old version could ever go away. A run now ends after 30 days at the latest.
+- The delivery to SDKs did not scale: 72.6 MB for each instance after every change, with 5,000 versions. Settings and versions are now separate.
+
+## In progress: round 3
 
 | Repository | Task |
 |---|---|
-| guardian-server | Two warnings about old cookies, measuring how the delivery grows with old versions, audit log, connected instances, metrics. Then proposals for the MCP server and single sign-on |
-| guardian-console | Adapt to the new API, allowed networks, and from a new service straight to a working SDK configuration |
-| guardian-java-sdk | Rules of a flow (step 2) and requests with the cookie, without Redis (step 3). This ends with the first blocked request |
+| guardian-server | New delivery contract, limit of 30 days, then audit log, connected instances and metrics. Proposals for the MCP server and single sign-on |
+| guardian-console | Accessibility review against WCAG 2.2 AA, end-to-end tests in CI, a better first view of a flow, and a design for trying out a flow |
+| guardian-java-sdk | The gap above, requests with Redis (step 4) with proofs for "exactly once" and for load, and the new delivery contract |
 
 ## Next
 
-1. Review round 2: read the changes, run the checks, use the features.
-2. Decide about the MCP server and single sign-on from the proposals of the server.
-3. `guardian`: the guide to the first blocked request and the sample services, as soon as step 3 of the SDK is reviewed. Then production guides, Helm chart and the document about compatible versions.
-4. SDK: requests with Redis (step 4), lookups (step 5), operation (step 6).
+1. Review round 3. When the SDK supports `SERVER`, use it for the stage *Pay* of the example, and test there that an old cookie cannot pay twice.
+2. Decide about the MCP server and single sign-on from the proposals of the server, and about trying out a flow from the one of the console.
+3. `guardian`: a guide to connect the first service of one's own, production guides, Helm chart and the document about compatible versions.
+4. SDK: lookups (step 5), operation (step 6).
 5. Server: MCP server, single sign-on, trying out expressions, export and import. Console: the pages for them.
 
 ## Found and not fixed yet
 
-- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The sample services and the end-to-end tests of the console need guardian-server. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
-- **The quickstart has not been run from GitHub.** Docker cannot build from a private repository without a token, so it was tested with local copies of the sources. It has to be run again exactly as written when the repositories are public.
+- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
+- **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
-- An SDK loads every version that was ever published, so the delivery only grows. The server measures what that costs, before the contract is fixed.
-- A test of the console that builds a flow with the mouse failed once, for an unknown reason.
 - Upgrading an installation with real data to the new migrations was tested only with sample data.
 
 ## How the work is organised

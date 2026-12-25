@@ -19,7 +19,7 @@ flowchart LR
 
 It is for teams with several backend services who want to protect multi-step processes such as checkouts, sign-ups and approvals. Guardian is not a workflow engine: your applications keep running their own business logic, and Guardian decides whether a request may reach it.
 
-> **Not released yet.** guardian-server and guardian-console work. The Java SDK, which enforces the flows, is being built. [docs/status.md](docs/status.md) says what works today.
+> **Not released yet.** You can build, publish and enforce flows whose runs are kept in the cookie. Runs in Redis, which critical steps need, are being built in the Java SDK. [docs/status.md](docs/status.md) says what works today.
 
 ## The parts
 
@@ -35,15 +35,21 @@ It is for teams with several backend services who want to protect multi-step pro
 ```bash
 git clone https://github.com/Prottay-Ray/guardian.git
 cd guardian
-docker compose up --detach --wait
-docker compose logs setup
+docker compose --file examples/booking/compose.yaml up --detach --wait
 ```
 
-The last command shows the address and the password for the first sign-in. [The guide](docs/quickstart.md) has the details.
+This starts Guardian with two small services that share a flow. The first start builds everything and takes several minutes. Then try to pay for a booking that does not exist:
+
+```bash
+curl --json '{"bookingId": "1", "amount": 40}' http://localhost:8082/payments
+```
+
+Guardian blocks the request before it reaches the payment service. [The example](examples/booking/README.md) goes on from there, and [this guide](docs/quickstart.md) starts Guardian without the example.
 
 ## Documentation
 
-- [Start Guardian on your computer](docs/quickstart.md)
+- [Booking example](examples/booking/README.md): two services, one flow, and requests that are blocked
+- [Start Guardian on your computer](docs/quickstart.md), without the example
 - [Specification](docs/specification.md): the concepts and rules of Guardian
 - [Roadmap](docs/roadmap.md): what the first release contains, and what it leaves out
 - [Status](docs/status.md): what works today
