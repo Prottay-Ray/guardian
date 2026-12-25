@@ -1,16 +1,16 @@
 # Status
 
-Updated on 25 December 2026, round 4. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 26 December 2026, round 5. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example: guardian-server `f10a536`, guardian-console `983cb7a`, guardian-java-sdk `294bbac`.
+Tested together with the booking example: guardian-server `5a68507`, guardian-console `a1643b1`, guardian-java-sdk `f5fee8f`.
 
 | Part | State |
 |---|---|
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
-| guardian-console | Everything except single sign-on, which is only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
-| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests |
+| guardian-console | Everything that the server offers, with single sign-on. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
+| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests. A test module, so that applications test their flows without a server |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services, with a payment provider that has no cookie. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
 
 ## Round 3: finished and reviewed
@@ -36,23 +36,24 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The dashboard and the alerts use the metrics, see below |
 | guardian-java-sdk `294bbac` | A run belongs to its signed-in user, and limits for every message in the log | Read all code that decides about the owner. A stolen cookie does not work for another user, a lookup never gives a run away, and a stranger does not learn that a run is busy. Nobody has used it in an application with a real sign-in yet |
 | guardian-console `983cb7a` | Tokens of coding agents, and naming the agent in the history | Used it with the real server: created a token, connected with it, published to Development, was refused for Production, saw the name of the agent in the history and the audit log, and revoked it. The commands for Claude Code, Codex and Cursor were read, not run |
-| guardian-server `cfaa8d0` | Stays fast while many people check and try flows, clean answers when Redis is down, a readable audit log | Read the code that limits the work, and repeated the overload with 1 CPU and 768 MB: 144 expensive tries in 15 seconds, while other requests took at most 0.12 seconds. Without PostgreSQL, a request still waits 30 seconds, see below |
+| guardian-server `cfaa8d0` | Stays fast while many people check and try flows, clean answers when Redis is down, a readable audit log | Read the code that limits the work, and repeated the overload with 1 CPU and 768 MB: 144 expensive tries in 15 seconds, while other requests took at most 0.12 seconds. Without PostgreSQL, a request still waited 30 seconds. `5a68507` corrects that |
+| guardian-server `5a68507` | Short waits while PostgreSQL is down | Read the code, and repeated overload and outages with 1 CPU and 768 MB: 503 after 3 seconds, no stack trace, and others wait at most 0.08 seconds under overload. After PostgreSQL was back, it took 7 seconds until requests worked again |
+| guardian-console `a1643b1` | Single sign-on, a busy server, a clearer audit log, hints about lookups | Ran its tests of single sign-on with a real Keycloak and the production image: all passed. Looked at the pages in light, dark and on a phone. The notices about a busy server only from the report |
+| guardian-java-sdk `f5fee8f` | A module to test applications without guardian-server, a shorter README | Read the module, and wrote the tests of the payment service in the booking example with it. They worked at the first attempt, in 2 seconds |
 
-## In progress: round 4
+## In progress: round 5
 
 | Repository | Task |
 |---|---|
-| guardian-server | Short waits while PostgreSQL is down. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
-| guardian-console | Single sign-on, and what to do when the server is busy |
-| guardian-java-sdk | Testing an application without guardian-server |
+| guardian-server | First: the file of a flow for tests, different names for all stages of a version, lookups when trying out a flow. Then what operators need: Redis with TLS, the end of a key rotation, updates that can be undone, several instances, and how many services one server can serve |
+| guardian-console | Firefox and Safari, and the way of somebody who is new. Then what the server adds |
+| guardian-java-sdk | A rare race that can damage a cookie, attacks on the SDK, the public API before 1.0, and everything for the publication except publishing |
 
 ## Next
 
-1. Review the rest of round 4.
-2. Measure how many services one guardian-server can serve.
-3. guardian-server exports a flow as the file that tests of applications read. The SDK defines the file.
-4. Server and console: sign-in of agents in the browser (OAuth), import of a flow, and the review of all emails.
-5. The five reviews with fresh eyes, before the release.
+1. Review round 5. Then correct [Operations](operations.md): going back after an update, and the master key.
+2. Server and console: import of a flow, sign-in of agents in the browser (OAuth), and the review of all emails.
+3. The five reviews with fresh eyes, before the release.
 
 ## How the guides were tested
 
@@ -63,7 +64,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 
 ## Found and not fixed yet
 
-- With PostgreSQL down, every request that needs it waits 30 seconds for its 503. Given to guardian-server.
+- When an application completes an asynchronous request on a thread of its own, a cookie can very rarely be damaged. Seen once, in CI. Given to guardian-java-sdk.
 - The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
 - Nobody can see whether an old master key is still needed. Given to guardian-server.
