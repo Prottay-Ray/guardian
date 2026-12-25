@@ -20,7 +20,11 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 | guardian-java-sdk | Settle the 25 decisions, project setup and checks, and step 1: load and refresh the configuration | Started |
 | guardian | Specification, roadmap, status, README, contributing, security and changelog documents, `compose.yaml` with a smoke test, CI | Done |
 
-**Reviewed so far:** the migrations V6 to V9 of guardian-server with its data model, access lists, validation rules, password links and image, by reading them and by running the image. The reports of all three developers are still open, and nothing of the console and the SDK has been accepted yet.
+**Reviewed so far,** before the reports of the developers:
+
+- guardian-server: the migrations V6 to V9 with the data model, access lists, validation rules, password links and the image. Good, with three notes sent: audiences as an array or a table, expired password links in Redis, and how many emails "Forgot password" can send.
+- guardian-console: the way from an empty installation to a published flow, used in the browser. Good, with small notes sent. Everything else is still to be reviewed.
+- guardian-java-sdk: only read in part.
 
 **Decided during this round:** a run with `CLIENT` storage never touches Redis, and an installation can limit networks. Sections F, I and J of the [specification](specification.md) have the design. The developers continue with it after their first task:
 
