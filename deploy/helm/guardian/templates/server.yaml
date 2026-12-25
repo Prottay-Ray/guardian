@@ -209,4 +209,8 @@ spec:
   endpoints:
     - port: metrics
       path: /metrics
+      # The alerts and the dashboard in deploy/monitoring look for this name.
+      relabelings:
+        - targetLabel: job
+          replacement: guardian-server
 {{- end }}
