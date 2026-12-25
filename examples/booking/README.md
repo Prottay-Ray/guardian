@@ -127,7 +127,8 @@ The dashboard is at <http://localhost:3001>. Send some requests from above again
 | [PaymentController.java](payment-service/src/main/java/io/github/prottayray/guardian/example/payment/PaymentController.java) | Has no check at all, and still nobody can pay the wrong amount |
 | [ProviderAuthentication.java](payment-service/src/main/java/io/github/prottayray/guardian/example/payment/ProviderAuthentication.java) | Makes sure that only the payment provider reports a payment, before Guardian sees the request |
 | [application.properties](booking-service/src/main/resources/application.properties) | Everything that a service needs to know about Guardian |
-| [flow.json](flow.json) | The flow, as the console shows it |
+| [flow.json](flow.json) | The flow, as the console shows it. The tests use the same file |
+| [PaymentFlowTest.java](payment-service/src/test/java/io/github/prottayray/guardian/example/payment/PaymentFlowTest.java) | Tests the payment service in the middle of the flow, without guardian-server, Redis or the booking service |
 | [setup.py](setup.py) | Creates the services, credentials and the flow through the API, instead of by hand in the console |
 
 The booking service uses Spring Boot 4 and the payment service Spring Boot 3.5. They never call each other. The browser carries the run, or a reference to it, from one to the other in an encrypted cookie. So both must have the same key, use the same Redis and be reachable under the same host name.
@@ -165,4 +166,10 @@ Add `--volumes` to also delete the flow, the accounts and the secrets.
 
 ## Test
 
-`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, sends messages of the payment provider, stops Redis in between, checks the metrics in Prometheus, and removes everything again.
+[PaymentFlowTest](payment-service/src/test/java/io/github/prottayray/guardian/example/payment/PaymentFlowTest.java) shows how you test your own services: its users have already booked, and it takes two seconds. [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk#test-your-application) explains it. To run it, you need Java 17 and the SDK in your local Maven repository, as in [Protect your first service](../../docs/connect-a-service.md). In this folder:
+
+```bash
+./gradlew test
+```
+
+`./test.sh` runs these tests in Docker. Then it starts the example as a separate project, walks through the flow in both modes, tries to pay twice, sends messages of the payment provider, stops Redis in between, checks the metrics in Prometheus, and removes everything again.

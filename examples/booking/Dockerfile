@@ -9,6 +9,10 @@ COPY --from=sdk /root/.m2/repository/io/github/prottayray /root/.m2/repository/i
 COPY . .
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --quiet bootJar
 
+# Only built with --target tests, which test.sh does.
+FROM build AS tests
+RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon test
+
 FROM eclipse-temurin:17-jre-noble
 COPY --from=build /example/*-service/build/libs/*.jar /
 USER 10001

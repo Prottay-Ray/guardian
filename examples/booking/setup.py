@@ -24,7 +24,8 @@ ADMIN_PASSWORD = Path("/secrets/GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD")
 # Has one folder for each service. Its files are named like the properties of the SDK.
 PROPERTIES = Path("/guardian")
 SERVICES = ["booking-service", "payment-service"]
-FLOW_NAME = "Booking"
+# The tests of payment-service use the same file.
+FLOW = json.loads(Path(__file__).with_name("flow.json").read_text())
 
 
 class Guardian:
@@ -81,13 +82,13 @@ def create_example(guardian):
 
 
 def publish_flow(guardian, project_id, service_ids, environment_id):
-    graph = json.loads(Path(__file__).with_name("flow.json").read_text())
+    graph = {key: FLOW[key] for key in ("contextPropagationEnabled", "stages", "connectors")}
     for index, stage in enumerate(graph["stages"]):
         stage["serviceId"] = service_ids[stage.pop("service")]
         stage["type"] = "API"
         stage["positionX"] = 0
         stage["positionY"] = index * 200
-    session = guardian.post("/editor-sessions", {"projectId": project_id, "name": FLOW_NAME})
+    session = guardian.post("/editor-sessions", {"projectId": project_id, "name": FLOW["name"]})
     session = guardian.put(
         f"/editor-sessions/{session['id']}/graph", {"editRevision": session["editRevision"], "graph": graph}
     )
@@ -108,7 +109,7 @@ def wait_until(effective_at):
 
 def change_mode(guardian, mode):
     environment_id = development(guardian)
-    flow = guardian.get(f"/flows?name={FLOW_NAME}")["items"][0]
+    flow = guardian.get(f"/flows?name={FLOW['name']}")["items"][0]
     setting = next(it for it in flow["settings"] if it["environmentId"] == environment_id)
     guardian.put(
         f"/flows/{flow['id']}/environments/{environment_id}/settings/{setting['id']}",

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Starts Guardian and the two services as a separate project, and walks through the flow as a browser would. Checks
-# what is blocked in ENFORCE and what only is reported in MONITOR. Removes everything it started.
+# what is blocked in ENFORCE and what only is reported in MONITOR. Before that, runs the tests that the payment service
+# has of its own. Removes everything it started.
 # Settings, such as the sources of the images, come from the environment or from the file in COMPOSE_ENV_FILES.
 set -eu
 
@@ -109,6 +110,10 @@ change_mode() {
 }
 
 trap clean_up EXIT
+docker build --target tests --build-context \
+  "guardian-java-sdk=${GUARDIAN_JAVA_SDK_SOURCE:-https://github.com/Prottay-Ray/guardian-java-sdk.git#main}" . \
+  >"$work/tests" 2>&1 || { tail -40 "$work/tests" >&2; exit 1; }
+echo "The tests of the payment service pass without guardian-server"
 docker compose --profile monitoring down --volumes >/dev/null 2>&1
 docker compose up --detach --wait --wait-timeout 300 booking-service payment-service guardian-console prometheus >"$work/start" 2>&1 ||
   { tail -20 "$work/start" >&2; fail "The example did not start"; }

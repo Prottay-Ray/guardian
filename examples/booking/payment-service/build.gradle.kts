@@ -21,6 +21,14 @@ dependencies {
     implementation("io.lettuce:lettuce-core")
     implementation(platform("io.netty:netty-bom:4.1.137.Final"))
     implementation("io.projectreactor:reactor-core:3.8.7")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("io.github.prottayray:guardian-spring-boot-test:1.0.0-SNAPSHOT")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.bootJar {
