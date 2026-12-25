@@ -47,7 +47,8 @@ change_mode() {
 
 trap clean_up EXIT
 docker compose down --volumes >/dev/null 2>&1
-docker compose up --detach --wait --wait-timeout 300 >/dev/null 2>&1 || fail "The example did not start"
+docker compose up --detach --wait --wait-timeout 300 >"$work/start" 2>&1 ||
+  { tail -20 "$work/start" >&2; fail "The example did not start"; }
 
 new_browser
 expect 409 "Pay without a booking" "$payments" '{"bookingId":"unknown","amount":40}'

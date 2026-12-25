@@ -33,7 +33,8 @@ post() {
 }
 
 start() {
-  docker compose up --detach --wait --wait-timeout 120 >/dev/null 2>&1 || fail "Guardian did not start"
+  output=$(docker compose up --detach --wait --wait-timeout 120 2>&1) ||
+    { echo "$output" | tail -20 >&2; fail "Guardian did not start"; }
 }
 
 sign_in() {
