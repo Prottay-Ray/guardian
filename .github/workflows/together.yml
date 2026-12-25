@@ -1,0 +1,58 @@
+name: Everything together
+
+# Builds the newest sources of all four repositories, and tests that they fit together.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # The other repositories change without a push to this one.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the other repositories can be read
+        id: access
+        run: .github/can_read_repositories.sh
+        env:
+          # The token of the workflow is enough once the repositories are public.
+          GH_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN || github.token }}
+          HAS_OWN_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN != '' }}
+      - name: Get the sources
+        if: steps.access.outputs.available == 'true'
+        run: |
+          gh auth setup-git
+          for repository in guardian-server guardian-console guardian-java-sdk; do
+            git clone --quiet --depth 1 "https://github.com/Prottay-Ray/$repository.git" "$RUNNER_TEMP/$repository"
+            echo "$repository $(git -C "$RUNNER_TEMP/$repository" rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          {
+            echo "GUARDIAN_SERVER_SOURCE=$RUNNER_TEMP/guardian-server"
+            echo "GUARDIAN_CONSOLE_SOURCE=$RUNNER_TEMP/guardian-console"
+            echo "GUARDIAN_JAVA_SDK_SOURCE=$RUNNER_TEMP/guardian-java-sdk"
+          } >>"$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN || github.token }}
+      - name: Build the images
+        if: steps.access.outputs.available == 'true'
+        run: docker compose --file examples/booking/compose.yaml build
+      - name: Test compose.yaml
+        if: steps.access.outputs.available == 'true'
+        run: ./compose/smoke-test.sh
+      - name: Test the booking example
+        if: steps.access.outputs.available == 'true'
+        run: ./examples/booking/test.sh

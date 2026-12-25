@@ -23,7 +23,7 @@ jobs:
       - name: Check that all links between documents lead somewhere
         run: python3 .github/check_links.py
       - name: Check the scripts
-        run: shellcheck compose/*.sh examples/booking/test.sh
+        run: shellcheck compose/*.sh examples/booking/test.sh .github/*.sh
       - name: Check the compose files
         run: |
           docker compose config --quiet
