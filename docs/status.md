@@ -1,14 +1,14 @@
 # Status
 
-Updated on 26 December 2026, round 5. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 26 December 2026, round 6. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example: guardian-server `5a68507`, guardian-console `a1643b1`, guardian-java-sdk `f5fee8f`.
+Tested together with the booking example: guardian-server `c794350`, guardian-console `e2df2a4`, guardian-java-sdk `1ffeb0a`.
 
 | Part | State |
 |---|---|
-| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
+| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, export of a flow for tests, Redis with TLS and Sentinel, replacing the master key, updates that can be undone, and a container image |
 | guardian-console | Everything that the server offers, with single sign-on. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
 | guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests. A test module, so that applications test their flows without a server |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services, with a payment provider that has no cookie. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
@@ -41,37 +41,41 @@ Tested together with the booking example: guardian-server `5a68507`, guardian-co
 | guardian-console `a1643b1` | Single sign-on, a busy server, a clearer audit log, hints about lookups | Ran its tests of single sign-on with a real Keycloak and the production image: all passed. Looked at the pages in light, dark and on a phone. The notices about a busy server only from the report |
 | guardian-java-sdk `f5fee8f` | A module to test applications without guardian-server, a shorter README | Read the module, and wrote the tests of the payment service in the booking example with it. They worked at the first attempt, in 2 seconds |
 
-## In progress: round 5
+## Round 5: finished and reviewed
+
+| Repository | Result | How it was reviewed |
+|---|---|---|
+| guardian-server `c794350` | Export of a flow file, unique names of stages, lookups when trying out, Redis with TLS, few rights and Sentinel, the end of a key rotation, updates that can be undone, several instances, sizing | Read the code for Redis, keys and migrations. Created data with the release before, updated, went back and updated again, with signed requests of a service at each step: nothing was refused. Replaced the master key, and removed it too early on purpose: the server does not start and says why. A flow that was exported runs in the tests of the payment service. Tried five lookups. Several instances, Sentinel and the measurements only from the report |
+| guardian-console `e2df2a4` | Firefox and WebKit, clearer words for newcomers, download for tests, lookups when trying out | Read the code, and used the download and the audit log in light and on a dark phone. The other browsers only from the report. Nobody has tried a real Safari |
+| guardian-java-sdk `1ffeb0a` | The rare race is fixed, ways around a flow are closed, the public API is settled, and the publication is prepared | Read the fix, the attacks and the workflow. The whole booking example passes. Nothing was uploaded to Maven Central |
+
+## In progress: round 6
 
 | Repository | Task |
 |---|---|
-| guardian-server | First: the file of a flow for tests, different names for all stages of a version, lookups when trying out a flow. Then what operators need: Redis with TLS, the end of a key rotation, updates that can be undone, several instances, and how many services one server can serve |
-| guardian-console | Firefox and Safari, and the way of somebody who is new. Then what the server adds |
-| guardian-java-sdk | A rare race that can damage a cookie, attacks on the SDK, the public API before 1.0, and everything for the publication except publishing |
+| guardian-server | Import of a flow file, sign-in of coding agents in the browser (OAuth), the review of all emails |
+| guardian-console | Speed in Safari, a view of the master keys, a page for when single sign-on is down. Then import, and the page to agree to an agent |
+| guardian-java-sdk | The group `io.github.prottay-ray`, a gap in lookups, proof under load, and applications that differ from the example |
 
 ## Next
 
-1. Review round 5. Then correct [Operations](operations.md): going back after an update, and the master key.
-2. Server and console: import of a flow, sign-in of agents in the browser (OAuth), and the review of all emails.
-3. The five reviews with fresh eyes, before the release.
+1. Review round 6. Then change the group of the SDK in the example and the guides here, and describe the master keys with the console.
+2. The five reviews with fresh eyes, before the release.
 
 ## How the guides were tested
 
 - [Protect your first service](connect-a-service.md): done in a browser with a new application from Spring Initializr, on other ports. From the empty installation to the first blocked request took about 4 minutes
-- [Operations](operations.md): a backup was restored to another database, and a service signed in there with its old secret. The shared key was replaced in the three steps, with a cookie from before. guardian-server started with a second master key, but no credential was moved to it.
+- [Operations](operations.md): a backup was restored to another database, and a service signed in there with its old secret. The shared key was replaced in the three steps, with a cookie from before. The master key was replaced in the four steps while a service kept its secret. After an update with data, the release before was started again, and everybody could go on
 - [Monitoring](../deploy/monitoring/README.md): the dashboard was used in Grafana 13 with about 5,000 requests of the booking example, in light and dark. With Redis stopped, `GuardianCannotUseRedis` fired in Prometheus after two minutes. The other alerts are only tested with invented numbers, and none was sent to anybody through an Alertmanager
-- [Helm chart](../deploy/helm/guardian/README.md): installed on Kubernetes 1.32 in Docker, in a namespace that enforces the *restricted* level. No request failed during an update. HTTPS and an external PostgreSQL with certificates were not tried
+- [Helm chart](../deploy/helm/guardian/README.md): installed on Kubernetes 1.32 in Docker, in a namespace that enforces the *restricted* level. No request failed during an update. PostgreSQL and Redis there only accept TLS, with a certificate authority of their own. HTTPS of the ingress and Sentinel were not tried
 
 ## Found and not fixed yet
 
-- When an application completes an asynchronous request on a thread of its own, a cookie can very rarely be damaged. Seen once, in CI. Given to guardian-java-sdk.
-- The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
-- guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
-- Nobody can see whether an old master key is still needed. Given to guardian-server.
+- When one stage finds its run with a lookup and the matcher of another stage fails, for example because the body cannot be read, the request can pass as the first stage. With a cookie it is blocked. Given to guardian-java-sdk.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
-- Upgrading an installation with real data to the new migrations was tested only with sample data.
+- An update was tested with sample data and between two states of development, because there is no release yet.
 
 ## How the work is organised
 
