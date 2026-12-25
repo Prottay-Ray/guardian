@@ -11,7 +11,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
 | guardian-console | Everything except the tokens of coding agents and single sign-on, which are only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
 | guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). Metrics, health, and a listener for refused requests |
-| guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md) |
+| guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
 
 ## Round 3: finished and reviewed
 
@@ -33,7 +33,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-server `d5464d7` | Single sign-on with OpenID Connect | Read all code that decides whose account it is, and that starts, confirms and ends a session. The developer tested with a real Keycloak. Nobody has used it in the console yet, nor with another provider |
 | guardian-server `f10a536` | Unknown fields are refused | Repeated the misspelled request that was accepted before: 400, with the name of the field |
 | guardian-console `4f6d57a` | Trying out a flow fits the server | Used it with the real server: a wrong amount shows both values, and "Run after it" works |
-| guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The metrics have not been looked at in a real Prometheus yet |
+| guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The dashboard and the alerts use the metrics, see below |
 
 ## In progress: round 4
 
@@ -42,7 +42,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-server | Stay responsive when many people try out flows, clean errors, names and versions in the audit log. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
 | guardian-console | The page for tokens of coding agents, and naming the agent in the history. Then single sign-on |
 | guardian-java-sdk | The owner of a run, and limits for the rest of the log. Then testing an application without guardian-server |
-| guardian | Dashboard and alerts for the metrics, a webhook in the booking example |
+| guardian | A webhook in the booking example |
 
 ## Next
 
@@ -54,7 +54,8 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 ## How the guides were tested
 
 - [Protect your first service](connect-a-service.md): done in a browser with a new application from Spring Initializr, on other ports. From the empty installation to the first blocked request took about 4 minutes
-- [Operations](operations.md): a backup was restored to another database, and a service signed in there with its old secret. The shared key was replaced in the three steps, with a cookie from before. guardian-server started with a second master key, but no credential was moved to it. The alerts have not been tried with a Prometheus
+- [Operations](operations.md): a backup was restored to another database, and a service signed in there with its old secret. The shared key was replaced in the three steps, with a cookie from before. guardian-server started with a second master key, but no credential was moved to it.
+- [Monitoring](../deploy/monitoring/README.md): the dashboard was used in Grafana 13 with about 5,000 requests of the booking example, in light and dark. With Redis stopped, `GuardianCannotUseRedis` fired in Prometheus after two minutes. The other alerts are only tested with invented numbers, and none was sent to anybody through an Alertmanager
 - [Helm chart](../deploy/helm/guardian/README.md): installed on Kubernetes 1.32 in Docker, in a namespace that enforces the *restricted* level. No request failed during an update. HTTPS and an external PostgreSQL with certificates were not tried
 
 ## Found and not fixed yet
