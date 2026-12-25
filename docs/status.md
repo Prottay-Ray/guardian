@@ -4,13 +4,13 @@ Updated on 25 December 2026, round 4. [roadmap.md](roadmap.md) says what 1.0 con
 
 ## What works today
 
-Tested together with the booking example: guardian-server `90860e5`, guardian-console `189ab27`, guardian-java-sdk `1db3396`.
+Tested together with the booking example: guardian-server `f10a536`, guardian-console `4f6d57a`, guardian-java-sdk `335cc85`.
 
 | Part | State |
 |---|---|
-| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, and a container image |
-| guardian-console | Everything except the tokens of coding agents, which are only in the API so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
-| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). Metrics are missing |
+| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
+| guardian-console | Everything except the tokens of coding agents and single sign-on, which are only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
+| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). Metrics, health, and a listener for refused requests |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md) |
 
 ## Round 3: finished and reviewed
@@ -27,22 +27,27 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 |---|---|---|
 | guardian-server `32aa137` | Warning about a first stage in Redis, MCP server with tokens | Read the code that enforces the limits, and attacked it with the token of an administrator: all operations of the API, Production, hidden projects, a token only for reading, revoked tokens, broken messages and too many requests. Nothing got past the limits. The developer let Codex write and publish a flow. Claude Code only connected |
 | guardian-console `7c60923` | Connected instances, audit log | Used the audit log and the instances, and read the code of the audit log. The warning about instances that a list of networks locks out only from the report |
-| guardian-server `4f57928` | Trying out a flow | Compared the results with what the SDK does in ten cases, and overloaded it. The results are right, the overload is below |
-| guardian-console `e84b61e` | Trying out a flow | Used it in the browser with the real server. It does not fit the server yet, see below |
+| guardian-server `4f57928` | Trying out a flow | Compared the results with what the SDK does in ten cases, and overloaded it. The results are right. The overload is not fixed yet, see below |
+| guardian-console `e84b61e` | Trying out a flow | Used it in the browser with the real server. It did not fit the server, which `4f6d57a` corrects |
 | guardian-java-sdk `effec5a` | Lookups, and cases that server and SDK share | Read the decision and all code that searches, checks and stores. The tests were not repeated, and the booking example has no webhook yet |
+| guardian-server `d5464d7` | Single sign-on with OpenID Connect | Read all code that decides whose account it is, and that starts, confirms and ends a session. The developer tested with a real Keycloak. Nobody has used it in the console yet, nor with another provider |
+| guardian-server `f10a536` | Unknown fields are refused | Repeated the misspelled request that was accepted before: 400, with the name of the field |
+| guardian-console `4f6d57a` | Trying out a flow fits the server | Used it with the real server: a wrong amount shows both values, and "Run after it" works |
+| guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The metrics have not been looked at in a real Prometheus yet |
 
 ## In progress: round 4
 
 | Repository | Task |
 |---|---|
-| guardian-server | What the review found (below), lookups when trying out a flow, then single sign-on |
-| guardian-console | What the review found (below), then the page for tokens of coding agents |
-| guardian-java-sdk | Metrics, health and events. Then the owner of a run, and testing an application without guardian-server |
+| guardian-server | Stay responsive when many people try out flows, clean errors, names and versions in the audit log. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
+| guardian-console | The page for tokens of coding agents, and naming the agent in the history. Then single sign-on |
+| guardian-java-sdk | The owner of a run, and limits for the rest of the log. Then testing an application without guardian-server |
+| guardian | Dashboard and alerts for the metrics, a webhook in the booking example |
 
 ## Next
 
 1. Review the rest of round 4.
-2. `guardian`: a dashboard for the metrics, once the SDK has its own as well. How many services one guardian-server can serve has to be measured.
+2. Measure how many services one guardian-server can serve.
 3. Server and console: sign-in of agents in the browser (OAuth), export and import of a flow, and the review of all emails.
 4. The five reviews with fresh eyes, before the release.
 
@@ -54,17 +59,12 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 
 ## Found and not fixed yet
 
-- **The audit log of the console cannot be opened once somebody has created a token for a coding agent.** It does not know the new kind of entry. Given to guardian-console, to be fixed first.
-- **The API ignores a misspelled field.** Publishing with `audienceIDs` instead of `audienceIds` was accepted, and enforced the flow for the whole environment. Given to guardian-server.
 - **Many expensive tries at once slow down the server for everybody.** With 1 CPU and 768 MB, 40 at once left 9 of 80 answered, and other requests waited up to 12.5 seconds. It recovers by itself. Given to guardian-server.
-- **Trying out a flow in the console does not say which condition failed, and the tab "Run after it" loses the page.** The console still expects an older form of the answer, and its tests use a fake one. Given to guardian-console.
 - The MCP server answers a broken message in the earlier protocol with a stack trace. It needs a valid token. Given to guardian-server.
 - The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
 - The history of a flow names only the person, also when their agent published. Given to guardian-console.
-- The console image does not pass on `/mcp` yet. Given to guardian-console.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
 - Nobody can see whether an old master key is still needed. Given to guardian-server.
-- Behind a load balancer, the console image needs a hand-made nginx setting to see the real address of a person. Given to guardian-console.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
