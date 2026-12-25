@@ -33,7 +33,7 @@ Updated on 25 December 2026, round 3. [roadmap.md](roadmap.md) says what 1.0 con
 |---|---|
 | guardian-server | New delivery contract and the limit of 30 days are pushed: a start loads 1.4 MB instead of 72.6 MB. Then audit log, connected instances and metrics. Proposals for the MCP server and single sign-on |
 | guardian-console | Accessibility review against WCAG 2.2 AA, end-to-end tests in CI, a better first view of a flow, and a design for trying out a flow |
-| guardian-java-sdk | The gap above is closed and pushed, but not reviewed yet. Then the new delivery contract, and requests with Redis (step 4) with proofs for "exactly once" and for load |
+| guardian-java-sdk | The gap above is closed. Now the new delivery contract, and requests with Redis (step 4) with proofs for "exactly once" and for load |
 
 ## Next
 
