@@ -27,7 +27,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 |---|---|---|
 | guardian-server `32aa137` | Warning about a first stage in Redis, MCP server with tokens | Read the code that enforces the limits, and attacked it with the token of an administrator: all operations of the API, Production, hidden projects, a token only for reading, revoked tokens, broken messages and too many requests. Nothing got past the limits. The developer let Codex write and publish a flow. Claude Code only connected |
 | guardian-console `7c60923` | Connected instances, audit log | Used the audit log and the instances, and read the code of the audit log. The warning about instances that a list of networks locks out only from the report |
-| guardian-server `4f57928` | Trying out a flow | Compared the results with what the SDK does in ten cases, and overloaded it. The results are right. The overload is not fixed yet, see below |
+| guardian-server `4f57928` | Trying out a flow | Compared the results with what the SDK does in ten cases, and overloaded it. The results are right. `cfaa8d0` corrects the overload |
 | guardian-console `e84b61e` | Trying out a flow | Used it in the browser with the real server. It did not fit the server, which `4f6d57a` corrects |
 | guardian-java-sdk `effec5a` | Lookups, and cases that server and SDK share | Read the decision and all code that searches, checks and stores. The booking example has a webhook now: it finds its run, and a wrong amount, an unknown payment and a repeated message are blocked |
 | guardian-server `d5464d7` | Single sign-on with OpenID Connect | Read all code that decides whose account it is, and that starts, confirms and ends a session. The developer tested with a real Keycloak. Nobody has used it in the console yet, nor with another provider |
@@ -36,12 +36,13 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The dashboard and the alerts use the metrics, see below |
 | guardian-java-sdk `294bbac` | A run belongs to its signed-in user, and limits for every message in the log | Read all code that decides about the owner. A stolen cookie does not work for another user, a lookup never gives a run away, and a stranger does not learn that a run is busy. Nobody has used it in an application with a real sign-in yet |
 | guardian-console `983cb7a` | Tokens of coding agents, and naming the agent in the history | Used it with the real server: created a token, connected with it, published to Development, was refused for Production, saw the name of the agent in the history and the audit log, and revoked it. The commands for Claude Code, Codex and Cursor were read, not run |
+| guardian-server `cfaa8d0` | Stays fast while many people check and try flows, clean answers when Redis is down, a readable audit log | Read the code that limits the work, and repeated the overload with 1 CPU and 768 MB: 144 expensive tries in 15 seconds, while other requests took at most 0.12 seconds. Without PostgreSQL, a request still waits 30 seconds, see below |
 
 ## In progress: round 4
 
 | Repository | Task |
 |---|---|
-| guardian-server | Stay responsive when many people try out flows, clean errors, names and versions in the audit log. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
+| guardian-server | Short waits while PostgreSQL is down. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
 | guardian-console | Single sign-on, and what to do when the server is busy |
 | guardian-java-sdk | Testing an application without guardian-server |
 
@@ -62,8 +63,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 
 ## Found and not fixed yet
 
-- **Many expensive tries at once slow down the server for everybody.** With 1 CPU and 768 MB, 40 at once left 9 of 80 answered, and other requests waited up to 12.5 seconds. It recovers by itself. Given to guardian-server.
-- The MCP server answers a broken message in the earlier protocol with a stack trace. It needs a valid token. Given to guardian-server.
+- With PostgreSQL down, every request that needs it waits 30 seconds for its 503. Given to guardian-server.
 - The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
 - Nobody can see whether an old master key is still needed. Given to guardian-server.
