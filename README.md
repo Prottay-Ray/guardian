@@ -53,7 +53,8 @@ Guardian blocks the request before it reaches the payment service. [The example]
 - [Protect your first service](docs/connect-a-service.md): connect your own Spring Boot application in ten minutes
 - [Architecture](docs/architecture.md): the parts, what happens when one fails, and who has to trust whom
 - [Guardian in production](docs/production.md), with a [Helm chart](deploy/helm/guardian/README.md)
-- [Operations](docs/operations.md): monitoring, backup, updates, new keys, and what to do when something is wrong
+- [Monitoring](deploy/monitoring/README.md): a Grafana dashboard and alerts for Prometheus
+- [Operations](docs/operations.md): backup, updates, new keys, and what to do when something is wrong
 - [Specification](docs/specification.md): the concepts and rules of Guardian
 - [Roadmap](docs/roadmap.md): what the first release contains, and what it leaves out
 - [Status](docs/status.md): what works today

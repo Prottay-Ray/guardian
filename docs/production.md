@@ -109,6 +109,6 @@ A run of the booking example takes about 2 KB. It grows with the values that you
 - [ ] A second administrator exists
 - [ ] The audit log shows the real addresses of people, and not the one of the load balancer
 - [ ] `/metrics` cannot be reached from outside
-- [ ] Your monitoring collects [these metrics](operations.md#monitoring), and an alert has reached somebody
+- [ ] Your monitoring has the [alerts of Guardian](../deploy/monitoring/README.md), and one of them has reached somebody
 - [ ] A service was restarted while guardian-server was stopped, and it started
 - [ ] Everybody who is on call knows [how to switch a flow off](operations.md#when-a-flow-blocks-the-wrong-requests)

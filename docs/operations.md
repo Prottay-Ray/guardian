@@ -32,19 +32,18 @@ Look at the log of your service first. Guardian writes one clear line for each p
 
 ## Monitoring
 
-guardian-server serves metrics for Prometheus on the port in `GUARDIAN_METRICS_PORT`. [Its README](https://github.com/Prottay-Ray/guardian-server#metrics) lists them. These alerts are a good start:
+[deploy/monitoring](../deploy/monitoring/README.md) has alerts for Prometheus and a dashboard for Grafana, and explains how to collect the metrics of guardian-server and of your services.
 
-| Alert | Expression | What it means |
-|---|---|---|
-| Guardian is down | `absent(up{job="guardian-server"} == 1)` | Nobody can change flows, and new instances of services depend on their saved flows. Your users notice nothing |
-| Requests fail | `sum(rate(http_server_requests_seconds_count{job="guardian-server", status=~"5.."}[5m])) > 0.1` | Usually PostgreSQL or Redis |
-| Services are refused | `sum by (reason) (increase(guardian_sdk_rejections_total[15m])) > 0` | A service has a wrong or revoked credential, or somebody tries to get in |
-| Somebody tries passwords | `sum(increase(guardian_sign_ins_total{result="rejected"}[15m])) > 0` | Look into the audit log for the address |
-| The database is too slow | `max(hikaricp_connections_pending) > 0` for 5 minutes | Requests wait for a connection |
+Two alerts mean that your users have a problem now:
 
-Also watch the Redis for runs like any database that your application depends on: whether it answers, how much memory is free, and whether the replica follows. When it is full, stages with `SERVER` storage are blocked.
+| Alert | What to do |
+|---|---|
+| `GuardianCannotUseRedis` | Check the Redis for runs, and the network between it and the service. Until it is back, enforced stages with `SERVER` storage answer 503. Everything else works |
+| `GuardianDoesNotSaveRuns` | Look into the log of the service. Usually Redis answered too late, or a cookie would have been too large |
 
-For blocked requests, search the log of your services for `Flow "` and `blocked a request`. The SDK has no metrics yet.
+`GuardianBlocksManyRequests` needs a decision. Look at **Where requests are refused** in the dashboard. If the flow no longer fits the application, set it to `MONITOR` in the console, which takes effect within 30 seconds, and correct it in a new version.
+
+All others can wait until the morning, because running services do not need guardian-server.
 
 ## Backup and restore
 
