@@ -9,7 +9,7 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, email, and delivery of the configuration to SDKs |
 | guardian-console | All of the above in the browser |
 | guardian-java-sdk | Nothing yet. Flows can be published, but no request is checked |
-| guardian | README, specification and roadmap |
+| guardian | Starts server and console with one command ([quickstart](quickstart.md)). README, specification, roadmap |
 
 ## In progress: round 1
 
@@ -18,11 +18,13 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 | guardian-server | Shared foundation (CI, container image, documents). Review of the data model and API, and the known gaps. Validation changes from the decisions of the SDK | Started |
 | guardian-console | Use every screen as a customer, editor and administrator, and improve what hurts most. Shared foundation | Started |
 | guardian-java-sdk | Settle the 25 decisions, project setup and checks, and step 1: load and refresh the configuration | Started |
-| guardian | Specification, roadmap, status, first README | Done |
+| guardian | Specification, roadmap, status, README, contributing, security and changelog documents, `compose.yaml` with a smoke test, CI | Done |
+
+**Reviewed so far:** the migrations V6 to V9 of guardian-server with its data model, access lists, validation rules, password links and image, by reading them and by running the image. The reports of all three developers are still open, and nothing of the console and the SDK has been accepted yet.
 
 **Decided during this round:** a run with `CLIENT` storage never touches Redis, and an installation can limit networks. Sections F, I and J of the [specification](specification.md) have the design. The developers continue with it after their first task:
 
-- guardian-server: rename the storage policy, limit the TTL of `CLIENT` stages to 24 hours, and add allowed networks
+- guardian-server: rename the storage policy and limit the TTL of `CLIENT` stages to 24 hours. Then deliver from when a version takes effect and which one was used before, because the SDK waits for it. Then allowed networks
 - guardian-java-sdk: change decisions 3, 14, 18, 19, 20, 21 and 24, and make Redis optional
 - guardian-console: explain at the choice of the storage what each one guarantees
 
@@ -33,12 +35,14 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 3. Server: storage policy and allowed networks, then audit log, metrics and connected instances. Then the design of the MCP server, single sign-on, trying out expressions, export and import.
 4. Console: adapt to the API, then connect a service from start to end, and the pages for the new server features.
 5. SDK: flow rules without Spring (step 2), then requests with Redis (step 3).
-6. `guardian`: contributing, security and changelog documents, `compose.yaml` as soon as the server has an image, then the guide and the sample services with the SDK.
+6. `guardian`: the guide to the first blocked request and the sample services, as soon as the SDK can check requests. Then production guides, Helm chart and the document about compatible versions.
 
 ## Found and not fixed yet
 
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The sample services and the end-to-end tests of the console need guardian-server. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
-- An SDK that starts just after a publication would use the new version before other services know it (decision 5 of the SDK). The server may have to deliver the time of publication and the previous version.
+- **The quickstart has not been run from GitHub.** Docker cannot build from a private repository without a token, so it was tested with local copies of the sources. It has to be run again exactly as written when the repositories are public.
+- The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
+- An SDK that starts just after a publication would use the new version before other services know it. The server gets fields for this (decision 5 of the SDK).
 - Payment pages often send people back with a `POST` from another site. Browsers leave out a cookie with `SameSite=Lax` then, so such a stage needs a lookup or another setting. The SDK has to offer a clear way.
 - The SDK has to treat `HEAD` like `GET`, because Spring serves both with the same handler. Otherwise a stage could be avoided.
 
