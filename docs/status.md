@@ -20,11 +20,17 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 | guardian-java-sdk | Settle the 25 decisions, project setup and checks, and step 1: load and refresh the configuration | Started |
 | guardian | Specification, roadmap, status, first README | Done |
 
+**Decided during this round:** a run with `CLIENT` storage never touches Redis, and an installation can limit networks. Sections F, I and J of the [specification](specification.md) have the design. The developers continue with it after their first task:
+
+- guardian-server: rename the storage policy, limit the TTL of `CLIENT` stages to 24 hours, and add allowed networks
+- guardian-java-sdk: change decisions 3, 14, 18, 19, 20, 21 and 24, and make Redis optional
+- guardian-console: explain at the choice of the storage what each one guarantees
+
 ## Next
 
 1. Review the three results: read the changes, run the checks, use the features.
 2. Send the changes of the API to the console and the SDK.
-3. Server: audit log, metrics and connected instances. Then the design of the MCP server, single sign-on, trying out expressions, export and import.
+3. Server: storage policy and allowed networks, then audit log, metrics and connected instances. Then the design of the MCP server, single sign-on, trying out expressions, export and import.
 4. Console: adapt to the API, then connect a service from start to end, and the pages for the new server features.
 5. SDK: flow rules without Spring (step 2), then requests with Redis (step 3).
 6. `guardian`: contributing, security and changelog documents, `compose.yaml` as soon as the server has an image, then the guide and the sample services with the SDK.
@@ -33,6 +39,7 @@ Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 con
 
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The sample services and the end-to-end tests of the console need guardian-server. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
 - An SDK that starts just after a publication would use the new version before other services know it (decision 5 of the SDK). The server may have to deliver the time of publication and the previous version.
+- Payment pages often send people back with a `POST` from another site. Browsers leave out a cookie with `SameSite=Lax` then, so such a stage needs a lookup or another setting. The SDK has to offer a clear way.
 - The SDK has to treat `HEAD` like `GET`, because Spring serves both with the same handler. Otherwise a stage could be avoided.
 
 ## How the work is organised
