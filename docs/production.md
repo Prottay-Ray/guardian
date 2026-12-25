@@ -1,0 +1,114 @@
+# Guardian in production
+
+This page leads from nothing to an installation that your company can rely on. [Architecture](architecture.md) explains the parts and what happens when one of them fails. [Operations](operations.md) covers everything after the first day.
+
+> Guardian is not released yet, and no images are published. Until then, build them from the sources, as described [below](#images).
+
+## What you need
+
+| | Requirement | Size to begin with |
+|---|---|---|
+| **guardian-server** | Any place that runs containers | 2 instances with 1 CPU and 768 MB each |
+| **guardian-console** | The same | 2 instances with 0.1 CPU and 64 MB each |
+| **PostgreSQL** | 14 or later, with backups. A database of its own | 1 CPU, 2 GB |
+| **Redis of the server** | 7 or later, policy `noeviction` | 256 MB |
+| **Redis for runs** | 6.2 or later, policy `noeviction`, `appendonly yes`, a replica. No Cluster | Only when a flow uses `SERVER` storage. See [below](#redis-for-runs) |
+| **HTTPS** | A load balancer or ingress with a certificate | |
+| **Mail server** | Optional, for links to set a password | |
+
+Use two separate Redis instances. The Redis of the server can lose its data without lasting harm. The Redis for runs cannot, and it receives traffic from your users.
+
+The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load: services only ask for changes every 30 seconds.
+
+## 1. Create the secrets
+
+| Secret | Create it with | When it is lost |
+|---|---|---|
+| `GUARDIAN_MASTER_KEY` | `openssl rand -base64 32` | **Every service needs a new credential.** Keep a copy outside of the cluster |
+| `GUARDIAN_DB_PASSWORD`, `GUARDIAN_REDIS_PASSWORD` | Your usual way | Set a new one |
+| `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` | Your usual way, at least 12 characters | Only needed until the first sign-in |
+
+Give them to the containers as environment variables from your secret manager. guardian-server can also read them from files: with `SPRING_CONFIG_IMPORT=configtree:/secrets/`, every file in `/secrets` is a variable with the name of the file.
+
+## 2. Start the server and the console
+
+### On Kubernetes
+
+The [Helm chart](../deploy/helm/guardian/README.md) in this repository creates both, with the settings of this page. It expects PostgreSQL and Redis to exist.
+
+### Anywhere else
+
+Run the two images. The README of [guardian-server](https://github.com/Prottay-Ray/guardian-server#run-in-a-container) and of [guardian-console](https://github.com/Prottay-Ray/guardian-console) have the complete commands. These settings differ from a trial on one computer:
+
+| Setting | Value |
+|---|---|
+| `GUARDIAN_CONSOLE_URL` | The public address of the console, such as `https://guardian.example.com`. Links in emails begin with it |
+| `GUARDIAN_SDK_URL` | Where your services reach guardian-server. The console shows it to developers |
+| `GUARDIAN_COOKIE_SECURE` | Leave it out. `false` is only for a computer without HTTPS |
+| `GUARDIAN_TRUSTED_PROXIES` | The addresses of the console containers and of your load balancer. Without it, everybody seems to have the same address, and they share one limit for wrong passwords |
+| `GUARDIAN_METRICS_PORT` | `9090`, reachable only for your monitoring |
+
+Use the read-only file system and drop all capabilities, as the commands there do. Both images are made for it.
+
+### Images
+
+```bash
+docker build --tag registry.example.com/guardian-server:1.0.0-SNAPSHOT https://github.com/Prottay-Ray/guardian-server.git#main
+docker build --tag registry.example.com/guardian-console:1.0.0-SNAPSHOT https://github.com/Prottay-Ray/guardian-console.git#main
+```
+
+## 3. Let the right people and services in
+
+There are two kinds of callers, and they need different doors:
+
+| Path | For | Reachable from |
+|---|---|---|
+| `/` and `/api` through the console | People | The network of your company. `GUARDIAN_CONSOLE_NETWORKS` limits it in addition |
+| `/sdk` directly on guardian-server | Your services | Only the network of your services. It does not have to be public |
+| `/mcp` | Coding agents | Off, unless you set `GUARDIAN_MCP_ENABLED=true` |
+| `:9090/metrics` | Your monitoring | Only your monitoring. There is no sign-in |
+
+Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. Requests are signed, but answers are not.
+
+## 4. Set up access
+
+1. Sign in as the first administrator, and change the password.
+2. **Add a second administrator.** Otherwise nobody can help when the first one loses the password.
+3. Remove `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` from the deployment.
+4. Create a project for each team, and add its people. Editors can publish everywhere except to Production. Managers can publish there too.
+
+## 5. Connect the services
+
+[Protect your first service](connect-a-service.md) shows the steps for one service. For production, also:
+
+| Do | Because |
+|---|---|
+| Create one credential for each service and environment | It can then be replaced or revoked alone |
+| Use one `GUARDIAN_KEYS_K1` for all services of an environment, and another one for each environment | The services read each other's cookies with it, and an environment cannot read those of another |
+| Set `guardian.configuration.file` to a file that survives a restart, or give the service a Redis for runs | The service can then start while guardian-server is down |
+| Reach all services of a flow under one host name | The browser sends the cookie only there |
+| Limit the [allowed networks](https://github.com/Prottay-Ray/guardian-server#allowed-networks) of each service | A stolen secret is then worthless elsewhere |
+
+### Redis for runs
+
+Only stages with `SERVER` storage use it. Use `SERVER` for steps that must count exactly once, such as a payment, and `CLIENT` for everything else. **Never use `SERVER` for the first stage of a public flow.** Everybody can call it as often as they like, and each call would take room in your Redis. The console warns about it.
+
+A run of the booking example takes about 2 KB. It grows with the values that your application stores in it, which can have 16 KB at most. So 100,000 users who are between two such stages at the same time need about 200 MB. The README of the SDK has [the settings and the rights](https://github.com/Prottay-Ray/guardian-java-sdk#use-redis) of the Redis user.
+
+## 6. Introduce a flow
+
+1. Publish it to a staging environment in `ENFORCE`, and run your tests.
+2. Publish it to Production in `MONITOR`. Nothing is blocked.
+3. Read the log for a week: `would block a request` shows clients that you did not know about.
+4. Switch to `ENFORCE`. If something goes wrong, switch back. Both apply within 30 seconds, without a deployment.
+
+## Before the first real user
+
+- [ ] A backup of PostgreSQL was restored once, on another machine
+- [ ] The master key and the shared keys of the services are in a second safe place
+- [ ] A second administrator exists
+- [ ] The audit log shows the real addresses of people, and not the one of the load balancer
+- [ ] `/metrics` cannot be reached from outside
+- [ ] Your monitoring collects [these metrics](operations.md#monitoring), and an alert has reached somebody
+- [ ] A service was restarted while guardian-server was stopped, and it started
+- [ ] Everybody who is on call knows [how to switch a flow off](operations.md#when-a-flow-blocks-the-wrong-requests)
