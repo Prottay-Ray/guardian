@@ -18,9 +18,10 @@ A flow is, for example, *create booking → pay → confirm*. Applications keep 
 
 - Flows are configured in a console, without changes to frontend code.
 - A flow can cover several services, and one request can belong to several flows.
-- Context is kept in an encrypted cookie (`CLIENT`) or in Redis (`SERVER`). Each stage chooses.
+- A run is kept in an encrypted cookie (`CLIENT`) or in Redis (`SERVER`). Each stage chooses. A flow that only uses `CLIENT` stores nothing in Redis and does not need it.
 - A run can be found again without a cookie, through values of the request. This is for callers such as payment webhooks.
-- State is protected against tampering and replay.
+- Nobody can read, forge or change the state of a run. With `SERVER`, an older state cannot be used again either.
+- Guardian must never be the reason why an application is down.
 - No request of an application waits for guardian-server.
 
 | Word | Meaning |
@@ -43,12 +44,12 @@ A flow is, for example, *create booking → pay → confirm*. Applications keep 
 | `guardian-server` | Flows, versions, validation, publishing, accounts, credentials, delivery of the configuration to SDKs | PostgreSQL, its own Redis, SMTP (optional) |
 | `guardian-console` | Interface for all of it | `guardian-server` only |
 | `guardian-core` | Configuration, expressions, flow rules, cookie and storage contracts. No Spring and no Servlet API | |
-| `guardian-spring-boot-starter` | Filter, Redis storage, auto-configuration, `FlowContext`. The only dependency an application adds | `guardian-server` in the background, runtime Redis |
+| `guardian-spring-boot-starter` | Filter, Redis storage, auto-configuration, `FlowContext`. The only dependency an application adds | `guardian-server` in the background, runtime Redis (only for `SERVER`) |
 | `guardian` | Documentation, deployment and examples | |
 
 - PostgreSQL is the truth for the configuration.
 - The Redis of the server holds sessions, password links, open edits, rate limits and nonces.
-- The runtime Redis holds runs, locks and indexes. All services of a flow share it. It should be separate from the Redis of the server.
+- The runtime Redis holds the runs that are kept with `SERVER`, their locks and indexes. All services of such a flow share it. It should be separate from the Redis of the server and from the Redis of the application.
 - An installation belongs to one organisation. It must not need a domain or service that belongs to the Guardian project.
 
 ## C. Data model
@@ -60,6 +61,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 | `app_user` | Account with the role `ADMIN` or `MEMBER`. The email address identifies it and never changes. `authentication_version` ends sessions after changes that matter for security |
 | `environment` | Development and Production exist once. Staging environments can be added |
 | `service` | A backend application, with a unique name that never changes |
+| `service_allowed_network` | An address range from which a service may load its configuration in one environment. Without any, every address is allowed |
 | `service_credential` | Secret of a service for one environment. One is active per type; older ones can retire over a grace period |
 | `project`, `project_service` | A project, and the services that its flows may use |
 | `project_member`, `flow_member` | The access of a person to a project or a single flow: `VIEWER`, `EDITOR` or `MANAGER` |
@@ -86,6 +88,11 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - Accounts are invited. The first administrator comes from the deployment configuration of an empty installation. The last active administrator cannot be removed.
 - A password is set with a link that works once. An emailed link also needs a code. Email is optional: without it, administrators pass on the links.
 
+**Allowed networks.** An installation can limit the addresses that may use the console, its API and the MCP server. This is optional and part of the deployment configuration, so that nobody can lock everyone out in the console. The networks of services are separate, and section K describes them.
+
+- The address of a caller is the one that connected. A forwarded address counts only when it comes from a proxy that the configuration names as trusted.
+- IPv4 and IPv6 work, single addresses and ranges. Health checks are not limited.
+
 ## E. Editing and publishing
 
 - An open edit is kept in Redis for up to 24 hours and is saved to PostgreSQL only as a draft. Nothing is lost silently: a conflict is always reported.
@@ -100,6 +107,19 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 **Structure.** Exactly one first stage and at least one last stage. Every stage lies on a path between them. Branches, merges, loops and a connector from a stage to itself are allowed. A flow with one stage is not. There are no parallel branches that wait for each other.
 
 **First stage.** Only the first stage uses `INITIALIZE`. Every stage except the last ones has a storage policy and a TTL.
+
+**Storage policy.** Says where the whole run is kept after the stage, both its state and its context.
+
+| Policy | The run is | What is certain |
+|---|---|---|
+| `CLIENT` | Only in an encrypted cookie. Nothing is stored in Redis, not even a lock | Nobody can skip a stage, or read, forge or change the run. But a browser can send an older cookie again until it expires, so a stage can be repeated |
+| `SERVER` | In Redis. The cookie only refers to it | Also: every state is used once, repetitions are counted exactly, and two requests at the same time cannot both pass |
+
+- **A stage counts exactly once when the run is in Redis before or after it.** So a payment is protected against repetition when its own stage, or the one before it, uses `SERVER`.
+- No cryptography can stop somebody from sending an old cookie again. Only a store that remembers can. Critical steps therefore use `SERVER`.
+- Steps that anyone can call without signing in should use `CLIENT`. Then nobody can fill Redis by calling them.
+- **A run stays in a cookie for 24 hours at most**, however many stages renew it, so an old or stolen cookie has a certain end. A stage with `CLIENT` can therefore have a TTL of at most 24 hours. Flows that wait longer use `SERVER`.
+- A flow can mix both. There is no third policy.
 
 **TTL.** The time until the next stage has to succeed. Each success starts the TTL of that stage. There is no limit for the whole flow.
 
@@ -177,58 +197,93 @@ response.statusCode >= 200 && response.statusCode < 300
 - A run always uses the version it started with. New runs use the published one.
 - When a refresh fails, the last valid configuration stays in use, and its age is visible.
 - A version that the SDK cannot use affects only its own flow. The settings of all flows still apply, so that a flow can always be switched off.
-- The last valid configuration is also kept in the runtime Redis. An application can start from it while guardian-server is down. Without any configuration, it does not start.
+- The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down. Without any configuration, it does not start, unless its properties allow that.
 - Drafts are never delivered.
 
 ## I. A request in the SDK
 
-1. **Match.** Compare the request with the stages of this service. A request that matches none passes at once, without Redis.
+1. **Match.** Compare the request with the stages of this service. A request that matches none passes at once.
 2. **Find the run**, through the cookie or a lookup. More than one possible run is an error and never a guess.
-3. **Lock** the run and read it again. Check its state, expiry, owner, revision, the connector, timing, repetition and the request check. When several flows apply, lock in a fixed order.
+3. **Lock** the run and read it again, when it is in Redis or moves there. Check its state, expiry, owner, revision, the connector, timing, repetition and the request check. When several flows apply, lock in a fixed order.
 4. **Run the handler once**, also when several flows apply. It reads and writes the context through `FlowContext`.
-5. **Check the response.** Only a successful stage moves the run on: apply the whitelist, choose the storage, set the expiry, update the indexes and raise the revision. Save the run before the response with the new cookie is sent.
-6. **At the last stage**, remove context, indexes and cookie entry, and keep a marker so that the run cannot be continued.
+5. **Check the response.** Only a successful stage moves the run on: apply the whitelist, choose the storage, set the expiry, update the indexes and raise the revision. A run in Redis is saved before the response with the new cookie is sent.
+6. **At the last stage**, remove the cookie, and context and indexes from Redis.
+
+**Redis is used only when the run is in Redis before or after the stage, or when a lookup needs it.** Every other request works without it.
 
 `ENFORCE` blocks when the state cannot be checked. A response check runs after the business logic and cannot undo it. Guardian does not promise that business logic runs exactly once, and the documentation has to say so.
+
+### Failures and load
+
+| What happens | Effect on the application |
+|---|---|
+| guardian-server is down or slow | None. No request waits for it, and the last configuration stays in use |
+| Redis is down | Only stages that use it are affected. `ENFORCE` answers 503 for them. Everything else continues, also flows with only `CLIENT` |
+| Redis is slow | Short time limits. After repeated failures, Guardian stops asking for a moment, so that requests do not pile up |
+| Guardian itself has a defect | `MONITOR` and `DISABLED` let the request pass. `ENFORCE` answers 503, only for a request that belongs to a stage |
+| Somebody starts very many runs | With `CLIENT`, nothing is stored. With `SERVER`, a run is stored only after the handler of the application succeeded, its size is limited, and it always expires |
+| A flow blocks real users | Switching it off or to `MONITOR` in the console takes effect with the next refresh, also for runs in progress |
 
 ## J. Runtime state
 
 These are starting points. The decisions of the SDK may change names and details, such as the prefix for the environment and the audience.
 
-**Run** in Redis, `FLOW:RUN:{run_id}`. The ID is random and cannot be guessed.
+**A run** has these values. With `CLIENT` all of them are in the cookie. With `SERVER` they are in Redis under `FLOW:RUN:{run_id}`, and the cookie has the ID, the flow and the revision.
 
 | Field | Meaning |
 |---|---|
+| `run_id` | Random with at least 128 bits, so it cannot be guessed |
 | `flow_version_id` | Version, never changes |
 | `current_stage_id`, `current_stage_count` | Last successful stage, and how often in this visit |
 | `revision` | Rises with every success |
-| `status` | `ACTIVE`, `COMPLETED` or `ABORTED` |
 | `subject_id` | Owner, when the application provides one |
-| `started_at`, `last_transition_at`, `expires_at` | Times from the clock of Redis |
-| `context_storage_policy`, `context` | Where the context is, and its content for `SERVER` |
-| `index_keys` | Indexes to clean up later |
+| `started_at`, `last_transition_at`, `expires_at`, and with `CLIENT` the time since when the run is in the cookie | From the clock of Redis with `SERVER`, and of the instance with `CLIENT`. Clocks have to be synchronised, and small differences are tolerated |
+| `context` | Values of the application |
+| `index_keys` | Only with `SERVER`: indexes to clean up later |
+
+**Every key in Redis expires.** A context in Redis has a size limit, 16 KB by default.
 
 **Lock**, `FLOW:LOCK:{run_id}`: a random owner, for 30 seconds with renewal. The owner is checked when saving and releasing.
 
-**Cookie**, `__Host-flow-state`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, without a domain. Encrypted as JWE with `dir` and `A256GCM`, with a key ID for rotation.
-- One cookie holds all runs of a browser by run ID, each with its flow, version, revision, expiry and, for `CLIENT`, its context.
-- Values of different flows are never mixed. Updating one run keeps the others.
-- Redis decides whether a run is valid. An outdated revision is rejected.
-- The limit is about 3,800 encoded bytes. Context is never cut off silently.
-- Its keys are not the secret of a service, and all services of a flow share them.
+**Marker.** When a run leaves Redis, ends or expires there, and its flow has stages with `CLIENT`, a small entry with only the run ID and the revision remains. It stops an older cookie from bringing the run back into Redis.
 
-**Index**, `FLOW:IDX:{flow_version_id}:{group}:{hash}`: a sorted set of run IDs by expiry.
-- The hash is an HMAC over the values in a fixed form with types, with a key of its own, so that no business value is readable in Redis.
+- It has to stay until every older cookie has expired. That includes cookies that a repeated `CLIENT` stage has renewed since then, which Redis does not know about.
+- The version says how long that can take: the longest way through `CLIENT` stages that follow each other, added up from their TTLs, or 24 hours when that is shorter or when they form a loop. In the example below, it is 5 minutes.
+- A flow with only `CLIENT`, or with only `SERVER`, never has a marker.
+
+### Cookie
+
+One cookie for each flow, such as `__Host-guardian-{flow_id}`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, without a domain, and with the expiry of the run. Starting a flow again replaces its run. Parallel responses of different flows cannot overwrite each other.
+
+Because the cookie can be the only place of a run, its protection has to be as strong as today's standards allow:
+
+- **Authenticated encryption** as JWE from a maintained library, never cryptography of our own. The SDK fixes the algorithm and never takes it from the cookie. Nothing in a cookie is interpreted before it is verified.
+- **Keys** have 256 random bits and come from the deployment configuration. A missing, short or well-known key stops the start of the application. They are not the secret of a service, and all services of a flow share them.
+- **One key for one purpose.** The keys for cookies and for indexes are derived with HKDF from the configured one, separately for each purpose, environment and audience. A cookie from another environment, audience or flow is worthless.
+- **No limit that wears a key out.** AES-GCM with random nonces must not be used for more than 2³² messages with one key. The chosen algorithm or a derived key per cookie avoids that limit.
+- **Rotation without interruption.** A key has an ID. A new key is first accepted everywhere and then used. Old keys are accepted until their cookies have expired.
+- **No hints.** A cookie that is changed, expired or from elsewhere gets the same answer. The reason is only in the log, without the content.
+- **The owner of a run**, when the application provides one, is part of the encrypted content. A stolen cookie does not work for another user.
+
+A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together stay well below the usual limit of 8 KB for the headers of a request. A value that does not fit fails when the application stores it, with a clear error. It is never cut off, and never moves to Redis on its own.
+
+### Index
+
+`FLOW:IDX:{flow_version_id}:{group}:{hash}`: a sorted set of run IDs by expiry.
+- The hash is an HMAC over the values in a fixed form with types, so that no business value is readable in Redis.
 - Written after a successful stage with `SERVER` storage, from the context after the whitelist. Entries that no longer apply are removed.
 - A match is not proof of who the caller is. The run is checked again.
 
+### Changing the storage
+
 | Storage before → after | What happens |
 |---|---|
-| `CLIENT` → `CLIENT` | New cookie, new state in Redis |
-| `CLIENT` → `SERVER` | Context and indexes go to Redis, the cookie keeps a reference |
-| `SERVER` → `SERVER` | Context, indexes and expiry are updated |
-| `SERVER` → `CLIENT` | Context goes to the cookie, context and indexes leave Redis |
-| Any → last stage | Only the marker stays |
+| `CLIENT` → `CLIENT` | A new cookie. Redis is not used |
+| `CLIENT` → `SERVER` | The run moves to Redis, if neither the run nor a newer marker is there. The cookie keeps a reference |
+| `SERVER` → `SERVER` | Run and indexes are updated |
+| `SERVER` → `CLIENT` | The run moves to the cookie. Only the marker stays |
+| `CLIENT` → last stage | The cookie is removed. Redis is not used |
+| `SERVER` → last stage | Run, indexes and cookie are removed. Only the marker stays, when the flow needs one |
 
 **Example**
 
@@ -247,18 +302,22 @@ The caller of *Verify payment* has to be the browser, because a webhook cannot g
 - An administrator creates a secret of 256 random bits per service and environment, after confirming their password. It is shown once.
 - The server stores it encrypted with the master key, because an HMAC needs the original. It never returns or logs it again.
 - Every request has a timestamp and a nonce that works once. When the nonce cannot be checked, the request is refused.
+- A service can have allowed networks in each environment. A request from another address is refused, also with a valid signature. They belong to the service and the environment and not to a credential, so a rotation keeps them.
 - After a rotation, the old secret works for the grace period of the service. Revoking takes effect at once.
 
 ## L. What tests must cover
 
 - **Schema:** connectors within one version, one identifier and validator per stage, finalized versions that no path can change.
 - **Editing:** expiry, conflicts, repeated saves, version numbers, publishing any finalized version.
+- **Allowed networks:** IPv4 and IPv6, a forged forwarded address, a trusted proxy, a rotation, and an empty list.
 - **Access:** every level on every endpoint, the last administrator, links that expired, were replaced or used, sessions after a change.
 - **Credentials:** rotation, revocation, a changed body, a repeated nonce.
 - **Flow rules:** unmatched requests, branches, merges, loops, timing, repetition, missing and ambiguous runs, an old version, failing expressions, a finished run.
-- **Runtime:** all changes between `CLIENT` and `SERVER`, a changed or outdated cookie, its size, separate contexts, groups of lookups, cleaned-up indexes, requests at the same time, a lost lock, Redis failing at every step. The handler runs once per request.
+- **Client storage:** a flow with only `CLIENT` works without Redis, and never sends it a command. A cookie that is changed in any byte, from another flow, environment or audience, with an old, unknown or wrong key, or with another algorithm.
+- **Load:** many started runs, a context that is too large, Redis that is slow or gone, and applications that keep answering during all of it.
+- **Runtime:** all changes between `CLIENT` and `SERVER`, an older cookie before and after the run moved to Redis, separate contexts, groups of lookups, cleaned-up indexes, requests at the same time, a lost lock, Redis failing at every step. The handler runs once per request.
 - **Privacy:** no context, cookie, token, password or secret in a log, metric or error.
 
 ## M. Not in version 1
 
-Web frameworks other than Spring MVC, stages that are not HTTP requests, parallel branches that wait for each other, Redis Cluster, several cookies, API keys for SDKs, several organisations in one installation, roles that customers define, code inside flows, and a permanent history of runs.
+Web frameworks other than Spring MVC, stages that are not HTTP requests, parallel branches that wait for each other, Redis Cluster, API keys for SDKs, several organisations in one installation, roles that customers define, code inside flows, and a permanent history of runs.
