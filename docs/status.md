@@ -31,9 +31,9 @@ Updated on 25 December 2026, round 3. [roadmap.md](roadmap.md) says what 1.0 con
 
 | Repository | Task |
 |---|---|
-| guardian-server | New delivery contract, limit of 30 days, then audit log, connected instances and metrics. Proposals for the MCP server and single sign-on |
+| guardian-server | New delivery contract and the limit of 30 days are pushed: a start loads 1.4 MB instead of 72.6 MB. Then audit log, connected instances and metrics. Proposals for the MCP server and single sign-on |
 | guardian-console | Accessibility review against WCAG 2.2 AA, end-to-end tests in CI, a better first view of a flow, and a design for trying out a flow |
-| guardian-java-sdk | The gap above, requests with Redis (step 4) with proofs for "exactly once" and for load, and the new delivery contract |
+| guardian-java-sdk | The gap above is closed and pushed, but not reviewed yet. Then the new delivery contract, and requests with Redis (step 4) with proofs for "exactly once" and for load |
 
 ## Next
 
@@ -45,6 +45,7 @@ Updated on 25 December 2026, round 3. [roadmap.md](roadmap.md) says what 1.0 con
 
 ## Found and not fixed yet
 
+- **The newest server and the newest SDK do not fit together right now.** guardian-server has the new delivery since `1bb8e69`, and the SDK still asks for the old one. So the booking example does not start from the newest sources. It was last seen working with guardian-server `615f94e` and guardian-java-sdk `ec1ad9e`. The SDK switches next.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
