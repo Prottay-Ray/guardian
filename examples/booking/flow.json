@@ -10,21 +10,19 @@
       "identifier": {
         "requestMatcher": "request.method == \"POST\" && request.path == \"/bookings\"",
         "resolutionPolicy": "INITIALIZE"
-      },
-      "validator": {"repeatMax": 1}
+      }
     },
     {
       "stageKey": "10000000-0000-4000-8000-000000000002",
       "name": "Pay",
       "service": "payment-service",
-      "storagePolicy": "CLIENT",
+      "storagePolicy": "SERVER",
       "ttlMs": 1800000,
       "identifier": {
         "requestMatcher": "request.method == \"POST\" && request.path == \"/payments\"",
         "resolutionPolicy": "COOKIE_ONLY"
       },
       "validator": {
-        "repeatMax": 1,
         "requestValidator": "request.body.bookingId == context.bookingId && request.body.amount == context.price"
       }
     },
@@ -37,7 +35,6 @@
         "resolutionPolicy": "COOKIE_ONLY"
       },
       "validator": {
-        "repeatMax": 1,
         "requestValidator": "request.path == \"/bookings/\" + context.bookingId + \"/confirm\""
       }
     }

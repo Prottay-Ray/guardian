@@ -8,6 +8,7 @@ x-service: &service
   image: guardian-booking-example
   environment:
     GUARDIAN_SERVER_URL: http://guardian-server:8080
+    GUARDIAN_REDIS_HOST: runs-redis
   read_only: true
   tmpfs: /tmp
   cap_drop: [ALL]
@@ -15,8 +16,21 @@ x-service: &service
   depends_on:
     booking-setup:
       condition: service_completed_successfully
+    runs-redis:
+      condition: service_healthy
 
 services:
+  # Keeps the runs from the payment on. It is not the Redis of guardian-server, which services never need to reach.
+  runs-redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - runs-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
   # Creates the services, their credentials and the flow at the first start.
   booking-setup:
     image: python:3.15-alpine
@@ -72,3 +86,4 @@ services:
 
 volumes:
   booking-properties:
+  runs-data:

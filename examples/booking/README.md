@@ -50,6 +50,12 @@ curl --cookie /tmp/booking --cookie-jar /tmp/booking --json "{\"bookingId\": \"$
 
 ## Do it right
 
+Keep a copy of the cookie from before the payment, for the next section. Then pay the right amount:
+
+```bash
+cp /tmp/booking /tmp/booking-before-payment
+```
+
 ```bash
 curl --cookie /tmp/booking --cookie-jar /tmp/booking --json "{\"bookingId\": \"$id\", \"amount\": 40}" http://localhost:8082/payments
 ```
@@ -59,6 +65,16 @@ curl --cookie /tmp/booking --cookie-jar /tmp/booking --request POST "http://loca
 ```
 
 Send the last request again, and it is blocked: this run of the flow has ended.
+
+## Try to pay twice
+
+An attacker can keep an old cookie and send it again. This is the request that just worked, with the cookie from before the payment:
+
+```bash
+curl --cookie /tmp/booking-before-payment --json "{\"bookingId\": \"$id\", \"amount\": 40}" http://localhost:8082/payments
+```
+
+It is blocked with `FLOW_RUN_NOT_FOUND`, because this run has already moved on from there.
 
 ## Look at it in the console
 
@@ -80,11 +96,18 @@ Open the flow *Booking*. Change its mode in Development to *Monitor*, wait 30 se
 | [flow.json](flow.json) | The flow, as the console shows it |
 | [setup.py](setup.py) | Creates the services, credentials and the flow through the API, instead of by hand in the console |
 
-The booking service uses Spring Boot 4 and the payment service Spring Boot 3.5. They never call each other. The browser carries the run from one to the other in an encrypted cookie, so both must have the same key and be reachable under the same host name.
+The booking service uses Spring Boot 4 and the payment service Spring Boot 3.5. They never call each other. The browser carries the run, or a reference to it, from one to the other in an encrypted cookie. So both must have the same key, use the same Redis and be reachable under the same host name.
 
-## What it does not stop yet
+### Why the payment uses Redis
 
-Both waiting times keep the run in the cookie (`CLIENT`). Somebody who keeps the cookie from before the payment can send it again and pay a second time. A real payment uses `SERVER`: the run is then in Redis, and the stage counts exactly once. The SDK does not support this yet, and the example will use it as soon as it does.
+Each stage chooses where the run is until the next one. The flow uses both ways:
+
+| After | Storage | Why |
+|---|---|---|
+| Create booking | `CLIENT`: only in the encrypted cookie | Everybody can call it, so it must not store anything. Thousands of bookings without a payment leave nothing in Redis |
+| Pay | `SERVER`: in Redis | It must count exactly once. Redis notices the old cookie, and of ten payments at the same moment one passes |
+
+The Redis of the example is only for the two services. When it is down, *Pay* answers `503` and nobody can pay twice, while new bookings still work. Try it with `docker compose --file examples/booking/compose.yaml stop runs-redis`, and `start` instead of `stop` afterwards.
 
 ## Stop
 
@@ -96,4 +119,4 @@ Add `--volumes` to also delete the flow, the accounts and the secrets.
 
 ## Test
 
-`./test.sh` starts the example as a separate project, walks through the flow in both modes, and removes everything again.
+`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, stops Redis in between, and removes everything again.
