@@ -12,6 +12,9 @@ java {
 dependencies {
     implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.16"))
     implementation("org.springframework.boot:spring-boot-starter-web")
+    // Metrics for Prometheus. Guardian adds its own when these are there.
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     implementation("io.github.prottayray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
     // The connection to Redis, for stages with SERVER storage. Spring Boot 3.5 would bring older versions of Netty and
     // Reactor with known vulnerabilities.

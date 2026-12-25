@@ -86,6 +86,16 @@ docker compose --file examples/booking/compose.yaml logs setup
 
 Open the flow *Booking*. Change its mode in Development to *Monitor*, wait 30 seconds, and pay without a booking again. The request now passes, and the log of the payment service says that it would have been blocked. This is how you introduce a flow in a running system: first watch, then enforce.
 
+## Look at the metrics
+
+This also starts Prometheus and Grafana:
+
+```bash
+docker compose --file examples/booking/compose.yaml --profile monitoring up --detach --wait
+```
+
+The dashboard is at <http://localhost:3001>. Send some requests from above again, and it shows within half a minute what was let through, what was blocked and why. [Monitoring](../../deploy/monitoring/README.md) explains how to use the same dashboard and alerts for your own services.
+
 ## How it works
 
 | File | What to see there |
@@ -112,11 +122,11 @@ The Redis of the example is only for the two services. When it is down, *Pay* an
 ## Stop
 
 ```bash
-docker compose --file examples/booking/compose.yaml down
+docker compose --file examples/booking/compose.yaml --profile monitoring down
 ```
 
 Add `--volumes` to also delete the flow, the accounts and the secrets.
 
 ## Test
 
-`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, stops Redis in between, and removes everything again.
+`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, stops Redis in between, checks the metrics in Prometheus, and removes everything again.

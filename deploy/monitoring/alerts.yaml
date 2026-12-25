@@ -1,0 +1,92 @@
+# Alerts for Guardian, for Prometheus. README.md explains how to use them.
+groups:
+  # What your users can notice. The SDK in your services reports it.
+  - name: guardian-services
+    rules:
+      - alert: GuardianCannotUseRedis
+        expr: guardian_redis_available == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} cannot use the Redis for runs"
+          description: "{{ $labels.instance }} answers 503 for stages that store their run in Redis and are enforced. Check the Redis for runs, which is not the one of guardian-server."
+      - alert: GuardianDoesNotSaveRuns
+        expr: sum by (job, flow, flow_id, stage) (increase(guardian_stages_total{result="not_saved"}[10m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Users get stuck after {{ $labels.stage }} in the flow {{ $labels.flow }}"
+          description: "{{ $labels.job }} did its work, but Guardian could not save that the stage is done. The next stage will be blocked. The log of the service says why."
+      - alert: GuardianBlocksManyRequests
+        expr: |
+          sum by (flow, flow_id) (rate(guardian_requests_total{result="blocked"}[10m]))
+            > 0.05 * sum by (flow, flow_id) (rate(guardian_requests_total[10m]))
+          and sum by (flow, flow_id) (increase(guardian_requests_total{result="blocked"}[10m])) > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The flow {{ $labels.flow }} blocks more than 5% of its requests"
+          description: "Either somebody tries to cheat, or the flow does not fit the application any more, for example after a deployment. The dashboard shows the stage and the reason. If the flow is wrong, set it to MONITOR in the console."
+      - alert: GuardianFlowsAreOld
+        expr: guardian_configuration_age_seconds > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} does not get changes to its flows"
+          description: "{{ $labels.instance }} had contact with guardian-server more than 10 minutes ago, or never. It goes on with the flows that it has. Without any, it checks nothing."
+      - alert: GuardianVersionCannotBeUsed
+        expr: guardian_unusable_versions > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} cannot use version {{ $labels.version }} of the flow {{ $labels.flow }}"
+          description: "{{ $labels.instance }} goes on with the version before. Often its SDK is older than what the flow needs. The log of the service says why."
+
+  # Nobody can change flows, but your users notice nothing.
+  - name: guardian-server
+    rules:
+      - alert: GuardianServerIsDown
+        expr: absent(up{job="guardian-server"} == 1)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No instance of guardian-server answers"
+          description: "Nobody can change flows. Running services go on with the flows that they have, and a service that starts uses its saved flows."
+      - alert: GuardianServerFails
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="guardian-server", status=~"5.."}[5m]))
+            > 0.05 * sum(rate(http_server_requests_seconds_count{job="guardian-server"}[5m]))
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "guardian-server fails to answer more than 5% of the requests"
+          description: "Usually PostgreSQL or the Redis of the server has a problem. The log of guardian-server says which."
+      - alert: GuardianDatabaseIsSlow
+        expr: max(hikaricp_connections_pending{job="guardian-server"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Requests to guardian-server wait for the database"
+          description: "All connections to PostgreSQL are in use for 5 minutes. Look for slow queries, or a database that is too small."
+      - alert: GuardianRefusesService
+        expr: sum by (reason) (increase(guardian_sdk_rejections_total[15m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "guardian-server refuses a service because of its {{ $labels.reason }}"
+          description: "A service has a wrong or revoked credential, a wrong clock or a network that is not allowed, or somebody tries to get in. The log of guardian-server says who."
+      - alert: GuardianPasswordsAreTried
+        expr: sum(increase(guardian_sign_ins_total{result="rejected"}[15m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Somebody tried too many passwords"
+          description: "guardian-server stopped the attempts. The audit log in the console shows the address."

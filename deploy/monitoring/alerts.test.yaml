@@ -1,0 +1,86 @@
+# Tests of alerts.yaml: promtool test rules alerts.test.yaml
+rule_files: [alerts.yaml]
+evaluation_interval: 1m
+
+tests:
+  - name: Nothing is wrong
+    interval: 1m
+    input_series:
+      - series: 'up{job="guardian-server"}'
+        values: '1x30'
+      - series: 'guardian_redis_available{job="shop", instance="a"}'
+        values: '1x30'
+      - series: 'guardian_configuration_age_seconds{job="shop", instance="a"}'
+        values: '20x30'
+      - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="allowed", reason="none"}'
+        values: '0+100x30'
+      - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="blocked", reason="order"}'
+        values: '0+4x30'
+      - series: 'guardian_stages_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="done"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_count{job="guardian-server", status="200"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_count{job="guardian-server", status="500"}'
+        values: '0+1x30'
+      - series: 'hikaricp_connections_pending{job="guardian-server"}'
+        values: '0 0 3 0x27'
+      - series: 'guardian_sdk_rejections_total{job="guardian-server", reason="signature"}'
+        values: '2x30'
+      - series: 'guardian_sign_ins_total{job="guardian-server", result="failed"}'
+        values: '0+1x30'
+    promql_expr_test:
+      - expr: count(ALERTS) or vector(0)
+        eval_time: 30m
+        exp_samples: [{labels: '{}', value: 0}]
+
+  - name: A service has problems
+    interval: 1m
+    input_series:
+      - series: 'up{job="guardian-server"}'
+        values: '1x30'
+      - series: 'guardian_redis_available{job="shop", instance="a"}'
+        values: '1x5 0x25'
+      - series: 'guardian_configuration_age_seconds{job="shop", instance="a"}'
+        values: 'Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf'
+      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Booking", flow_id="1", version="3"}'
+        values: '1x30'
+      - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="allowed", reason="none"}'
+        values: '0+100x30'
+      - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="blocked", reason="order"}'
+        values: '0+10x30'
+      - series: 'guardian_stages_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="not_saved"}'
+        values: '0+1x30'
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 30m
+        exp_samples:
+          - {labels: '{alertname="GuardianBlocksManyRequests"}', value: 1}
+          - {labels: '{alertname="GuardianCannotUseRedis"}', value: 1}
+          - {labels: '{alertname="GuardianDoesNotSaveRuns"}', value: 1}
+          - {labels: '{alertname="GuardianFlowsAreOld"}', value: 1}
+          - {labels: '{alertname="GuardianVersionCannotBeUsed"}', value: 1}
+
+  - name: guardian-server has problems
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="guardian-server", status="200"}'
+        values: '0+100x30'
+      - series: 'http_server_requests_seconds_count{job="guardian-server", status="503"}'
+        values: '0+10x30'
+      - series: 'hikaricp_connections_pending{job="guardian-server"}'
+        values: '3x30'
+      - series: 'guardian_sdk_rejections_total{job="guardian-server", reason="signature"}'
+        values: '0+1x30'
+      - series: 'guardian_sign_ins_total{job="guardian-server", result="rejected"}'
+        values: '0+1x30'
+      - series: 'up{job="guardian-server"}'
+        values: '1x10 0x20'
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 30m
+        exp_samples:
+          - {labels: '{alertname="GuardianDatabaseIsSlow"}', value: 1}
+          - {labels: '{alertname="GuardianPasswordsAreTried"}', value: 1}
+          - {labels: '{alertname="GuardianRefusesService"}', value: 1}
+          - {labels: '{alertname="GuardianServerFails"}', value: 1}
+          - {labels: '{alertname="GuardianServerIsDown"}', value: 1}

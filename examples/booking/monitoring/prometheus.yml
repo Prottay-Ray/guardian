@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files: [alerts.yaml]
+
+scrape_configs:
+  # The alerts and the dashboard need this name.
+  - job_name: guardian-server
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["guardian-server:9090"]
+
+  - job_name: booking-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["booking-service:9081"]
+
+  - job_name: payment-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["payment-service:9082"]

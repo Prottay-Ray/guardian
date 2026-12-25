@@ -26,8 +26,12 @@ jobs:
         run: shellcheck compose/*.sh deploy/helm/*.sh examples/booking/test.sh .github/*.sh
       - name: Check the Helm chart
         run: helm lint --strict deploy/helm/guardian --values deploy/helm/test-values.yaml
+      - name: Test the alerts
+        run: >-
+          docker run --rm --volume "$PWD/deploy/monitoring:/rules:ro" --workdir /rules
+          --entrypoint promtool prom/prometheus:v3.17.0 test rules alerts.test.yaml
       - name: Check the compose files
         run: |
           docker compose config --quiet
-          docker compose --file examples/booking/compose.yaml config --quiet
+          docker compose --file examples/booking/compose.yaml --profile monitoring config --quiet
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

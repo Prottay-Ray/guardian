@@ -8,12 +8,13 @@ cd "$(dirname "$0")"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-guardian-booking-test}"
 export GUARDIAN_CONSOLE_PORT="${GUARDIAN_CONSOLE_PORT:-18403}" GUARDIAN_SERVER_PORT="${GUARDIAN_SERVER_PORT:-18408}"
 export BOOKING_SERVICE_PORT="${BOOKING_SERVICE_PORT:-18481}" PAYMENT_SERVICE_PORT="${PAYMENT_SERVICE_PORT:-18482}"
+export PROMETHEUS_PORT="${PROMETHEUS_PORT:-18490}"
 bookings="http://localhost:$BOOKING_SERVICE_PORT/bookings"
 payments="http://localhost:$PAYMENT_SERVICE_PORT/payments"
 work=$(mktemp -d)
 
 clean_up() {
-  docker compose down --volumes >/dev/null 2>&1 || true
+  docker compose --profile monitoring down --volumes >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 
@@ -70,13 +71,36 @@ pay_when_redis_is_back() {
   echo "Pay when Redis is back: 200"
 }
 
+# Whether Prometheus has a result for this query.
+has_metric() {
+  curl --silent --max-time 10 --get --data-urlencode "query=$1" "http://localhost:$PROMETHEUS_PORT/api/v1/query" |
+    grep --quiet '"value":'
+}
+
+# What the dashboard and the alerts ask for must exist. The exceptions only exist after something went wrong.
+check_metrics() {
+  for query in 'up{job="guardian-server"} == 1' 'guardian_requests_total{result="allowed"} > 0' \
+    'guardian_requests_total{result="blocked", reason="no_run"} > 0' 'guardian_requests_total{result="would_block"} > 0' \
+    'guardian_requests_total{job="booking-service"}' 'guardian_requests_total{job="payment-service"}' \
+    'guardian_configuration_age_seconds < 60' 'guardian_redis_available == 1'; do
+    has_metric "$query" || { sleep 10; has_metric "$query"; } || fail "Prometheus has nothing for $query"
+  done
+  used=$(grep --only-matching --no-filename 'guardian_[a-z_]*' ../../deploy/monitoring/alerts.yaml \
+    ../../deploy/monitoring/dashboard.json | sort --unique)
+  for metric in $used; do
+    case $metric in guardian_unusable_versions) continue ;; esac
+    has_metric "$metric" || fail "The dashboard or an alert uses $metric, which does not exist"
+  done
+  echo "Metrics: everything that the dashboard and the alerts need is there"
+}
+
 change_mode() {
   docker compose run --rm --no-deps booking-setup --mode "$1" >/dev/null 2>&1 || fail "The mode cannot be changed"
 }
 
 trap clean_up EXIT
-docker compose down --volumes >/dev/null 2>&1
-docker compose up --detach --wait --wait-timeout 300 >"$work/start" 2>&1 ||
+docker compose --profile monitoring down --volumes >/dev/null 2>&1
+docker compose up --detach --wait --wait-timeout 300 booking-service payment-service guardian-console prometheus >"$work/start" 2>&1 ||
   { tail -20 "$work/start" >&2; fail "The example did not start"; }
 
 new_browser
@@ -126,5 +150,6 @@ for _ in $(seq 35); do
   curl --silent --output /dev/null --header 'Content-Type: application/json' --data '{"bookingId":"unknown","amount":40}' "$payments"
 done
 expect 200 "Pay without a booking, in MONITOR" "$payments" '{"bookingId":"unknown","amount":40}'
+check_metrics
 
 echo "The flow is enforced across both services, also when somebody cheats with old cookies, and only reported in MONITOR"

@@ -84,6 +84,38 @@ services:
       <<: *healthcheck
       test: ["CMD", "bash", "-c", "exec 3<> /dev/tcp/127.0.0.1/8082"]
 
+  # Only with --profile monitoring.
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../../deploy/monitoring/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://localhost:9090/-/ready"]
+      interval: 2s
+      retries: 30
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.4.1
+    environment:
+      # Everybody on this computer can look at it, and nobody can sign in.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/dashboard.json
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./monitoring/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/prometheus.yaml:ro
+      - ./monitoring/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/guardian.yaml:ro
+      - ../../deploy/monitoring/dashboard.json:/dashboards/dashboard.json:ro
+
 volumes:
   booking-properties:
   runs-data:
