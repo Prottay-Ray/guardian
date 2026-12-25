@@ -1,0 +1,94 @@
+# Starts Guardian on this computer, to try it out. docs/quickstart.md explains how.
+# For production, use your own PostgreSQL, Redis, secrets and HTTPS instead.
+name: guardian
+
+services:
+  # Creates random secrets at the first start and keeps them in a volume.
+  setup:
+    image: postgres:17-alpine
+    network_mode: none
+    entrypoint: ["sh", "/setup.sh"]
+    environment:
+      CONSOLE_URL: http://localhost:${GUARDIAN_CONSOLE_PORT:-3000}
+    volumes:
+      - ./compose/setup.sh:/setup.sh:ro
+      - secrets:/secrets
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: guardian
+      POSTGRES_USER: guardian
+      POSTGRES_PASSWORD_FILE: /secrets/GUARDIAN_DB_PASSWORD
+    volumes:
+      - secrets:/secrets:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=guardian", "--dbname=guardian", "--host=127.0.0.1"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  # Until images are published, the first start builds both from the sources on GitHub.
+  guardian-server:
+    image: ghcr.io/prottay-ray/guardian-server:${GUARDIAN_VERSION:-main}
+    build: ${GUARDIAN_SERVER_SOURCE:-https://github.com/Prottay-Ray/guardian-server.git#main}
+    environment:
+      # Every file in /secrets is a variable with the name of the file.
+      SPRING_CONFIG_IMPORT: configtree:/secrets/
+      GUARDIAN_DB_URL: jdbc:postgresql://postgres:5432/guardian
+      GUARDIAN_DB_USERNAME: guardian
+      GUARDIAN_REDIS_HOST: redis
+      GUARDIAN_CONSOLE_URL: http://localhost:${GUARDIAN_CONSOLE_PORT:-3000}
+      GUARDIAN_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+      # Only because this runs on one computer without HTTPS.
+      GUARDIAN_COOKIE_SECURE: "false"
+      # The console passes on the address of the browser.
+      GUARDIAN_FORWARD_HEADERS_STRATEGY: native
+    # Your services load their flows from here.
+    ports:
+      - "127.0.0.1:${GUARDIAN_SERVER_PORT:-8080}:8080"
+    volumes:
+      - secrets:/secrets:ro
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 45s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  guardian-console:
+    image: ghcr.io/prottay-ray/guardian-console:${GUARDIAN_VERSION:-main}
+    build: ${GUARDIAN_CONSOLE_SOURCE:-https://github.com/Prottay-Ray/guardian-console.git#main}
+    environment:
+      GUARDIAN_PUBLIC_SCHEME: http
+    ports:
+      - "127.0.0.1:${GUARDIAN_CONSOLE_PORT:-3000}:8080"
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      guardian-server:
+        condition: service_healthy
+
+volumes:
+  secrets:
+  postgres-data:
+  redis-data:

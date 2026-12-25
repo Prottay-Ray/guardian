@@ -30,11 +30,24 @@ It is for teams with several backend services who want to protect multi-step pro
 | [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk) | Runs in your Spring Boot services and enforces the flows |
 | guardian | This repository: documentation, deployment and examples |
 
+## Try it
+
+```bash
+git clone https://github.com/Prottay-Ray/guardian.git
+cd guardian
+docker compose up --detach --wait
+docker compose logs setup
+```
+
+The last command shows the address and the password for the first sign-in. [The guide](docs/quickstart.md) has the details.
+
 ## Documentation
 
+- [Start Guardian on your computer](docs/quickstart.md)
 - [Specification](docs/specification.md): the concepts and rules of Guardian
 - [Roadmap](docs/roadmap.md): what the first release contains, and what it leaves out
 - [Status](docs/status.md): what works today
+- [Contributing](CONTRIBUTING.md), [security](SECURITY.md) and [changes](CHANGELOG.md)
 
 ## License
 
