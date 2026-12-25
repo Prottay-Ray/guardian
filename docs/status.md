@@ -4,12 +4,12 @@ Updated on 25 December 2026, round 4. [roadmap.md](roadmap.md) says what 1.0 con
 
 ## What works today
 
-The newest sources of all four repositories work together: guardian-server `90860e5`, guardian-console `189ab27`, guardian-java-sdk `1db3396`.
+Tested together with the booking example: guardian-server `90860e5`, guardian-console `189ab27`, guardian-java-sdk `1db3396`.
 
 | Part | State |
 |---|---|
-| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, and a container image |
-| guardian-console | Everything except the audit log and the connected instances, which are only in the API so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
+| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, and a container image |
+| guardian-console | Everything except the tokens of coding agents, which are only in the API so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
 | guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). Finding a run without a cookie (lookups) and metrics are missing |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md) |
 
@@ -21,17 +21,24 @@ The newest sources of all four repositories work together: guardian-server `9086
 | guardian-server | New delivery, runs end after 30 days, audit log, connected instances, metrics, stricter validation | Read the delivery, the audit log, the instances and the metrics. The rest of the changes only from the report |
 | guardian-console | Accessibility, first view of a flow, end-to-end tests prepared for CI | Used the first view with the booking flow, in light and dark and on a phone. Read the accessibility review, but did not repeat it |
 
+## Round 4: finished and reviewed
+
+| Repository | Result | How it was reviewed |
+|---|---|---|
+| guardian-server `32aa137` | Warning about a first stage in Redis, MCP server with tokens | Read the code that enforces the limits, and attacked it with the token of an administrator: all operations of the API, Production, hidden projects, a token only for reading, revoked tokens, broken messages and too many requests. Nothing got past the limits. The developer let Codex write and publish a flow. Claude Code only connected |
+| guardian-console `7c60923` | Connected instances, audit log | Used the audit log and the instances, and read the code of the audit log. The warning about instances that a list of networks locks out only from the report |
+
 ## In progress: round 4
 
 | Repository | Task |
 |---|---|
-| guardian-server | Warning about a first stage in Redis, MCP server with tokens, trying out a flow, single sign-on |
-| guardian-console | Connected instances, audit log, trying out a flow |
+| guardian-server | What the review found (below), then trying out a flow, single sign-on |
+| guardian-console | What the review found (below), trying out a flow, then the page for tokens of coding agents |
 | guardian-java-sdk | Cases that server and SDK share, lookups, metrics and health |
 
 ## Next
 
-1. Review round 4. Use the MCP server with a real coding agent, and try to get out of its limits.
+1. Review the rest of round 4.
 2. `guardian`: a dashboard for the metrics, once the SDK has its own as well. How many services one guardian-server can serve has to be measured.
 3. Server and console: sign-in of agents in the browser (OAuth), export and import of a flow, and the review of all emails.
 4. The five reviews with fresh eyes, before the release.
@@ -44,6 +51,10 @@ The newest sources of all four repositories work together: guardian-server `9086
 
 ## Found and not fixed yet
 
+- **The audit log of the console cannot be opened once somebody has created a token for a coding agent.** It does not know the new kind of entry. Given to guardian-console, to be fixed first.
+- The MCP server answers a broken message in the earlier protocol with a stack trace. It needs a valid token. Given to guardian-server.
+- The history of a flow names only the person, also when their agent published. Given to guardian-console.
+- The console image does not pass on `/mcp` yet. Given to guardian-console.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
 - Nobody can see whether an old master key is still needed. Given to guardian-server.
 - Behind a load balancer, the console image needs a hand-made nginx setting to see the real address of a person. Given to guardian-console.
