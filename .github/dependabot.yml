@@ -24,6 +24,11 @@ updates:
       # The example shows both supported versions of Spring Boot, so the older one stays.
       - dependency-name: "org.springframework.boot*"
         update-types: [version-update:semver-major]
+      # Newer minor versions of these do not belong to Spring Boot 3.5.
+      - dependency-name: "io.netty:*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "io.projectreactor:*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
     groups:
       spring-boot:
         patterns: ["org.springframework.boot*"]
