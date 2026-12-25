@@ -101,7 +101,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - Publishing creates or changes a setting. It never changes a version.
 - Every environment has its own settings, so a version can enforce in staging and only monitor in Production.
 - Outside Production, a setting can be limited to audiences. An SDK with such an audience uses that setting, all others the one for the whole environment.
-- **A new version takes effect after 60 seconds,** in all services at the same moment, because each of them needs time to load it. Until then, new runs use the version before it. Going back to an earlier version works at once, and so do another mode and switching a flow on or off.
+- **A new version takes effect after 60 seconds,** in all services at the same moment, because each of them needs time to load it. Until then, new runs use the version before it. Going back to a version that was in use within the last 30 days works at once, and so do another mode and switching a flow on or off.
 - Going back means publishing an earlier version.
 
 ## F. Rules of a flow
@@ -124,7 +124,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - **A run stays in a cookie for 24 hours at most**, however many stages renew it, so an old or stolen cookie has a certain end. A stage with `CLIENT` can therefore have a TTL of at most 24 hours. Flows that wait longer use `SERVER`.
 - A flow can mix both. There is no third policy.
 
-**TTL.** The time until the next stage has to succeed. Each success starts the TTL of that stage. There is no limit for the whole flow.
+**TTL.** The time until the next stage has to succeed. Each success starts the TTL of that stage. **A run ends at the latest 30 days after it started,** also when a stage or a loop would keep it longer. So old versions and forgotten runs are certain to disappear. What has to be remembered for longer belongs in the database of the application.
 
 **Timing.** `delay_min_ms` and `delay_max_ms` are measured from the previous successful stage.
 
@@ -189,15 +189,23 @@ response.statusCode >= 200 && response.statusCode < 300
 - All values of a group must match. One matching group is enough.
 - Groups that belong together agree in name, order, number and types.
 - An expression that fails never counts as success.
+- The pattern of `matches()` is a text in the expression itself, and never comes from the request. A pattern can take far more time than its length suggests.
+- One evaluation has a limited amount of work, see section I.
 - `body` is an empty map when a request has no body. Reading a body that is neither JSON nor a form is an error.
 - The exact content of `request` and `response` is decision 6 of the SDK. The forms of the console rely on parts of it, which are marked there.
 
 ## H. Delivery to SDKs
 
-`GET /sdk/v1/flow-versions` returns every version that was ever published for the caller and has a stage in the calling service. The credential decides the environment. Requests are signed with HMAC-SHA256. The README of the server describes the contract, and the README of the SDK explains how to use it.
+Settings are small and change. Versions are large and never change. So an SDK asks for them separately:
+
+- `GET /sdk/v1/flows` returns the setting of every flow that was published for the caller, and the IDs of the versions that its runs can still use. An SDK asks for it every 30 seconds, and usually hears that nothing changed.
+- `GET /sdk/v1/flow-versions?ids=…` returns these versions. An SDK loads each of them once.
+
+A version is delivered when it has a stage in the calling service, and until 30 days after new runs stopped using it. The credential decides the environment. Requests are signed with HMAC-SHA256. The README of the server describes the contract, and the README of the SDK explains how to use it.
 
 - An SDK loads the configuration in the background, checks and compiles it, and replaces the old one as a whole.
 - A run always uses the version it started with. New runs use the published one from the time that the server delivers with it, and the one before until then. The SDK measures this time from the answer of the server, so the clocks of the applications do not matter.
+- The versions for new runs come first. Older ones are loaded in the background, and never while a request waits.
 - When a refresh fails, the last valid configuration stays in use, and its age is visible.
 - A version that the SDK cannot use affects only its own flow. The settings of all flows still apply, so that a flow can always be switched off.
 - The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down. Without any configuration, it does not start, unless its properties allow that.
@@ -205,7 +213,7 @@ response.statusCode >= 200 && response.statusCode < 300
 
 ## I. A request in the SDK
 
-1. **Match.** Compare the request with the stages of this service. A request that matches none passes at once.
+1. **Match.** Compare the request with the stages of this service. A request that matches none passes at once. A request that is a stage in the version for new runs never passes unchecked, also when the user still has a run of an older version that does not know this stage.
 2. **Find the run**, through the cookie or a lookup. More than one possible run is an error and never a guess.
 3. **Lock** the run and read it again, when it is in Redis or moves there. Check its state, expiry, owner, the connector, timing, repetition and the request check. When several flows apply, lock in a fixed order.
 4. **Run the handler once**, also when several flows apply. It reads and writes the context through `FlowContext`.
@@ -264,7 +272,7 @@ This holds as long as Redis does not lose data. After a loss, old cookies work a
 
 ### Cookie
 
-One cookie for each flow, such as `__Host-guardian-{flow_id}`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, without a domain, and with the expiry of the run. Starting a flow again replaces its run. Parallel responses of different flows cannot overwrite each other.
+One cookie for each flow, such as `__Host-guardian-{flow_id}`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, without a domain, and with the expiry of the run. A browser sends it only to one host, so all services of a flow have to be reachable under the same host name. An application can choose a domain instead, for services on several subdomains. Every subdomain can then set such a cookie. Starting a flow again replaces its run. Parallel responses of different flows cannot overwrite each other.
 
 Because the cookie can be the only place of a run, its protection has to be as strong as today's standards allow:
 

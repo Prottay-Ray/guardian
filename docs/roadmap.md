@@ -47,6 +47,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | A run with `CLIENT` storage is only in the cookie, and Redis is optional | Anonymous calls must not be able to fill Redis, and Guardian must not bring an application down. The price: an old cookie can repeat a stage until it expires, so critical stages use `SERVER` |
 | One cookie for each flow instead of one for all | With `CLIENT`, the cookie is the only copy of a run. In a shared cookie, parallel responses of two flows would overwrite each other |
 | Allowed networks of the console are set in the deployment, those of a service in the console | A mistake in the console could otherwise lock out everyone who could correct it |
-| The time limit of a stage stays required | Every run is certain to expire, so nothing stays in Redis forever |
+| Every stage has a time limit, and a run ends after 30 days at the latest | Nothing stays in Redis forever, and an application does not have to know every old version of a flow. What has to be remembered for longer belongs in the database of the application |
+| An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
 | Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |
 | OSV-Scanner checks dependencies in every repository, and actions are pinned to a commit | One tool for Gradle, npm and images, which needs no account |
