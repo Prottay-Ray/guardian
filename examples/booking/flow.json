@@ -20,7 +20,8 @@
       "ttlMs": 1800000,
       "identifier": {
         "requestMatcher": "request.method == \"POST\" && request.path == \"/payments\"",
-        "resolutionPolicy": "COOKIE_ONLY"
+        "resolutionPolicy": "COOKIE_ONLY",
+        "indexParams": "{\"payment\": [context.paymentId]}"
       },
       "validator": {
         "requestValidator": "request.body.bookingId == context.bookingId && request.body.amount == context.price"
@@ -28,6 +29,21 @@
     },
     {
       "stageKey": "10000000-0000-4000-8000-000000000003",
+      "name": "Payment received",
+      "service": "payment-service",
+      "storagePolicy": "SERVER",
+      "ttlMs": 1800000,
+      "identifier": {
+        "requestMatcher": "request.method == \"POST\" && request.path == \"/payments/received\"",
+        "resolutionPolicy": "IDENTIFIER_ONLY",
+        "lookupParams": "{\"payment\": [request.body.paymentId]}"
+      },
+      "validator": {
+        "requestValidator": "request.body.amount == context.price"
+      }
+    },
+    {
+      "stageKey": "10000000-0000-4000-8000-000000000004",
       "name": "Confirm booking",
       "service": "booking-service",
       "identifier": {
@@ -41,6 +57,7 @@
   ],
   "connectors": [
     {"fromStageKey": "10000000-0000-4000-8000-000000000001", "toStageKey": "10000000-0000-4000-8000-000000000002"},
-    {"fromStageKey": "10000000-0000-4000-8000-000000000002", "toStageKey": "10000000-0000-4000-8000-000000000003"}
+    {"fromStageKey": "10000000-0000-4000-8000-000000000002", "toStageKey": "10000000-0000-4000-8000-000000000003"},
+    {"fromStageKey": "10000000-0000-4000-8000-000000000003", "toStageKey": "10000000-0000-4000-8000-000000000004"}
   ]
 }

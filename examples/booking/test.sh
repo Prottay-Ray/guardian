@@ -11,6 +11,7 @@ export BOOKING_SERVICE_PORT="${BOOKING_SERVICE_PORT:-18481}" PAYMENT_SERVICE_POR
 export PROMETHEUS_PORT="${PROMETHEUS_PORT:-18490}"
 bookings="http://localhost:$BOOKING_SERVICE_PORT/bookings"
 payments="http://localhost:$PAYMENT_SERVICE_PORT/payments"
+provider_secret=only-for-this-example
 work=$(mktemp -d)
 
 clean_up() {
@@ -34,6 +35,15 @@ expect() {
   status=$(curl --silent --max-time 10 --cookie "$work/cookies" --cookie-jar "$work/cookies" --request POST \
     --header 'Content-Type: application/json' --data "$4" --output "$work/answer" --write-out '%{http_code}' "$3")
   [ "$status" = "$1" ] || fail "$2: expected $1, but it answers $status $(cat "$work/answer")"
+  echo "$2: $status"
+}
+
+# Sends what the payment provider would send, so without a cookie: expect_from_provider <status> <what> <secret> <body>
+expect_from_provider() {
+  status=$(curl --silent --max-time 10 --header "Provider-Secret: $3" --header 'Content-Type: application/json' \
+    --data "$4" --dump-header "$work/headers" --output "$work/answer" --write-out '%{http_code}' "$payments/received")
+  [ "$status" = "$1" ] || fail "$2: expected $1, but it answers $status $(cat "$work/answer")"
+  ! grep --quiet --ignore-case '^set-cookie' "$work/headers" || fail "$2: the provider got a cookie"
   echo "$2: $status"
 }
 
@@ -113,6 +123,15 @@ expect 409 "Pay another booking" "$payments" '{"bookingId":"unknown","amount":40
 cp "$work/cookies" "$work/cookies-before-payment"
 expect 200 "Pay" "$payments" "{\"bookingId\":\"$id\",\"amount\":40}"
 payment=$(sed 's/.*"id":"\([^"]*\)".*/\1/' "$work/answer")
+received="{\"paymentId\":\"$payment\",\"amount\":40}"
+expect 409 "Confirm before the provider received the payment" "$bookings/$id/confirm" '{}'
+expect_from_provider 401 "The user claims that the provider received it" "guessed" "$received"
+expect_from_provider 409 "The provider reports an unknown payment" "$provider_secret" '{"paymentId":"unknown","amount":40}'
+expect_from_provider 409 "The provider received less than the price" "$provider_secret" "{\"paymentId\":\"$payment\",\"amount\":1}"
+expect_from_provider 204 "The provider received the payment" "$provider_secret" "$received"
+docker compose logs payment-service | grep --quiet "Received payment $payment for booking $id" ||
+  fail "The message of the provider did not find the run of the user"
+expect_from_provider 409 "The provider reports it again" "$provider_secret" "$received"
 expect 200 "Confirm" "$bookings/$id/confirm" '{}'
 docker compose logs booking-service | grep --quiet "Confirmed booking $id with payment $payment" ||
   fail "The booking service did not get the ID of the payment"

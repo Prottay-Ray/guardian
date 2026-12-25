@@ -2,10 +2,13 @@
 
 Two small Spring Boot services share one flow. Neither of them checks whether a booking exists, what it costs or whether it was paid. Guardian does.
 
+The browser sends every request except *Payment received*. That one comes from the payment provider, which knows nothing about the cookies of the user.
+
 ```mermaid
 flowchart LR
     A["Create booking<br/>POST /bookings<br/><i>booking-service</i>"] -->|within 30 min| B["Pay<br/>POST /payments<br/><i>payment-service</i>"]
-    B -->|within 30 min| C["Confirm booking<br/>POST /bookings/{id}/confirm<br/><i>booking-service</i>"]
+    B -->|within 30 min| C["Payment received<br/>POST /payments/received<br/><i>payment-service</i>"]
+    C -->|within 30 min| D["Confirm booking<br/>POST /bookings/{id}/confirm<br/><i>booking-service</i>"]
 ```
 
 ## Start
@@ -60,15 +63,35 @@ cp /tmp/booking /tmp/booking-before-payment
 curl --cookie /tmp/booking --cookie-jar /tmp/booking --json "{\"bookingId\": \"$id\", \"amount\": 40}" http://localhost:8082/payments
 ```
 
+Copy the `id` of the payment from the answer:
+
+```bash
+payment=paste-the-id-here
+```
+
+Now confirm the booking. It is blocked with `FLOW_VIOLATION`, because nobody has received the money yet:
+
 ```bash
 curl --cookie /tmp/booking --cookie-jar /tmp/booking --request POST "http://localhost:8081/bookings/$id/confirm"
 ```
 
-Send the last request again, and it is blocked: this run of the flow has ended.
+Play the payment provider, and say that the money is there. This request has no cookie:
+
+```bash
+curl --include --header "Provider-Secret: only-for-this-example" --json "{\"paymentId\": \"$payment\", \"amount\": 40}" http://localhost:8082/payments/received
+```
+
+The answer is `204`. Guardian found the run by the ID of the payment. Confirm the booking again, and now it works:
+
+```bash
+curl --cookie /tmp/booking --cookie-jar /tmp/booking --request POST "http://localhost:8081/bookings/$id/confirm"
+```
+
+Send any of these requests again, and it is blocked: this run of the flow has ended.
 
 ## Try to pay twice
 
-An attacker can keep an old cookie and send it again. This is the request that just worked, with the cookie from before the payment:
+An attacker can keep an old cookie and send it again. This is the payment that just worked, with the cookie from before the payment:
 
 ```bash
 curl --cookie /tmp/booking-before-payment --json "{\"bookingId\": \"$id\", \"amount\": 40}" http://localhost:8082/payments
@@ -102,11 +125,23 @@ The dashboard is at <http://localhost:3001>. Send some requests from above again
 |---|---|
 | [BookingController.java](booking-service/src/main/java/io/github/prottayray/guardian/example/booking/BookingController.java) | Stores the ID and the price of the booking with `flowContext.put`, and reads the ID of the payment |
 | [PaymentController.java](payment-service/src/main/java/io/github/prottayray/guardian/example/payment/PaymentController.java) | Has no check at all, and still nobody can pay the wrong amount |
+| [ProviderAuthentication.java](payment-service/src/main/java/io/github/prottayray/guardian/example/payment/ProviderAuthentication.java) | Makes sure that only the payment provider reports a payment, before Guardian sees the request |
 | [application.properties](booking-service/src/main/resources/application.properties) | Everything that a service needs to know about Guardian |
 | [flow.json](flow.json) | The flow, as the console shows it |
 | [setup.py](setup.py) | Creates the services, credentials and the flow through the API, instead of by hand in the console |
 
 The booking service uses Spring Boot 4 and the payment service Spring Boot 3.5. They never call each other. The browser carries the run, or a reference to it, from one to the other in an encrypted cookie. So both must have the same key, use the same Redis and be reachable under the same host name.
+
+### How the message of the provider finds its run
+
+A payment provider has no cookie of the user. So the flow looks for a value that both sides know:
+
+| Stage | Setting | Value |
+|---|---|---|
+| Pay | Index parameters | `{"payment": [context.paymentId]}` |
+| Payment received | Resolution `IDENTIFIER_ONLY`, with lookup parameters | `{"payment": [request.body.paymentId]}` |
+
+A lookup only says which run is meant, not who is asking. Without the check in `ProviderAuthentication`, every user could report their own payment as received. Providers often send a message twice. The second one is blocked, so the code behind it runs once.
 
 ### Why the payment uses Redis
 
@@ -115,7 +150,8 @@ Each stage chooses where the run is until the next one. The flow uses both ways:
 | After | Storage | Why |
 |---|---|---|
 | Create booking | `CLIENT`: only in the encrypted cookie | Everybody can call it, so it must not store anything. Thousands of bookings without a payment leave nothing in Redis |
-| Pay | `SERVER`: in Redis | It must count exactly once. Redis notices the old cookie, and of ten payments at the same moment one passes |
+| Pay | `SERVER`: in Redis | It must count exactly once. Redis notices the old cookie, and of ten payments at the same moment one passes. The provider can only find runs in Redis |
+| Payment received | `SERVER`: in Redis | The provider cannot give the user a new cookie. The old one still leads to the run |
 
 The Redis of the example is only for the two services. When it is down, *Pay* answers `503` and nobody can pay twice, while new bookings still work. Try it with `docker compose --file examples/booking/compose.yaml stop runs-redis`, and `start` instead of `stop` afterwards.
 
@@ -129,4 +165,4 @@ Add `--volumes` to also delete the flow, the accounts and the secrets.
 
 ## Test
 
-`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, stops Redis in between, checks the metrics in Prometheus, and removes everything again.
+`./test.sh` starts the example as a separate project, walks through the flow in both modes, tries to pay twice, sends messages of the payment provider, stops Redis in between, checks the metrics in Prometheus, and removes everything again.
