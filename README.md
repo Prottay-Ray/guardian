@@ -19,7 +19,7 @@ flowchart LR
 
 It is for teams with several backend services who want to protect multi-step processes such as checkouts, sign-ups and approvals. Guardian is not a workflow engine: your applications keep running their own business logic, and Guardian decides whether a request may reach it.
 
-> **Not released yet.** You can build, publish and enforce flows across services, with runs in the cookie or in Redis. Finding a run without a cookie, for example for a webhook, is being built. [docs/status.md](docs/status.md) says what works today.
+> **Not released yet.** You can build, publish and enforce flows across services, with runs in the cookie or in Redis. A webhook without a cookie finds its run by a value such as a payment ID. [docs/status.md](docs/status.md) says what works today.
 
 ## The parts
 

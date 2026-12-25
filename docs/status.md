@@ -10,7 +10,7 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 |---|---|
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, and a container image |
 | guardian-console | Everything except the tokens of coding agents, which are only in the API so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
-| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). Finding a run without a cookie (lookups) and metrics are missing |
+| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). Metrics are missing |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md) |
 
 ## Round 3: finished and reviewed
@@ -27,6 +27,7 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 |---|---|---|
 | guardian-server `32aa137` | Warning about a first stage in Redis, MCP server with tokens | Read the code that enforces the limits, and attacked it with the token of an administrator: all operations of the API, Production, hidden projects, a token only for reading, revoked tokens, broken messages and too many requests. Nothing got past the limits. The developer let Codex write and publish a flow. Claude Code only connected |
 | guardian-console `7c60923` | Connected instances, audit log | Used the audit log and the instances, and read the code of the audit log. The warning about instances that a list of networks locks out only from the report |
+| guardian-java-sdk `effec5a` | Lookups, and cases that server and SDK share | Read the decision and all code that searches, checks and stores. The tests were not repeated, and the booking example has no webhook yet |
 
 ## In progress: round 4
 
@@ -34,7 +35,7 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 |---|---|
 | guardian-server | What the review found (below), then trying out a flow, single sign-on |
 | guardian-console | What the review found (below), trying out a flow, then the page for tokens of coding agents |
-| guardian-java-sdk | Cases that server and SDK share, lookups, metrics and health |
+| guardian-java-sdk | Metrics, health and events. Then the owner of a run, and testing an application without guardian-server |
 
 ## Next
 
@@ -53,6 +54,7 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 
 - **The audit log of the console cannot be opened once somebody has created a token for a coding agent.** It does not know the new kind of entry. Given to guardian-console, to be fixed first.
 - The MCP server answers a broken message in the earlier protocol with a stack trace. It needs a valid token. Given to guardian-server.
+- The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
 - The history of a flow names only the person, also when their agent published. Given to guardian-console.
 - The console image does not pass on `/mcp` yet. Given to guardian-console.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
@@ -66,6 +68,7 @@ Tested together with the booking example: guardian-server `90860e5`, guardian-co
 ## How the work is organised
 
 - One developer per repository, directly on `main`. Only that developer writes in the repository.
+- Every new task begins with a fresh conversation and a complete brief, so what matters has to be in the documents.
 - Test instances use their own ports and container names: guardian-server 18100 to 18199 and `gdev-server-*`, console 18200 to 18299 and `gdev-console-*`, SDK 18300 to 18399 and `gdev-sdk-*`, `guardian` 18400 to 18499 and `gdev-guardian-*`.
 - Heavy test runs go through one lock, so that only one runs at a time: `lockf -k /tmp/guardian-heavy-tests.lock <command>`.
 - Builds of guardian-server never write to its `build/` folder, because an instance of the owner runs from there. They use another build directory.
