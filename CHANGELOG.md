@@ -10,4 +10,6 @@ The first release will be 1.0.0.
 
 - `compose.yaml`, which starts Guardian on one computer with one command
 - The booking example: two services that share one flow, on Spring Boot 4 and 3.5
+- A Helm chart for guardian-server and guardian-console
+- Guides to protect a first service, to run Guardian in production and to operate it
 - The specification and the roadmap

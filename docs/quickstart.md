@@ -22,7 +22,7 @@ The first start created an administrator with a random password. This shows it:
 docker compose logs setup
 ```
 
-Open <http://localhost:3000> and sign in. The console then leads you from the empty installation to your first published flow.
+Open <http://localhost:3000> and sign in. The console then leads you from the empty installation to your first published flow. [Protect your first service](connect-a-service.md) goes the same way with an application of your own.
 
 ## If a port is taken
 
