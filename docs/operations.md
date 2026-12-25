@@ -83,7 +83,9 @@ Read the changelog of the server, make a backup, and then update in this order:
 
 Your users notice nothing, because running services do not need guardian-server.
 
-**To go back** to the version before, restore the backup that you made. The changes to the database only go forward.
+During the update, both releases of the server can run at the same time.
+
+**To go back,** start the release that ran before. It works with the changed database, and what people did meanwhile stays. This is true for one minor version, so go through each of them in turn, also when you update. You need the backup only when something destroyed data. [Updates](https://github.com/Prottay-Ray/guardian-server#updates) has the details.
 
 ## Replace secrets
 
@@ -111,11 +113,16 @@ If the key was stolen, remove it at once instead. All users then have to start t
 
 ### The master key
 
-It encrypts the secrets of the services in the database. guardian-server can know several master keys, and uses one of them for new secrets:
+It encrypts the secrets of the services in the database. guardian-server can know several master keys, so you can replace it without an interruption, and no service needs a new secret:
 
-1. Add the new key as `GUARDIAN_SECRETS_KEYS_K2`, and set `GUARDIAN_MASTER_KEY_ID=k2`. Keep `GUARDIAN_MASTER_KEY`, which is `k1`.
-2. Rotate the credentials of all services. New secrets use the new key.
-3. When all old credentials have expired or were revoked, remove the old key.
+| Step | Do | Then |
+|---|---|---|
+| 1. Every instance knows the new key | Add `GUARDIAN_SECRETS_KEYS_K2`, created with `openssl rand -base64 32` | Restart all instances |
+| 2. New secrets use it | Set `GUARDIAN_MASTER_KEY_ID=k2` | Restart all instances |
+| 3. The old secrets move | `POST /api/v1/master-keys/re-encrypt` as an administrator | `GET /api/v1/master-keys` says `"removable": true` for `k1` |
+| 4. The old key goes | Remove `GUARDIAN_MASTER_KEY` | Restart all instances. If something still needs the key, the server does not start, and says so |
+
+Keep the old key as long as you keep backups from before step 3, because they need it. If nobody has the key any more, [Master key](https://github.com/Prottay-Ray/guardian-server#master-key) says what to do.
 
 ### Passwords of PostgreSQL and Redis
 
@@ -123,7 +130,7 @@ Change them there, then in the deployment, and restart guardian-server. Your use
 
 ## Grow
 
-- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. Each service instance asks for changes every 30 seconds, so 1,000 of them make about 33 requests in a second. Nearly all of them are answered with "nothing changed".
+- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. One server with 1 CPU and 768 MB is enough for 12,000 instances of your services that ask for changes. A new version is what costs something: plan one server for every 3,000 instances that can get it at the same time, and always at least two. [Sizing](https://github.com/Prottay-Ray/guardian-server#sizing) has the measurements.
 - **The SDK** grows with your services, because every instance decides alone.
 - **The Redis for runs** is the only part that grows with your users, and only with those who are between stages with `SERVER` storage.
 - **PostgreSQL** stays small. It has flows and their history, and no requests of users. The audit log is the largest part, and `GUARDIAN_AUDIT_RETENTION` limits it.

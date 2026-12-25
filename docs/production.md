@@ -18,7 +18,7 @@ This page leads from nothing to an installation that your company can rely on. [
 
 Use two separate Redis instances. The Redis of the server can lose its data without lasting harm. The Redis for runs cannot, and it receives traffic from your users.
 
-The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load: services only ask for changes every 30 seconds.
+The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load. One is enough for [3,000 instances of your services](https://github.com/Prottay-Ray/guardian-server#sizing), also when all of them get a new version at the same time.
 
 ## 1. Create the secrets
 
@@ -46,6 +46,8 @@ Run the two images. The README of [guardian-server](https://github.com/Prottay-R
 | `GUARDIAN_SDK_URL` | Where your services reach guardian-server. The console shows it to developers |
 | `GUARDIAN_COOKIE_SECURE` | Leave it out. `false` is only for a computer without HTTPS |
 | `GUARDIAN_TRUSTED_PROXIES` | The addresses of the console containers and of your load balancer. Without it, everybody seems to have the same address, and they share one limit for wrong passwords |
+| `GUARDIAN_DB_URL` | With `sslmode=verify-full`, so that the server checks who answers. [PostgreSQL](https://github.com/Prottay-Ray/guardian-server#postgresql) shows how to use your own certificate authority |
+| `GUARDIAN_REDIS_SSL_ENABLED` | `true`. [Redis](https://github.com/Prottay-Ray/guardian-server#redis) has the settings for your own certificate authority, for Sentinel, and a user with only the rights that Guardian needs |
 | `GUARDIAN_METRICS_PORT` | `9090`, reachable only for your monitoring |
 
 Use the read-only file system and drop all capabilities, as the commands there do. Both images are made for it.
