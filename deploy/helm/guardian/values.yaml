@@ -1,0 +1,100 @@
+# The address of the console as people open it, for example https://guardian.example.com. Required.
+publicUrl: ""
+
+# The address at which services reach guardian-server. The console shows it to developers.
+# Empty means the Service in this cluster.
+sdkUrl: ""
+
+# The Secret with the passwords and the master key. Required, because this chart never creates secrets.
+# Every key in it becomes an environment variable of guardian-server. README.md lists them.
+existingSecret: ""
+
+database:
+  # For example jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full. Required.
+  url: ""
+  username: guardian
+
+redis:
+  # The Redis of guardian-server, not the one for the runs of your users. Required.
+  host: ""
+  port: 6379
+
+# Addresses and ranges of everything that passes requests on to guardian-server: the pods of the
+# console, and the ingress controller. Without them, all people seem to have the same address.
+trustedProxies: []
+
+# Limits the console to these addresses and ranges. Empty allows all.
+consoleNetworks: []
+
+# Lets coding agents connect.
+codingAgents: false
+
+server:
+  replicas: 2
+  image:
+    repository: ghcr.io/prottay-ray/guardian-server
+    # Empty means the version of this chart. Server and console need the same one.
+    tag: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      memory: 768Mi
+  # More variables of guardian-server, for example GUARDIAN_SMTP_ENABLED: "true".
+  env: {}
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+
+console:
+  replicas: 2
+  image:
+    repository: ghcr.io/prottay-ray/guardian-console
+    tag: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+
+imagePullSecrets: []
+
+# Makes the console public at the host of publicUrl.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # The Secret with the certificate. Empty leaves HTTPS to the ingress controller.
+  tlsSecret: ""
+
+# Makes only /sdk public, for services outside of this cluster.
+sdkIngress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tlsSecret: ""
+
+metrics:
+  enabled: true
+  port: 9090
+  # Needs the Prometheus Operator.
+  serviceMonitor:
+    enabled: false
+    labels: {}
+
+# Lets only the named pods connect to guardian-server. Needs a network plugin that supports it.
+networkPolicy:
+  enabled: true
+  # Who may use /sdk, as peers of a NetworkPolicy. Empty allows every pod of the cluster and everything outside.
+  # For example [{namespaceSelector: {matchLabels: {team: shop}}}]
+  sdkFrom: []
+  # Who may collect metrics. Empty allows nobody.
+  metricsFrom: []

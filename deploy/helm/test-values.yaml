@@ -1,0 +1,14 @@
+# What test.sh installs. The addresses exist only in its cluster.
+publicUrl: http://guardian.example.test
+existingSecret: guardian
+database:
+  url: jdbc:postgresql://postgres.default:5432/postgres
+redis:
+  host: redis.default
+# The addresses that k3s gives to pods.
+trustedProxies: [10.42.0.0/16]
+ingress:
+  enabled: true
+server:
+  env:
+    GUARDIAN_COOKIE_SECURE: "false"

@@ -56,3 +56,6 @@ jobs:
       - name: Test the booking example
         if: steps.access.outputs.available == 'true'
         run: ./examples/booking/test.sh
+      - name: Test the Helm chart
+        if: steps.access.outputs.available == 'true'
+        run: ./deploy/helm/test.sh

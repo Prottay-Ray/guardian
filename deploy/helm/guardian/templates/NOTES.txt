@@ -1,0 +1,21 @@
+Guardian {{ .Chart.AppVersion }} is starting.
+
+People open     {{ .Values.publicUrl }}
+Services use    {{ include "guardian.sdkUrl" . }}
+
+Wait until it is ready:
+
+  kubectl --namespace {{ .Release.Namespace }} rollout status deployment/{{ include "guardian.fullname" . }}-server
+{{- if not .Values.ingress.enabled }}
+
+There is no ingress. To look at the console from your computer:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "guardian.fullname" . }}-console 3000:8080
+{{- end }}
+{{- if not .Values.trustedProxies }}
+
+NOTE: trustedProxies is empty. All people seem to have the same address, so they share one limit
+for wrong passwords, and the audit log does not say where somebody was.
+{{- end }}
+
+https://github.com/Prottay-Ray/guardian/blob/main/docs/production.md says what comes next.

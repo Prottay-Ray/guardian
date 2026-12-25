@@ -1,0 +1,67 @@
+{{- $name := include "guardian.fullname" . -}}
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}-console
+  labels:
+    {{- include "guardian.labels" (list . "console") | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tlsSecret }}
+  tls:
+    - secretName: {{ . }}
+      hosts: [{{ include "guardian.host" $ | quote }}]
+  {{- end }}
+  rules:
+    - host: {{ include "guardian.host" . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $name }}-console
+                port:
+                  name: http
+{{- end }}
+{{- if .Values.sdkIngress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}-sdk
+  labels:
+    {{- include "guardian.labels" (list . "server") | nindent 4 }}
+  {{- with .Values.sdkIngress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.sdkIngress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.sdkIngress.tlsSecret }}
+  tls:
+    - secretName: {{ . }}
+      hosts: [{{ $.Values.sdkIngress.host | quote }}]
+  {{- end }}
+  rules:
+    - host: {{ required "sdkIngress.host is required" .Values.sdkIngress.host | quote }}
+      http:
+        paths:
+          # Only what services need. The console and its API are not reachable here.
+          - path: /sdk
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $name }}-server
+                port:
+                  name: http
+{{- end }}

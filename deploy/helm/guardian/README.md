@@ -1,0 +1,84 @@
+# Guardian on Kubernetes
+
+This chart runs guardian-server and guardian-console. PostgreSQL, Redis and the secrets are yours: the chart needs their addresses and never creates or deletes them. [Guardian in production](../../../docs/production.md) explains the decisions behind the settings.
+
+It needs Kubernetes 1.30 or later and Helm 3.
+
+## Install
+
+1. Create a Secret. Every key in it becomes an environment variable of guardian-server:
+
+   ```bash
+   kubectl create namespace guardian
+   kubectl --namespace guardian create secret generic guardian \
+     --from-literal=GUARDIAN_MASTER_KEY="$(openssl rand -base64 32)" \
+     --from-literal=GUARDIAN_DB_PASSWORD=<password> \
+     --from-literal=GUARDIAN_REDIS_PASSWORD=<password> \
+     --from-literal=GUARDIAN_BOOTSTRAP_ADMIN_EMAIL=<your email> \
+     --from-literal=GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD=<at least 12 characters>
+   ```
+
+   Keep a copy of the master key outside of the cluster. Without it, every service needs a new credential.
+
+2. Save your settings as `values.yaml`:
+
+   ```yaml
+   publicUrl: https://guardian.example.com
+   existingSecret: guardian
+   database:
+     url: jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full
+   redis:
+     host: redis.example.com
+   # The range of the pods, because the console and the ingress controller are among them.
+   trustedProxies: [10.42.0.0/16]
+   ingress:
+     enabled: true
+     className: nginx
+     tlsSecret: guardian-tls
+   ```
+
+3. Install the chart from a clone of this repository:
+
+   ```bash
+   helm install guardian deploy/helm/guardian --namespace guardian --values values.yaml
+   ```
+
+The images are not published yet. Until then, [build them](../../../docs/production.md#images), push them to your registry, and set `server.image` and `console.image`.
+
+## Settings
+
+[values.yaml](values.yaml) has all of them, each with its meaning. The ones that deserve a thought:
+
+| Setting | Why |
+|---|---|
+| `trustedProxies` | Without it, everybody seems to have the address of the console. They then share one limit for wrong passwords, and the audit log does not say where somebody was |
+| `networkPolicy.sdkFrom` | Names the pods that may connect to guardian-server. By default, every pod may. **A pod in a trusted range can claim any address**, so set this when `trustedProxies` is the range of all pods. With `sdkIngress`, your ingress controller belongs into it as well |
+| `networkPolicy.metricsFrom` | Names your monitoring. By default, nobody can read the metrics |
+| `sdkIngress` | For services outside of the cluster. It makes only `/sdk` reachable, at a host of its own |
+| `server.env` | Everything else that [guardian-server](https://github.com/Prottay-Ray/guardian-server#configuration) can do, such as email |
+
+## What it takes care of
+
+- Two instances of each part, on different nodes when possible, and never both away at once
+- Updates without an interruption: a new pod is ready before an old one stops, and a stopping pod finishes its requests
+- No root, no capabilities, a read-only file system, and no access to the API of Kubernetes. This meets the *restricted* level of the Pod Security Standards
+
+## Update
+
+Read the [changelog](https://github.com/Prottay-Ray/guardian-server/blob/main/CHANGELOG.md), make a [backup](../../../docs/operations.md#backup-and-restore), and then:
+
+```bash
+git pull
+helm upgrade guardian deploy/helm/guardian --namespace guardian --values values.yaml
+```
+
+When a value in the Secret changes, Kubernetes does not restart anything. Do it with `kubectl --namespace guardian rollout restart deployment/guardian-server`.
+
+## Test the chart
+
+This installs it into a Kubernetes that runs in Docker, signs in, updates it while requests are sent, and removes everything:
+
+```bash
+docker compose build
+./deploy/helm/test.sh
+```

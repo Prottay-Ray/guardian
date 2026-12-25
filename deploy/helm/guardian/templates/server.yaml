@@ -1,0 +1,212 @@
+{{- $name := printf "%s-server" (include "guardian.fullname" .) -}}
+{{- $part := list . "server" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "guardian.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.server.replicas }}
+  selector:
+    matchLabels:
+      {{- include "guardian.selector" $part | nindent 6 }}
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        {{- include "guardian.labels" $part | nindent 8 }}
+        {{- with .Values.server.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.server.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # It finishes its requests within 20 seconds, and sends the emails it has started within another 20.
+      terminationGracePeriodSeconds: 50
+      topologySpreadConstraints:
+        {{- include "guardian.spread" $part | nindent 8 }}
+      containers:
+        - name: guardian-server
+          image: "{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default .Chart.AppVersion }}"
+          envFrom:
+            - secretRef:
+                name: {{ required "existingSecret is required. The README of this chart says what belongs into it" .Values.existingSecret }}
+          env:
+            - name: GUARDIAN_DB_URL
+              value: {{ required "database.url is required" .Values.database.url | quote }}
+            - name: GUARDIAN_DB_USERNAME
+              value: {{ .Values.database.username | quote }}
+            - name: GUARDIAN_REDIS_HOST
+              value: {{ required "redis.host is required" .Values.redis.host | quote }}
+            - name: GUARDIAN_REDIS_PORT
+              value: {{ .Values.redis.port | quote }}
+            - name: GUARDIAN_CONSOLE_URL
+              value: {{ required "publicUrl is required" .Values.publicUrl | quote }}
+            - name: GUARDIAN_SDK_URL
+              value: {{ include "guardian.sdkUrl" . | quote }}
+            - name: GUARDIAN_MCP_ENABLED
+              value: {{ .Values.codingAgents | quote }}
+            {{- with .Values.trustedProxies }}
+            - name: GUARDIAN_TRUSTED_PROXIES
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- with .Values.consoleNetworks }}
+            - name: GUARDIAN_CONSOLE_NETWORKS
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- if .Values.metrics.enabled }}
+            - name: GUARDIAN_METRICS_PORT
+              value: {{ .Values.metrics.port | quote }}
+            {{- end }}
+            {{- range $variable, $value := .Values.server.env }}
+            - name: {{ $variable }}
+              value: {{ $value | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+            {{- end }}
+          # The first start creates the database, so it may take longer.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 2
+            failureThreshold: 90
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              # Until no more requests are sent to this pod.
+              sleep:
+                seconds: 5
+          resources:
+            {{- toYaml .Values.server.resources | nindent 12 }}
+          securityContext:
+            {{- include "guardian.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- with .Values.server.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.server.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "guardian.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "guardian.selector" $part | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    {{- if .Values.metrics.enabled }}
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+    {{- end }}
+{{- if gt (int .Values.server.replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "guardian.labels" $part | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "guardian.selector" $part | nindent 6 }}
+{{- end }}
+{{- if .Values.networkPolicy.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "guardian.labels" $part | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "guardian.selector" $part | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - port: http
+      {{- with .Values.networkPolicy.sdkFrom }}
+      from:
+        - podSelector:
+            matchLabels:
+              {{- include "guardian.selector" (list $ "console") | nindent 14 }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- if and .Values.metrics.enabled .Values.networkPolicy.metricsFrom }}
+    - ports:
+        - port: metrics
+      from:
+        {{- toYaml .Values.networkPolicy.metricsFrom | nindent 8 }}
+    {{- end }}
+{{- end }}
+{{- if and .Values.metrics.enabled .Values.metrics.serviceMonitor.enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "guardian.labels" $part | nindent 4 }}
+    {{- with .Values.metrics.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "guardian.selector" $part | nindent 6 }}
+  endpoints:
+    - port: metrics
+      path: /metrics
+{{- end }}
