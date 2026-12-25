@@ -6,10 +6,6 @@ include:
 
 x-service: &service
   image: guardian-booking-example
-  build:
-    context: .
-    additional_contexts:
-      guardian-java-sdk: ${GUARDIAN_JAVA_SDK_SOURCE:-https://github.com/Prottay-Ray/guardian-java-sdk.git#main}
   environment:
     GUARDIAN_SERVER_URL: http://guardian-server:8080
   read_only: true
@@ -38,6 +34,11 @@ services:
 
   booking-service:
     <<: *service
+    # The image has both services. Only one of them builds it, because Docker fails when both do so at the same time.
+    build:
+      context: .
+      additional_contexts:
+        guardian-java-sdk: ${GUARDIAN_JAVA_SDK_SOURCE:-https://github.com/Prottay-Ray/guardian-java-sdk.git#main}
     command: ["booking-service.jar"]
     ports:
       - "127.0.0.1:${BOOKING_SERVICE_PORT:-8081}:8081"
