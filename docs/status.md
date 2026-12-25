@@ -4,14 +4,14 @@ Updated on 25 December 2026, round 4. [roadmap.md](roadmap.md) says what 1.0 con
 
 ## What works today
 
-Tested together with the booking example: guardian-server `f10a536`, guardian-console `4f6d57a`, guardian-java-sdk `335cc85`. Newer parts were tested on their own, see round 4.
+Tested together with the booking example: guardian-server `f10a536`, guardian-console `983cb7a`, guardian-java-sdk `294bbac`.
 
 | Part | State |
 |---|---|
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
 | guardian-console | Everything except single sign-on, which is only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
 | guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests |
-| guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
+| guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services, with a payment provider that has no cookie. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
 
 ## Round 3: finished and reviewed
 
@@ -29,7 +29,7 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-console `7c60923` | Connected instances, audit log | Used the audit log and the instances, and read the code of the audit log. The warning about instances that a list of networks locks out only from the report |
 | guardian-server `4f57928` | Trying out a flow | Compared the results with what the SDK does in ten cases, and overloaded it. The results are right. The overload is not fixed yet, see below |
 | guardian-console `e84b61e` | Trying out a flow | Used it in the browser with the real server. It did not fit the server, which `4f6d57a` corrects |
-| guardian-java-sdk `effec5a` | Lookups, and cases that server and SDK share | Read the decision and all code that searches, checks and stores. The tests were not repeated, and the booking example has no webhook yet |
+| guardian-java-sdk `effec5a` | Lookups, and cases that server and SDK share | Read the decision and all code that searches, checks and stores. The booking example has a webhook now: it finds its run, and a wrong amount, an unknown payment and a repeated message are blocked |
 | guardian-server `d5464d7` | Single sign-on with OpenID Connect | Read all code that decides whose account it is, and that starts, confirms and ends a session. The developer tested with a real Keycloak. Nobody has used it in the console yet, nor with another provider |
 | guardian-server `f10a536` | Unknown fields are refused | Repeated the misspelled request that was accepted before: 400, with the name of the field |
 | guardian-console `4f6d57a` | Trying out a flow fits the server | Used it with the real server: a wrong amount shows both values, and "Run after it" works |
@@ -44,7 +44,6 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-server | Stay responsive when many people try out flows, clean errors, names and versions in the audit log. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
 | guardian-console | Single sign-on, and what to do when the server is busy |
 | guardian-java-sdk | Testing an application without guardian-server |
-| guardian | A webhook in the booking example |
 
 ## Next
 
