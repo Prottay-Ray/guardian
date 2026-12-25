@@ -4,13 +4,13 @@ Updated on 25 December 2026, round 4. [roadmap.md](roadmap.md) says what 1.0 con
 
 ## What works today
 
-Tested together with the booking example: guardian-server `f10a536`, guardian-console `4f6d57a`, guardian-java-sdk `335cc85`.
+Tested together with the booking example: guardian-server `f10a536`, guardian-console `4f6d57a`, guardian-java-sdk `335cc85`. Newer parts were tested on their own, see round 4.
 
 | Part | State |
 |---|---|
 | guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP, single sign-on, and a container image |
-| guardian-console | Everything except the tokens of coding agents and single sign-on, which are only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
-| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). Metrics, health, and a listener for refused requests |
+| guardian-console | Everything except single sign-on, which is only in the server so far. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
+| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
 
 ## Round 3: finished and reviewed
@@ -34,22 +34,25 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 | guardian-server `f10a536` | Unknown fields are refused | Repeated the misspelled request that was accepted before: 400, with the name of the field |
 | guardian-console `4f6d57a` | Trying out a flow fits the server | Used it with the real server: a wrong amount shows both values, and "Run after it" works |
 | guardian-java-sdk `335cc85` | Metrics, health, a listener for refused requests, and a limit for the log | Read the code. The booking example passed with it. The dashboard and the alerts use the metrics, see below |
+| guardian-java-sdk `294bbac` | A run belongs to its signed-in user, and limits for every message in the log | Read all code that decides about the owner. A stolen cookie does not work for another user, a lookup never gives a run away, and a stranger does not learn that a run is busy. Nobody has used it in an application with a real sign-in yet |
+| guardian-console `983cb7a` | Tokens of coding agents, and naming the agent in the history | Used it with the real server: created a token, connected with it, published to Development, was refused for Production, saw the name of the agent in the history and the audit log, and revoked it. The commands for Claude Code, Codex and Cursor were read, not run |
 
 ## In progress: round 4
 
 | Repository | Task |
 |---|---|
 | guardian-server | Stay responsive when many people try out flows, clean errors, names and versions in the audit log. Then lookups when trying out a flow, and what operators need: Redis with TLS, the end of a key rotation, two versions side by side |
-| guardian-console | The page for tokens of coding agents, and naming the agent in the history. Then single sign-on |
-| guardian-java-sdk | The owner of a run, and limits for the rest of the log. Then testing an application without guardian-server |
+| guardian-console | Single sign-on, and what to do when the server is busy |
+| guardian-java-sdk | Testing an application without guardian-server |
 | guardian | A webhook in the booking example |
 
 ## Next
 
 1. Review the rest of round 4.
 2. Measure how many services one guardian-server can serve.
-3. Server and console: sign-in of agents in the browser (OAuth), export and import of a flow, and the review of all emails.
-4. The five reviews with fresh eyes, before the release.
+3. guardian-server exports a flow as the file that tests of applications read. The SDK defines the file.
+4. Server and console: sign-in of agents in the browser (OAuth), import of a flow, and the review of all emails.
+5. The five reviews with fresh eyes, before the release.
 
 ## How the guides were tested
 
@@ -63,7 +66,6 @@ Tested together with the booking example: guardian-server `f10a536`, guardian-co
 - **Many expensive tries at once slow down the server for everybody.** With 1 CPU and 768 MB, 40 at once left 9 of 80 answered, and other requests waited up to 12.5 seconds. It recovers by itself. Given to guardian-server.
 - The MCP server answers a broken message in the earlier protocol with a stack trace. It needs a valid token. Given to guardian-server.
 - The server lets people publish a version that stores the run in the cookie after a lookup. The SDK cannot use it, and keeps the version before. Given to guardian-server.
-- The history of a flow names only the person, also when their agent published. Given to guardian-console.
 - guardian-server connects to Redis only without TLS and without a user name. Given to guardian-server.
 - Nobody can see whether an old master key is still needed. Given to guardian-server.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
