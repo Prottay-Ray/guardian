@@ -1,1 +1,41 @@
-# guardian
+# Guardian
+
+Guardian makes sure that requests reach your backend services in the right order, and carries values from one request to the next.
+
+A checkout is a good example. A booking has to be created before it can be paid for, and paid for before it is confirmed. Usually every service checks this with its own code and its own tables. With Guardian you draw the flow once, publish it, and the services enforce it:
+
+```mermaid
+flowchart LR
+    A["Create booking<br/>POST /bookings"] -->|within 5 min| B["Pay<br/>POST /payments"]
+    B -->|within 15 min| C["Confirm<br/>POST /bookings/confirm"]
+    X["Confirm without paying"] -. blocked .-> C
+```
+
+- **Order across services.** A flow can cover several services, with branches, loops, time limits and repetition.
+- **Context between requests.** A booking ID or an amount stays available to later requests, in an encrypted cookie or in Redis, without a table of your own.
+- **Safe to introduce.** A flow can first only report what it would block, and enforce later. Each environment has its own setting.
+- **No waiting for a central server.** Services load their flows in the background. No request of your application waits for guardian-server.
+- **Self-hosted.** Everything runs in your own infrastructure, under the Apache 2.0 license.
+
+It is for teams with several backend services who want to protect multi-step processes such as checkouts, sign-ups and approvals. Guardian is not a workflow engine: your applications keep running their own business logic, and Guardian decides whether a request may reach it.
+
+> **Not released yet.** guardian-server and guardian-console work. The Java SDK, which enforces the flows, is being built. [docs/status.md](docs/status.md) says what works today.
+
+## The parts
+
+| Repository | What it does |
+|---|---|
+| [guardian-server](https://github.com/Prottay-Ray/guardian-server) | Stores flows, people and credentials, and delivers the configuration to your services |
+| [guardian-console](https://github.com/Prottay-Ray/guardian-console) | The web console where people build and publish flows |
+| [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk) | Runs in your Spring Boot services and enforces the flows |
+| guardian | This repository: documentation, deployment and examples |
+
+## Documentation
+
+- [Specification](docs/specification.md): the concepts and rules of Guardian
+- [Roadmap](docs/roadmap.md): what the first release contains, and what it leaves out
+- [Status](docs/status.md): what works today
+
+## License
+
+[Apache License 2.0](LICENSE)

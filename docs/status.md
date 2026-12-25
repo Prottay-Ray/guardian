@@ -1,0 +1,44 @@
+# Status
+
+Updated on 25 December 2026, round 1. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+
+## What works today
+
+| Part | State |
+|---|---|
+| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, email, and delivery of the configuration to SDKs |
+| guardian-console | All of the above in the browser |
+| guardian-java-sdk | Nothing yet. Flows can be published, but no request is checked |
+| guardian | README, specification and roadmap |
+
+## In progress: round 1
+
+| Repository | Task | State |
+|---|---|---|
+| guardian-server | Shared foundation (CI, container image, documents). Review of the data model and API, and the known gaps. Validation changes from the decisions of the SDK | Started |
+| guardian-console | Use every screen as a customer, editor and administrator, and improve what hurts most. Shared foundation | Started |
+| guardian-java-sdk | Settle the 25 decisions, project setup and checks, and step 1: load and refresh the configuration | Started |
+| guardian | Specification, roadmap, status, first README | Done |
+
+## Next
+
+1. Review the three results: read the changes, run the checks, use the features.
+2. Send the changes of the API to the console and the SDK.
+3. Server: audit log, metrics and connected instances. Then the design of the MCP server, single sign-on, trying out expressions, export and import.
+4. Console: adapt to the API, then connect a service from start to end, and the pages for the new server features.
+5. SDK: flow rules without Spring (step 2), then requests with Redis (step 3).
+6. `guardian`: contributing, security and changelog documents, `compose.yaml` as soon as the server has an image, then the guide and the sample services with the SDK.
+
+## Found and not fixed yet
+
+- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The sample services and the end-to-end tests of the console need guardian-server. Either the repositories become public, or the owner adds a token that can only read them. Until then these tests run locally.
+- An SDK that starts just after a publication would use the new version before other services know it (decision 5 of the SDK). The server may have to deliver the time of publication and the previous version.
+- The SDK has to treat `HEAD` like `GET`, because Spring serves both with the same handler. Otherwise a stage could be avoided.
+
+## How the work is organised
+
+- One developer per repository, directly on `main`. Only that developer writes in the repository.
+- Test instances use their own ports and container names: guardian-server 18100 to 18199 and `gdev-server-*`, console 18200 to 18299 and `gdev-console-*`, SDK 18300 to 18399 and `gdev-sdk-*`, `guardian` 18400 to 18499 and `gdev-guardian-*`.
+- Heavy test runs go through one lock, so that only one runs at a time: `lockf -k /tmp/guardian-heavy-tests.lock <command>`.
+- Builds of guardian-server never write to its `build/` folder, because an instance of the owner runs from there. They use another build directory.
+- CI minutes are limited while the repositories are private, so commits are pushed in groups.
