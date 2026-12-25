@@ -1,0 +1,15 @@
+FROM eclipse-temurin:17-jdk-noble AS sdk
+WORKDIR /sdk
+COPY --from=guardian-java-sdk / ./
+RUN ./gradlew --no-daemon --quiet publishToMavenLocal
+
+FROM eclipse-temurin:17-jdk-noble AS build
+WORKDIR /example
+COPY --from=sdk /root/.m2/repository/io/github/prottayray /root/.m2/repository/io/github/prottayray
+COPY . .
+RUN ./gradlew --no-daemon --quiet bootJar
+
+FROM eclipse-temurin:17-jre-noble
+COPY --from=build /example/*-service/build/libs/*.jar /
+USER 10001
+ENTRYPOINT ["java", "-jar"]

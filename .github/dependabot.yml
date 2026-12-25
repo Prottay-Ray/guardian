@@ -1,13 +1,32 @@
 version: 2
 updates:
   - package-ecosystem: docker-compose
-    directory: /
+    directories: [/, /examples/booking]
     schedule:
       interval: weekly
     ignore:
       # A new major version cannot read the data of the old one, so people have to be told how to change.
       - dependency-name: "*"
         update-types: [version-update:semver-major]
+  - package-ecosystem: docker
+    directory: /examples/booking
+    schedule:
+      interval: weekly
+    ignore:
+      # Java 17 is the oldest version that Guardian supports.
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+  - package-ecosystem: gradle
+    directory: /examples/booking
+    schedule:
+      interval: weekly
+    ignore:
+      # The example shows both supported versions of Spring Boot, so the older one stays.
+      - dependency-name: "org.springframework.boot*"
+        update-types: [version-update:semver-major]
+    groups:
+      spring-boot:
+        patterns: ["org.springframework.boot*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

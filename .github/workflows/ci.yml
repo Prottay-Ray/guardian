@@ -23,6 +23,9 @@ jobs:
       - name: Check that all links between documents lead somewhere
         run: python3 .github/check_links.py
       - name: Check the scripts
-        run: shellcheck compose/*.sh
-      - name: Check compose.yaml
-        run: docker compose config --quiet
+        run: shellcheck compose/*.sh examples/booking/test.sh
+      - name: Check the compose files
+        run: |
+          docker compose config --quiet
+          docker compose --file examples/booking/compose.yaml config --quiet
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

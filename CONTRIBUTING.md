@@ -18,16 +18,20 @@ Each of the others has a `CONTRIBUTING.md` with its own rules. The rules below a
 
 ```bash
 python3 .github/check_links.py
-docker run --rm --volume "$PWD:/mnt" koalaman/shellcheck:stable compose/setup.sh compose/smoke-test.sh
+docker run --rm --volume "$PWD:/mnt" koalaman/shellcheck:stable compose/setup.sh compose/smoke-test.sh examples/booking/test.sh
 ./compose/smoke-test.sh
+./examples/booking/test.sh
 ```
 
-The smoke test starts all of Guardian from `compose.yaml` on ports 18403 and 18408, and removes it again. To test it with your own changes, clone the repositories next to each other and say where they are:
+The smoke test starts all of Guardian from `compose.yaml` on ports 18403 and 18408, and removes it again. The test of the example adds two services on ports 18481 and 18482, and sends requests through a flow. Run one after the other, because they use the same ports. To test it with your own changes, clone the repositories next to each other and say where they are:
 
 ```bash
-export GUARDIAN_SERVER_SOURCE=../guardian-server GUARDIAN_CONSOLE_SOURCE=../guardian-console
-docker compose build
+export GUARDIAN_SERVER_SOURCE="$PWD/../guardian-server"
+export GUARDIAN_CONSOLE_SOURCE="$PWD/../guardian-console"
+export GUARDIAN_JAVA_SDK_SOURCE="$PWD/../guardian-java-sdk"
+docker compose --file examples/booking/compose.yaml build
 ./compose/smoke-test.sh
+./examples/booking/test.sh
 ```
 
 ## Changes to a contract

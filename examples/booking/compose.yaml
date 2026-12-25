@@ -1,0 +1,73 @@
+# Starts Guardian together with two services that share one flow. README.md explains how to use them.
+name: guardian
+
+include:
+  - ../../compose.yaml
+
+x-service: &service
+  image: guardian-booking-example
+  build:
+    context: .
+    additional_contexts:
+      guardian-java-sdk: ${GUARDIAN_JAVA_SDK_SOURCE:-https://github.com/Prottay-Ray/guardian-java-sdk.git#main}
+  environment:
+    GUARDIAN_SERVER_URL: http://guardian-server:8080
+  read_only: true
+  tmpfs: /tmp
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on:
+    booking-setup:
+      condition: service_completed_successfully
+
+services:
+  # Creates the services, their credentials and the flow at the first start.
+  booking-setup:
+    image: python:3.14-alpine
+    entrypoint: ["python", "/example/setup.py"]
+    environment:
+      GUARDIAN_SERVER_URL: http://guardian-server:8080
+    volumes:
+      - ./setup.py:/example/setup.py:ro
+      - ./flow.json:/example/flow.json:ro
+      - secrets:/secrets:ro
+      - booking-properties:/guardian
+    depends_on:
+      guardian-server:
+        condition: service_healthy
+
+  booking-service:
+    <<: *service
+    command: ["booking-service.jar"]
+    ports:
+      - "127.0.0.1:${BOOKING_SERVICE_PORT:-8081}:8081"
+    volumes:
+      - type: volume
+        source: booking-properties
+        target: /guardian
+        read_only: true
+        volume:
+          subpath: booking-service
+    healthcheck: &healthcheck
+      test: ["CMD", "bash", "-c", "exec 3<> /dev/tcp/127.0.0.1/8081"]
+      interval: 2s
+      retries: 60
+
+  payment-service:
+    <<: *service
+    command: ["payment-service.jar"]
+    ports:
+      - "127.0.0.1:${PAYMENT_SERVICE_PORT:-8082}:8082"
+    volumes:
+      - type: volume
+        source: booking-properties
+        target: /guardian
+        read_only: true
+        volume:
+          subpath: payment-service
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "bash", "-c", "exec 3<> /dev/tcp/127.0.0.1/8082"]
+
+volumes:
+  booking-properties:
