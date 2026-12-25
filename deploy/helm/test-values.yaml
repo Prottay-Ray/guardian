@@ -2,9 +2,13 @@
 publicUrl: http://guardian.example.test
 existingSecret: guardian
 database:
-  url: jdbc:postgresql://postgres.default:5432/postgres
+  url: jdbc:postgresql://postgres.default:5432/postgres?sslmode=verify-full&sslrootcert=/certificates/ca.pem
 redis:
   host: redis.default
+  username: guardian
+  tls: true
+  certificateAuthority: /certificates/ca.pem
+certificatesSecret: certificates
 # The addresses that k3s gives to pods.
 trustedProxies: [10.42.0.0/16]
 ingress:

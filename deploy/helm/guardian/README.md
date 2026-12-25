@@ -26,9 +26,12 @@ It needs Kubernetes 1.30 or later and Helm 3.
    publicUrl: https://guardian.example.com
    existingSecret: guardian
    database:
-     url: jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full
+     url: jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full&sslrootcert=/certificates/postgres.pem
    redis:
      host: redis.example.com
+     tls: true
+     certificateAuthority: /certificates/redis.pem
+   certificatesSecret: guardian-certificates
    # The range of the pods, because the console and the ingress controller are among them.
    trustedProxies: [10.42.0.0/16]
    ingress:
@@ -37,7 +40,14 @@ It needs Kubernetes 1.30 or later and Helm 3.
      tlsSecret: guardian-tls
    ```
 
-3. Install the chart from a clone of this repository:
+3. If your databases have certificates of your own authorities, create the Secret with them. Otherwise leave out `sslrootcert`, `certificateAuthority` and `certificatesSecret`, and add `&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory` to the address of PostgreSQL:
+
+   ```bash
+   kubectl --namespace guardian create secret generic guardian-certificates \
+     --from-file=postgres.pem --from-file=redis.pem
+   ```
+
+4. Install the chart from a clone of this repository:
 
    ```bash
    helm install guardian deploy/helm/guardian --namespace guardian --values values.yaml
@@ -54,6 +64,7 @@ The images are not published yet. Until then, [build them](../../../docs/product
 | `trustedProxies` | Without it, everybody seems to have the address of the console. They then share one limit for wrong passwords, and the audit log does not say where somebody was |
 | `networkPolicy.sdkFrom` | Names the pods that may connect to guardian-server. By default, every pod may. **A pod in a trusted range can claim any address**, so set this when `trustedProxies` is the range of all pods. With `sdkIngress`, your ingress controller belongs into it as well |
 | `networkPolicy.metricsFrom` | Names your monitoring. By default, nobody can read the metrics |
+| `redis.username` | Gives Guardian [only the rights that it needs](https://github.com/Prottay-Ray/guardian-server#rights-in-redis) in Redis |
 | `sdkIngress` | For services outside of the cluster. It makes only `/sdk` reachable, at a host of its own |
 | `server.env` | Everything else that [guardian-server](https://github.com/Prottay-Ray/guardian-server#configuration) can do, such as email |
 
@@ -72,11 +83,13 @@ git pull
 helm upgrade guardian deploy/helm/guardian --namespace guardian --values values.yaml
 ```
 
+To go back, use `helm rollback guardian --namespace guardian`. The release before works with the changed database.
+
 When a value in the Secret changes, Kubernetes does not restart anything. Do it with `kubectl --namespace guardian rollout restart deployment/guardian-server`.
 
 ## Test the chart
 
-This installs it into a Kubernetes that runs in Docker, signs in, updates it while requests are sent, and removes everything:
+This installs it into a Kubernetes that runs in Docker, next to a PostgreSQL and a Redis that only accept TLS. It signs in, updates the chart while requests are sent, and removes everything:
 
 ```bash
 docker compose build

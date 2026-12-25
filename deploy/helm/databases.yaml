@@ -1,0 +1,69 @@
+# PostgreSQL and Redis for test.sh. Both only accept connections with TLS. Not for production.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: postgres
+  labels: {app: postgres}
+spec:
+  containers:
+    - name: postgres
+      image: postgres:17-alpine
+      # PostgreSQL refuses a key that belongs to somebody else.
+      command: [sh, -c]
+      args:
+        - >-
+          install -o postgres -m 600 /databases/tls.key /tmp/tls.key &&
+          printf 'local all all trust\nhostssl all all all scram-sha-256\n' > /tmp/pg_hba.conf &&
+          exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/databases/tls.pem -c ssl_key_file=/tmp/tls.key
+          -c hba_file=/tmp/pg_hba.conf
+      env:
+        - name: POSTGRES_USER
+          value: guardian
+        - name: POSTGRES_DB
+          value: postgres
+        - name: POSTGRES_PASSWORD
+          valueFrom: {secretKeyRef: {name: databases, key: password}}
+      readinessProbe:
+        tcpSocket: {port: 5432}
+        periodSeconds: 2
+      volumeMounts:
+        - {name: databases, mountPath: /databases, readOnly: true}
+  volumes:
+    - name: databases
+      secret: {secretName: databases}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: redis
+  labels: {app: redis}
+spec:
+  containers:
+    - name: redis
+      image: redis:7-alpine
+      args: [redis-server, --port, "0", --tls-port, "6379", --tls-auth-clients, "no", --tls-ca-cert-file, /databases/ca.pem,
+        --tls-cert-file, /databases/tls.pem, --tls-key-file, /databases/tls.key, --aclfile, /databases/users.acl]
+      readinessProbe:
+        tcpSocket: {port: 6379}
+        periodSeconds: 2
+      volumeMounts:
+        - {name: databases, mountPath: /databases, readOnly: true}
+  volumes:
+    - name: databases
+      secret: {secretName: databases}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379}]

@@ -53,10 +53,31 @@ spec:
               value: {{ required "database.url is required" .Values.database.url | quote }}
             - name: GUARDIAN_DB_USERNAME
               value: {{ .Values.database.username | quote }}
+            {{- with .Values.redis }}
+            {{- if .sentinel.master }}
+            - name: GUARDIAN_REDIS_SENTINEL_MASTER
+              value: {{ .sentinel.master | quote }}
+            - name: GUARDIAN_REDIS_SENTINEL_NODES
+              value: {{ join "," .sentinel.nodes | quote }}
+            {{- else }}
             - name: GUARDIAN_REDIS_HOST
-              value: {{ required "redis.host is required" .Values.redis.host | quote }}
+              value: {{ required "redis.host or redis.sentinel.master is required" .host | quote }}
             - name: GUARDIAN_REDIS_PORT
-              value: {{ .Values.redis.port | quote }}
+              value: {{ .port | quote }}
+            {{- end }}
+            {{- with .username }}
+            - name: GUARDIAN_REDIS_USERNAME
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .tls }}
+            - name: GUARDIAN_REDIS_SSL_ENABLED
+              value: "true"
+            {{- with .certificateAuthority }}
+            - name: GUARDIAN_REDIS_SSL_CERTIFICATE_AUTHORITY
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
             - name: GUARDIAN_CONSOLE_URL
               value: {{ required "publicUrl is required" .Values.publicUrl | quote }}
             - name: GUARDIAN_SDK_URL
@@ -117,9 +138,19 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.certificatesSecret }}
+            - name: certificates
+              mountPath: /certificates
+              readOnly: true
+            {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
+        {{- with .Values.certificatesSecret }}
+        - name: certificates
+          secret:
+            secretName: {{ . }}
+        {{- end }}
       {{- with .Values.server.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

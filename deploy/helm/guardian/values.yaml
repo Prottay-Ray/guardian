@@ -10,14 +10,29 @@ sdkUrl: ""
 existingSecret: ""
 
 database:
-  # For example jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full. Required.
+  # Required. For example, with a file of certificatesSecret below:
+  # jdbc:postgresql://postgres.example.com:5432/guardian?sslmode=verify-full&sslrootcert=/certificates/postgres.pem
   url: ""
   username: guardian
 
 redis:
-  # The Redis of guardian-server, not the one for the runs of your users. Required.
+  # The Redis of guardian-server, not the one for the runs of your users. Required, unless you use Sentinel.
   host: ""
   port: 6379
+  # A user with few rights. Empty uses only the password.
+  username: ""
+  # Encrypts the connection, and checks the certificate and the name of Redis.
+  tls: false
+  # The file with your own certificate authority, for example /certificates/redis.pem.
+  # Empty trusts the public ones.
+  certificateAuthority: ""
+  sentinel:
+    # The name of the master, and the Sentinels, for example [sentinel-0.example.com:26379].
+    master: ""
+    nodes: []
+
+# A Secret with certificates of your own authorities as PEM files. Every key in it becomes a file in /certificates.
+certificatesSecret: ""
 
 # Addresses and ranges of everything that passes requests on to guardian-server: the pods of the
 # console, and the ingress controller. Without them, all people seem to have the same address.
