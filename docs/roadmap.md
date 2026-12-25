@@ -1,0 +1,46 @@
+# Roadmap to 1.0
+
+This is what the first release needs, in order of value to the people who use Guardian, and what it leaves out. [status.md](status.md) says how far the work is.
+
+A company can adopt Guardian when four things are true: it protects real requests, people can start with it in minutes, operators can run it safely, and a security review finds nothing that stops it. The order follows from that.
+
+## What 1.0 contains
+
+| # | What | Why | Where |
+|---|---|---|---|
+| 1 | **The Java SDK** | Without it, a published flow has no effect. Nothing else matters more | SDK |
+| 2 | **A data model and API without contradictions** | They are what reviewers look at first, and are hard to change after a release | Server |
+| 3 | **One command to start, and a guide to the first blocked request** | People decide within minutes whether they go on | `guardian` |
+| 4 | **Two sample services that share one flow** | Shows how to use Guardian, and proves that the parts work together | `guardian` |
+| 5 | **From a new service straight to a working SDK configuration** | Today, setting up a service ends with a secret and no next step | Console |
+| 6 | **Connected instances of a service** | "Is my service connected, and does it already know the new version?" is the first question after publishing. The server can answer it from the requests that SDKs send anyway | Server, console |
+| 7 | **Try out an expression and a flow with an example request** | Otherwise people find a wrong expression only when a real request is blocked | Server, console |
+| 8 | **Audit log** | Companies must be able to say who changed roles, access and credentials. The history covers only publications | Server, console |
+| 9 | **Single sign-on with OpenID Connect** | Many companies do not allow another set of passwords. Their identity provider also brings multi-factor sign-in, and ends access when somebody leaves | Server, console |
+| 10 | **MCP server** | Developers can build, check and explain flows from their coding agent, without access to anything critical | Server, console |
+| 11 | **Metrics, health and a dashboard to start from** | Operators need to see problems before users do. Teams need to see violations in `MONITOR` before they enforce | All |
+| 12 | **Export and import of a flow as a file** | Teams review changes in Git and move flows between installations. Examples to start from can use the same files | Server, console |
+| 13 | **Container images and a Helm chart** | Most companies run such software on Kubernetes | All |
+| 14 | **Guides for production** | Architecture, security, configuration, backup, upgrades, scaling, key rotation, monitoring and troubleshooting | `guardian` |
+
+## Left for later
+
+| What | Why not now |
+|---|---|
+| Multi-factor sign-in for local passwords | With single sign-on, the identity provider does this better. Local accounts then remain for emergencies |
+| Violations of all services in the console | Teams already have a place for metrics and logs, and Guardian delivers both. A second one would need storage and a retention policy |
+| Notifications | Alerts belong into the monitoring that a company already has |
+| A library of flow templates | The booking example and import cover the start. Which templates help will show in use |
+| Merging edits that conflict | A conflict is always reported, and rare with small teams per flow |
+
+[Section M of the specification](specification.md#m-not-in-version-1) lists what the design of version 1 leaves out, such as other web frameworks and Redis Cluster.
+
+## Decisions for the whole product
+
+| Decision | Reason |
+|---|---|
+| One version number for server, console and SDK, starting with `1.0.0`, with SemVer | Nobody has to look up which versions fit together. Server and console are upgraded together. An SDK works with every server of the same major version that is at least as new |
+| Existing migrations are never rewritten, not even before the release | Installations of the development versions keep their data |
+| The time limit of a stage stays required | Every run is certain to expire, so nothing stays in Redis forever |
+| Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |
+| OSV-Scanner checks dependencies in every repository, and actions are pinned to a commit | One tool for Gradle, npm and images, which needs no account |
