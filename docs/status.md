@@ -33,7 +33,7 @@ Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. 
 |---|---|
 | guardian-console | The findings about design. Afterwards what follows from the new contract |
 | guardian-server | The new contract, then the speed of the delivery and smaller findings |
-| guardian-java-sdk | After the contract |
+| guardian-java-sdk | What does not need the new contract: runs that broke the rules in `MONITOR`, starting with saved flows, clearer messages. The rest follows when the contract is pushed |
 
 ## Next
 
