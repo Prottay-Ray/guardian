@@ -55,6 +55,8 @@ services:
       GUARDIAN_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
       # Only because this runs on one computer without HTTPS.
       GUARDIAN_COOKIE_SECURE: "false"
+      # Coding agents. They only get what a person allows in the console, and never Production.
+      GUARDIAN_MCP_ENABLED: "true"
       # For Prometheus. Not published, because there is no sign-in.
       GUARDIAN_METRICS_PORT: 9090
     # Your services load their flows from here.

@@ -119,7 +119,7 @@ It encrypts the secrets of the services in the database. guardian-server can kno
 |---|---|---|
 | 1. Every instance knows the new key | Add `GUARDIAN_SECRETS_KEYS_K2`, created with `openssl rand -base64 32` | Restart all instances |
 | 2. New secrets use it | Set `GUARDIAN_MASTER_KEY_ID=k2` | Restart all instances |
-| 3. The old secrets move | `POST /api/v1/master-keys/re-encrypt` as an administrator | `GET /api/v1/master-keys` says `"removable": true` for `k1` |
+| 3. The old secrets move | In the console, open **Services**, then **Master keys**, and select **Move all secrets to the active key** | The page says that `k1` can be removed |
 | 4. The old key goes | Remove `GUARDIAN_MASTER_KEY` | Restart all instances. If something still needs the key, the server does not start, and says so |
 
 Keep the old key as long as you keep backups from before step 3, because they need it. If nobody has the key any more, [Master key](https://github.com/Prottay-Ray/guardian-server#master-key) says what to do.

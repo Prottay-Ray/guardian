@@ -67,7 +67,7 @@ There are two kinds of callers, and they need different doors:
 |---|---|---|
 | `/` and `/api` through the console | People | The network of your company. `GUARDIAN_CONSOLE_NETWORKS` limits it in addition |
 | `/sdk` directly on guardian-server | Your services | Only the network of your services. It does not have to be public |
-| `/mcp` | Coding agents | Off, unless you set `GUARDIAN_MCP_ENABLED=true` |
+| `/mcp` and `/.well-known/oauth-*` through the console | [Coding agents](coding-agents.md) | The network of your company. Off, unless you set `GUARDIAN_MCP_ENABLED=true` |
 | `:9090/metrics` | Your monitoring | Only your monitoring. There is no sign-in |
 
 Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. Requests are signed, but answers are not.
