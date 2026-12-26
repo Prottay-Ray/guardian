@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 
 version=${GUARDIAN_VERSION:-main}
 cluster=${CLUSTER_NAME:-guardian-helm-test}
-api_port=18443
-web_port=18480
+api_port=${API_PORT:-18443}
+web_port=${WEB_PORT:-18480}
 host=guardian.example.test
 work=$(mktemp -d)
 
