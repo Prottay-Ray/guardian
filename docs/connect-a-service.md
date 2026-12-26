@@ -125,7 +125,7 @@ Flow "Order" (1) would block a request for stage "Check out" (2): the request ha
 
 ## 6. Block it
 
-On the page of the flow, open **Environments** and choose **Change**. Select **Enforce**, and publish. A new mode applies as soon as the application has it, within 30 seconds.
+On the page of the flow, open **Environments** and choose **Change**. Select **Enforce**, and choose **Apply to Development**. A new mode applies as soon as the application has it, within 30 seconds.
 
 ```bash
 curl -i -X POST http://localhost:8081/checkout
@@ -149,6 +149,20 @@ curl -b cookies.txt -X POST http://localhost:8081/checkout
 Ordered
 Paid
 ```
+
+## Before you use it for something real
+
+**The right order is not enough when requests name something.** This flow makes sure that somebody ordered before they check out. It does not know *what* they ordered. With paths such as `/trips/{}/payment`, a user could start with trip 1 and pay for trip 77.
+
+So let your code keep the ID in the first request, with [`flowContext.put("tripId", id)`](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on), and compare it in the **Request check** of the later stage:
+
+```text
+request.path == "/trips/" + string(context.tripId) + "/payment"
+```
+
+**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage, so a mistake in a path looks the same as a flow without problems. In *Monitor*, send one request in the wrong order to each stage, and see that the log names it.
+
+**Only choose Redis when the service has one.** A flow with a stage that keeps its run in Redis answers 503 in a service without it.
 
 ## Where to go next
 

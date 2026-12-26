@@ -114,7 +114,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 
 **Structure.** Exactly one first stage and at least one last stage. Every stage lies on a path between them. Branches, merges, loops and a connector from a stage to itself are allowed. A flow with one stage is not. There are no parallel branches that wait for each other.
 
-**First stage.** Only the first stage uses `INITIALIZE`. Every stage except the last ones has a storage policy and a TTL.
+**First stage.** Only the first stage uses `INITIALIZE`. Every stage except the last ones has a storage policy and a TTL. A last stage has no TTL, and only a storage policy when it has to count exactly once.
 
 **Storage policy.** Says where the whole run is kept after the stage, both its state and its context.
 
@@ -126,6 +126,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - **A stage counts exactly once when the run is in Redis before or after it.** So a payment is protected against repetition when its own stage, or the one before it, uses `SERVER`.
 - No cryptography can stop somebody from sending an old cookie again. Only a store that remembers can. Critical steps therefore use `SERVER`.
 - **An old cookie also brings back what was true then.** It has the old values of the context, such as an earlier price. It can take another branch than the one that was taken since. And it avoids `repeat_max` and `delay_min_ms` of a stage with `CLIENT`. Where one of these matters, use `SERVER` on the stage that sets the value, leads to the branches, or counts.
+- **The last stage can also use `SERVER`.** Then its success leaves only a small marker in Redis, and the stage counts exactly once, although nothing was stored before. This is the way for a flow such as *create → pay*.
 - Steps that anyone can call without signing in should use `CLIENT`. Then nobody can fill Redis by calling them.
 - **A run stays in a cookie for 24 hours at most**, however many stages renew it, so an old or stolen cookie has a certain end. A stage with `CLIENT` can therefore have a TTL of at most 24 hours. Flows that wait longer use `SERVER`.
 - A flow can mix both. There is no third policy.
@@ -222,6 +223,8 @@ A version is delivered when it has a stage in the calling service, and until 30 
 - The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down or refuses its credential, and reports that loudly. Without any configuration, it does not start, unless its properties allow that.
 - A version names the rules that an SDK must know to check it. An SDK that does not know one cannot use this version, instead of leaving out a check.
 - Drafts are never delivered.
+
+**What an SDK reports.** After a change and every few minutes, an SDK tells the server whether it has a Redis for runs, which versions it cannot use and why, which stages fit no handler of the application, and which stages have received a request. It never sends values of requests, and no request waits for it. So the console can say when a flow protects nothing, for example because of a mistake in a path.
 
 ## I. A request in the SDK
 

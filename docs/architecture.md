@@ -52,7 +52,7 @@ An emergency exit exists at every level: a flow can be switched to `MONITOR` or 
 | Runs of your users with `CLIENT` | Only in the cookie of the user | Encrypted and signed with the shared key of your services |
 | Runs of your users with `SERVER` | Redis for runs | Encrypted with the same key |
 
-**guardian-server never sees requests, runs or values of your users.** It has no access to the Redis for runs, and never gets the shared key. Services send it only their name, address, version and which settings they have.
+**guardian-server never sees requests, runs or values of your users.** It has no access to the Redis for runs, and never gets the shared key. Services send it only their name, address, version, which settings they have, and whether these work there.
 
 ## Who has to trust whom
 

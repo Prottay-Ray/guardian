@@ -25,18 +25,19 @@ Rounds 1 to 6 are finished. The coordinator read the code that decides about sec
 
 ## In progress
 
-Five reviews with fresh eyes. Every finding is judged, and what is right goes to the developers.
+The five reviews with fresh eyes are finished: design, security, architecture, a new contributor, and a developer who only had the documentation. The developer needed 10 minutes to the first blocked request, 7 of them waiting for other work on the computer. The images existed already.
 
-| Review | State |
+Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. The core held: no attack on a single flow got through. Nearly all findings are taken over. The [roadmap](roadmap.md) says what is left for later and why.
+
+| Repository | Works on |
 |---|---|
-| Design | Finished. guardian-console works on the findings |
-| Security and architecture | Finished. The rules are decided and in the specification. guardian-server begins, then guardian-java-sdk and guardian-console follow |
-| A new contributor | Finished. Shared examples will protect the contracts between the repositories |
-| A developer who only has the documentation | Running |
+| guardian-console | The findings about design. Afterwards what follows from the new contract |
+| guardian-server | Next: the new contract, then the speed of the delivery and smaller findings |
+| guardian-java-sdk | After the contract |
 
 ## Next
 
-1. Fix what the reviews found, and check it again.
+1. Fix what the reviews found. Then repeat the reviews of security, architecture and the developer, with new eyes.
 2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
@@ -60,6 +61,8 @@ Five reviews with fresh eyes. Every finding is judged, and what is right goes to
     - An application will start with its saved flows when its credential is refused.
     - Other environments than Production will be able to have the same protection.
     - A version will name the rules that an SDK must know.
+    - Services will report whether a flow works there. **Until then, the console shows green also when a path of a flow is wrong and protects nothing, or when a flow needs a Redis that the service does not have.**
+    - The last stage of a flow will be able to count exactly once.
 - A change of the delivery in guardian-server that breaks every SDK is only noticed by the booking example, not by its own tests. And a new rule for flows can prevent going back to an older version. Both are given to guardian-server.
 - Delivery to a service gets slower with the number of all flows of the environment: 50 ms for each request with 1,000 flows.
 - The editor of the console can lose a condition that is only half typed, and still says that there are no problems. Given to guardian-console.

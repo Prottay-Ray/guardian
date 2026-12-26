@@ -58,6 +58,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | An application starts with its saved flows whenever guardian-server gives it none, also when its credential is refused | A mistake with a credential would otherwise stay hidden until the next deployment, and then nothing would start |
 | Every version has a random ID, and a run names its version with it | After a restore of the database, numbers are used again. An old run could then continue in a version that it does not belong to |
 | An environment can be protected like Production | A second region needs the same rules, whatever its name is |
+| Services report which stages fit nothing, and which received a request | A mistake in a path switched the protection off, and the console still showed green |
 | A version names the rules that an SDK must know | Otherwise an older SDK would not check a rule that was added later, and nobody would notice |
 | Agents get tokens that only work for the MCP server, with at most the rights of an Editor | A token that also worked for the REST API could do everything that the tools leave out |
 | An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
