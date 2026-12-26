@@ -32,7 +32,7 @@ Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. 
 | Repository | Works on |
 |---|---|
 | guardian-console | The findings about design. Afterwards what follows from the new contract |
-| guardian-server | Next: the new contract, then the speed of the delivery and smaller findings |
+| guardian-server | The new contract, then the speed of the delivery and smaller findings |
 | guardian-java-sdk | After the contract |
 
 ## Next
