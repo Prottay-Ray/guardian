@@ -25,7 +25,13 @@ Rounds 1 to 6 are finished. The coordinator read the code that decides about sec
 
 ## In progress
 
-The five reviews with fresh eyes: architecture, security, a developer who only has the documentation, design, and a new contributor. Every finding is judged. What is right goes to the developers.
+Five reviews with fresh eyes. Every finding is judged, and what is right goes to the developers.
+
+| Review | State |
+|---|---|
+| Design | Finished. guardian-console works on the findings |
+| Security | Finished. The rules are decided and in the specification. guardian-server begins, then guardian-java-sdk and guardian-console follow |
+| Architecture, a developer who only has the documentation, a new contributor | Running |
 
 ## Next
 
@@ -46,6 +52,8 @@ The five reviews with fresh eyes: architecture, security, a developer who only h
 
 ## Found and not fixed yet
 
+- **The [specification](specification.md) is ahead of the code in three points,** which came from the review of security. Only administrators will assign services to projects. An enforced flow without a run will block, unless it shares its requests inside of its project. A run that broke the rules in `MONITOR` will be blocked in `ENFORCE`. Until then, a manager of one project can weaken an enforced flow of another project that uses the same service.
+- The editor of the console can lose a condition that is only half typed, and still says that there are no problems. Given to guardian-console.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
