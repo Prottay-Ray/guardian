@@ -1,6 +1,6 @@
 # Status
 
-Updated on 27 December 2026, at the end of round 7. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, during round 8. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
@@ -29,17 +29,21 @@ The five reviews with fresh eyes are finished: design, security, architecture, a
 
 Nobody would have used Guardian in `ENFORCE` in Production then, or only for one team. The core held: no attack on a single flow got through. Round 7 fixed nearly all findings. The [roadmap](roadmap.md) says what is left for later and why.
 
-**Now two of the reviews are repeated with new eyes:** security and architecture. The review by a developer who only has the documentation follows after the points below.
+**Security and architecture were reviewed again with new eyes.**
+
+- Security: attacks on a running installation found no way around a flow, an access level or a project. What remained is small, such as a master key with too little randomness that guardian-server accepts.
+- Architecture: one team could use Guardian in `ENFORCE` now. For 80 teams, the points below were missing.
 
 | Repository | Works on |
 |---|---|
-| guardian-server | Takes over two new shared examples of the SDK. Until then, `check_shared_files.py` finds one difference |
-| guardian-console | The list of flows with one request instead of one for each row, a page that notices the first request without a reload, and all end-to-end tests in Firefox and WebKit |
-| guardian-java-sdk | Instances that start together do not come back together, and the first request of a stage shows in the console within a minute instead of five |
+| guardian-server | SDKs get their flows while the Redis of guardian-server is down, everybody who sees a service sees which flows use it, and every entry of the audit log is also in the log of the server |
+| guardian-console | Who uses a service and whom to ask, and a warning when a service only monitors a flow that others enforce |
+| guardian-java-sdk | What `ENFORCE` cannot check does not pass, a setting that it cannot read affects only its own flow, a service can set single flows to `MONITOR` for itself, and saved flows in a file and in Redis |
+| guardian | The guide for restoring a backup, a recipe for saved flows on Kubernetes, and the alerts for the points above |
 
 ## Next
 
-1. Fix what the repeated reviews find, and repeat the review of the developer.
+1. Finish the points above, test everything together, and repeat the review of a developer who only has the documentation.
 2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
