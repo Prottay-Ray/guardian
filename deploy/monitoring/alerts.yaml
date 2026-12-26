@@ -28,7 +28,7 @@ groups:
           severity: warning
         annotations:
           summary: "The flow {{ $labels.flow }} blocks more than 5% of its requests"
-          description: "Either somebody tries to cheat, or the flow does not fit the application any more, for example after a deployment. The dashboard shows the stage and the reason. If the flow is wrong, set it to MONITOR in the console."
+          description: "Either somebody tries to cheat, or the flow does not fit the application any more, for example after a deployment. The dashboard shows the stage and the reason. If the flow is wrong, set it to Monitor in the console."
       - alert: GuardianFlowsAreOld
         expr: guardian_configuration_age_seconds > 600
         for: 5m
@@ -75,6 +75,14 @@ groups:
         annotations:
           summary: "Requests to guardian-server wait for the database"
           description: "All connections to PostgreSQL are in use for 5 minutes. Look for slow queries, or a database that is too small."
+      - alert: GuardianServerIsTooSmall
+        expr: sum(increase(guardian_sdk_overload_total[5m])) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "guardian-server cannot answer all services in time"
+          description: "It asks some of them to try again. That is normal for a moment when very many instances start at once, but not for 10 minutes. Give guardian-server more CPUs or more instances."
       - alert: GuardianRefusesService
         expr: sum by (reason) (increase(guardian_sdk_rejections_total[15m])) > 0
         for: 5m

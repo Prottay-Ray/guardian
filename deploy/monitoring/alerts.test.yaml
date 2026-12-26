@@ -73,6 +73,8 @@ tests:
         values: '0+1x30'
       - series: 'guardian_sign_ins_total{job="guardian-server", result="rejected"}'
         values: '0+1x30'
+      - series: 'guardian_sdk_overload_total{job="guardian-server"}'
+        values: '0+20x30'
       - series: 'up{job="guardian-server"}'
         values: '1x10 0x20'
     promql_expr_test:
@@ -84,3 +86,4 @@ tests:
           - {labels: '{alertname="GuardianRefusesService"}', value: 1}
           - {labels: '{alertname="GuardianServerFails"}', value: 1}
           - {labels: '{alertname="GuardianServerIsDown"}', value: 1}
+          - {labels: '{alertname="GuardianServerIsTooSmall"}', value: 1}

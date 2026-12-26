@@ -25,7 +25,7 @@ Add [alerts.yaml](alerts.yaml) to `rule_files` of Prometheus. With the Prometheu
 
 | Alert | Severity | What it means |
 |---|---|---|
-| `GuardianCannotUseRedis` | critical | A service cannot use the Redis for runs. It answers 503 for enforced stages with `SERVER` storage |
+| `GuardianCannotUseRedis` | critical | A service cannot use the Redis for runs. It answers 503 for enforced stages with server-side storage |
 | `GuardianDoesNotSaveRuns` | critical | Users get stuck, because Guardian could not save that a stage is done |
 | `GuardianBlocksManyRequests` | warning | A flow blocks more than 5% of its requests. Somebody tries to cheat, or the flow no longer fits the application |
 | `GuardianFlowsAreOld` | warning | A service has not heard from guardian-server for 10 minutes, or has no flows at all |
@@ -33,18 +33,19 @@ Add [alerts.yaml](alerts.yaml) to `rule_files` of Prometheus. With the Prometheu
 | `GuardianServerIsDown` | warning | Nobody can change flows. Your users notice nothing |
 | `GuardianServerFails` | warning | More than 5% of the answers are errors, usually because of PostgreSQL or Redis |
 | `GuardianDatabaseIsSlow` | warning | Requests wait for a connection to PostgreSQL |
+| `GuardianServerIsTooSmall` | warning | guardian-server could not answer all services in time for 10 minutes. It needs more CPUs or more instances |
 | `GuardianRefusesService` | warning | A service has a wrong or revoked credential, or somebody tries to get in |
 | `GuardianPasswordsAreTried` | warning | Somebody tried too many passwords. The audit log has the address |
 
 The limits are a start. Change them to what is normal for you.
 
-These alerts know nothing about the Redis for runs itself. Watch it like any database that your application depends on: how much memory is free, and whether the replica follows. When it is full, stages with `SERVER` storage are blocked.
+These alerts know nothing about the Redis for runs itself. Watch it like any database that your application depends on: how much memory is free, and whether the replica follows. When it is full, stages with server-side storage are blocked.
 
 ## Dashboard
 
 In Grafana, choose **Dashboards → New → Import**, upload [dashboard.json](dashboard.json) and choose your Prometheus.
 
-**Before you change a flow from `MONITOR` to `ENFORCE`,** choose the flow and a time with normal traffic, and look at **Would be blocked**. These requests would fail. **Where requests are refused** shows the stage and the reason. [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md) explains each reason.
+**Before you change a flow from *Monitor* to *Enforce*,** choose the flow and a time with normal traffic, and look at **Would be blocked**. These requests would fail. **Where requests are refused** shows the stage and the reason. [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md) explains each reason.
 
 ## Test
 
