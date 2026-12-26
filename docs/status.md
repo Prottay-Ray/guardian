@@ -1,47 +1,45 @@
 # Status
 
-Updated on 26 December 2026, during round 7. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, at the end of round 7. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example: guardian-server `3d21004`, guardian-console `1851e81`, guardian-java-sdk `3739455`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `03d7fe2`, guardian-console `98d35e0`, guardian-java-sdk `7c9b117`.
 
 | Part | State |
 |---|---|
-| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances, metrics, coding agents over MCP that sign in with the browser, single sign-on, export and import of a flow file, Redis with TLS and Sentinel, replacing the master key, updates that can be undone, and a container image |
-| guardian-console | Everything that the server offers, with single sign-on. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
-| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs in the cookie (`CLIENT`) or in Redis (`SERVER`). A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests. A test module, so that applications test their flows without a server |
+| guardian-server | Flows, versions, validation, publishing to environments, projects and access, accounts, credentials, allowed networks, email, delivery to SDKs, audit log, connected instances and what does not work in them, protected environments, metrics, coding agents over MCP that sign in with the browser, single sign-on, export and import of a flow file, Redis with TLS and Sentinel, replacing the master key, updates that can be undone, and a container image |
+| guardian-console | Everything that the server offers, with single sign-on. It shows when a flow protects nothing, for example because of a mistake in a path, and what to do. Our own review found no open problem with WCAG 2.2 AA, but nobody has tried it with a screen reader |
+| guardian-java-sdk | Blocks requests that break a flow, on Spring Boot 3.5 and 4, with runs kept client-side in an encrypted cookie, or server-side in Redis. A webhook finds its run by a value such as a payment ID (lookups). A run can belong to its signed-in user. Metrics, health, and a listener for refused requests. A test module, so that applications test their flows without a server |
 | guardian | Starts everything with one command, or on Kubernetes with a [Helm chart](../deploy/helm/guardian/README.md). The [booking example](../examples/booking/README.md) shows a flow across two services, with a payment provider that has no cookie. Guides lead from the [first own service](connect-a-service.md) to [production](production.md) and [operation](operations.md). [Monitoring](../deploy/monitoring/README.md) has a dashboard and alerts |
 
 ## Reviewed so far
 
-Rounds 1 to 6 are finished. The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
+Rounds 1 to 7 are finished, except for the points under [In progress](#in-progress). The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
 
 | Repository | Used and read by the coordinator | Only from the report of the developer |
 |---|---|---|
-| guardian-server `3d21004` | Publishing, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
-| guardian-console `1851e81` | The first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, Firefox and WebKit. Nobody has tried a real Safari, a real phone or a screen reader |
-| guardian-java-sdk `3739455` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+| guardian-server `03d7fe2` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
+| guardian-console `98d35e0` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, Firefox and WebKit (only a part of the tests). Nobody has tried a real Safari, a real phone or a screen reader |
+| guardian-java-sdk `7c9b117` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
 
 ## In progress
 
 The five reviews with fresh eyes are finished: design, security, architecture, a new contributor, and a developer who only had the documentation. The developer needed 10 minutes to the first blocked request, 7 of them waiting for other work on the computer. The images existed already.
 
-Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. The core held: no attack on a single flow got through. Nearly all findings are taken over. The [roadmap](roadmap.md) says what is left for later and why.
+Nobody would have used Guardian in `ENFORCE` in Production then, or only for one team. The core held: no attack on a single flow got through. Round 7 fixed nearly all findings. The [roadmap](roadmap.md) says what is left for later and why.
 
-Round 7 fixes them. guardian-server is finished with it (`852f387`), and the coordinator tried it: a manager of another project can no longer see, assign or block a service, editors cannot publish in a protected environment, services report what does not work, and an installation from round 6 was updated with its data.
+**Now two of the reviews are repeated with new eyes:** security and architecture. The review by a developer who only has the documentation follows after the points below.
 
 | Repository | Works on |
 |---|---|
-| guardian-server | A summary of what does not work for the list of flows, measurements with compressed answers, and clearer messages |
-| guardian-console | It says *client-side* and *server-side* instead of cookie and Redis, shows what a flow does not protect, and uses the rest of the new contract. Now: the last test runs, and a look at every new screen |
-| guardian-java-sdk | Runs that broke the rules in `MONITOR`, starting with saved flows, and clearer messages are finished. Now: the new contract, with shared requests, random IDs of versions and the reports |
-
-**Until both are finished, the newest sources do not work together,** because the delivery changed without compatibility. The versions in the table at the top do.
+| guardian-server | Takes over two new shared examples of the SDK. Until then, `check_shared_files.py` finds one difference |
+| guardian-console | The list of flows with one request instead of one for each row, a page that notices the first request without a reload, and all end-to-end tests in Firefox and WebKit |
+| guardian-java-sdk | Instances that start together do not come back together, and the first request of a stage shows in the console within a minute instead of five |
 
 ## Next
 
-1. Fix what the reviews found. Then repeat the reviews of security, architecture and the developer, with new eyes.
+1. Fix what the repeated reviews find, and repeat the review of the developer.
 2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
@@ -58,12 +56,7 @@ Round 7 fixes them. guardian-server is finished with it (`852f387`), and the coo
 
 ## Found and not fixed yet
 
-- **The [specification](specification.md) is ahead of the SDK and the console.** What is not finished there:
-    - An enforced flow without a run still lets a request through when any other enforced flow allows it, also one of another project.
-    - A run from before a restore can continue in a wrong version.
-    - Services do not report yet, and the console does not show it. **Until then, it shows green also when a path of a flow is wrong and protects nothing, or when a flow needs server-side storage that the service does not have.**
-    - The last stage of a flow cannot count exactly once yet.
-- 200 flows of a service take 1.2 s until it is ready. The SDK measured it, and nobody else yet.
+- 200 flows of a service take 1.2 s until it is ready. Only the SDK measured it.
 - `guardian-core` has 7.9 MB, nearly all of it for expressions (CEL). 0.7 MB could be removed. That needs a test with a native image first.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
