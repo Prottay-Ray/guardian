@@ -91,7 +91,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - An account is an administrator or a member. Members see only the projects and flows they were added to. The higher level counts.
 - The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403 and the level they need. The README of the server has the full table.
 - Only managers and administrators change what runs in Production and in other protected environments. Coding agents never do.
-- **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects.
+- **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects. Whoever sees a service also sees which flows use it, of all projects: their names, projects, environments and modes, and whom to ask. What is in these flows stays hidden.
 - With single sign-on (OpenID Connect), the identity provider decides who signs in. Local passwords can then remain for emergencies.
 - Passwords use Argon2id. Sessions are in Redis, end after 30 minutes without use and after 24 hours at the latest, and use CSRF protection and rate limits.
 - Accounts are invited. The first administrator comes from the deployment configuration of an empty installation. The last active administrator cannot be removed.
@@ -223,12 +223,15 @@ A version is delivered when it has a stage in the calling service, and until 30 
 - A run always uses the version it started with. New runs use the published one from the time that the server delivers with it, and the one before until then. The SDK measures this time from the answer of the server, so the clocks of the applications do not matter.
 - The versions for new runs come first. Older ones are loaded in the background, and never while a request waits.
 - When a refresh fails, the last valid configuration stays in use, and its age is visible.
-- A version that the SDK cannot use affects only its own flow. The settings of all flows still apply, so that a flow can always be switched off.
-- The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down or refuses its credential, and reports that loudly. Without any configuration, it does not start, unless its properties allow that.
+- A version that the SDK cannot use affects only its own flow, and new runs go on with an older one that it can use. The settings of all flows still apply, so that a flow can always be switched off.
+- Without any version that it can use, an enforced flow answers 503 for the requests of its stages in this service, because what `ENFORCE` cannot check does not pass. So the key, name, service and request matcher of a stage keep their meaning in all versions 1.x, and an SDK reads them also from a version that it does not understand.
+- A setting that the SDK cannot read also affects only its own flow. The last readable one stays in use. Without one, the flow is not enforced.
+- The last valid configuration is also saved, in the runtime Redis, in a file, or in both. An application can start from it while guardian-server is down or refuses its credential, and reports that loudly. Without any configuration, it does not start, unless its properties allow that.
 - A version names the rules that an SDK must know to check it. An SDK that does not know one cannot use this version, instead of leaving out a check.
+- Whoever runs a service can let its requests pass: a property of the application sets single flows to `MONITOR` for this service only, and another one switches Guardian off. Neither changes the flow for other services, and the console shows it.
 - Drafts are never delivered.
 
-**What an SDK reports.** After a change and every few minutes, an SDK tells the server whether it has a Redis for runs, which versions it cannot use and why, which stages fit no handler of the application, and which stages have received a request. It never sends values of requests, and no request waits for it. So the console can say when a flow protects nothing, for example because of a mistake in a path.
+**What an SDK reports.** After a change and every few minutes, an SDK tells the server whether it has a Redis for runs, which versions it cannot use and why, which flows it only monitors by its own configuration, which stages fit no handler of the application, and which stages have received a request. It never sends values of requests, and no request waits for it. So the console can say when a flow protects nothing, for example because of a mistake in a path.
 
 ## I. A request in the SDK
 

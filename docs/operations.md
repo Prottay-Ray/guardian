@@ -9,7 +9,9 @@ Do this first, and look for the reason afterwards:
 1. Open the flow in the console, and choose **Environments**.
 2. Find the environment, choose **Change**, and select **Monitor**. Requests pass again within 30 seconds, and the log still says what is wrong with them.
 
-If the last version is the reason, publish the one before it instead. A version that was in use within the last 30 days is back at once.
+This helps everybody at once, also users who are in the middle of the flow.
+
+If the last version is the reason, publish the one before it afterwards. A version that was in use within the last 30 days is back at once, **but only for new runs.** Users who started with the wrong version go on with it until they start again or their run ends. So stay in *Monitor* until then: 24 hours at most, or longer when a flow has server-side storage with longer time limits.
 
 If guardian-server cannot be reached, set `guardian.enabled=false` in the services, and restart them. This switches off all flows, and applications get no values from earlier requests.
 
@@ -130,7 +132,7 @@ Change them there, then in the deployment, and restart guardian-server. Your use
 
 ## Grow
 
-- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. One server with 1 CPU and 768 MB is enough for 12,000 instances of your services that ask for changes. A new version is what costs something: plan one server for every 3,000 instances that can get it at the same time, and always at least two. [Sizing](https://github.com/Prottay-Ray/guardian-server#sizing) has the measurements.
+- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. Two servers with 2 CPUs and 768 MB each are enough for more than 20,000 instances of your services that ask for changes. What costs most is when very many of them start at the same moment: 3,000 are ready after 13 seconds with one server. [Sizing](https://github.com/Prottay-Ray/guardian-server#sizing) has the measurements.
 - **The SDK** grows with your services, because every instance decides alone.
 - **The Redis for runs** is the only part that grows with your users, and only with those who are between stages with server-side storage.
 - **PostgreSQL** stays small. It has flows and their history, and no requests of users. The audit log is the largest part, and `GUARDIAN_AUDIT_RETENTION` limits it.

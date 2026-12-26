@@ -33,6 +33,8 @@ A company can adopt Guardian when four things are true: it protects real request
 | Other server-side stores than Redis, and other client-side storage than a cookie | The use of version 1 will show which are worth it. The rules, the contract and the console are already independent of them |
 | Groups of people, filled by the identity provider | Access is given to persons, for each project. With many teams this becomes work, and groups can be added without changing what exists |
 | Removing the personal data of a former colleague | Accounts can be deactivated and stay in the history. Removing a name from the audit log needs a rule that does not let anybody hide what they did |
+| Projects that own a service, and can stop every flow of it in the console | In 1.0, everybody who sees a service sees which flows use it and whom to ask. Its team can let the requests of single flows pass with a property and a restart. The use will show whether that is fast enough |
+| Flows that are shipped inside a deployment, for services that start while guardian-server is down | A copy in Redis or in a file does the same without a second way to publish |
 | Keys for single projects or flows | Services that share no flow can already use different keys and a different Redis |
 | Multi-factor sign-in for local passwords | With single sign-on, the identity provider does this better. Local accounts then remain for emergencies |
 | Violations of all services in the console | Teams already have a place for metrics and logs, and Guardian delivers both. A second one would need storage and a retention policy |
@@ -56,6 +58,9 @@ A company can adopt Guardian when four things are true: it protects real request
 | Every stage has a time limit, and a run ends after 30 days at the latest | Nothing stays in Redis forever, and an application does not have to know every old version of a flow. What has to be remembered for longer belongs in the database of the application |
 | An enforced flow is only excused by another one when it says so, and only inside of its project. Only administrators assign services to projects | A manager of one project could weaken the enforced flow of another, or block the whole service |
 | A run that broke the rules in `MONITOR` does not go on in `ENFORCE` | Users could prepare a violation before the change and profit from it afterwards |
+| What `ENFORCE` cannot check does not pass, also when an SDK is too old for a flow | It let everything through, and nobody would have noticed. The older version of the flow goes on first, and a flow can always be switched to *Monitor* |
+| Whoever runs a service can let its requests pass, but not change the flow for others | At night, a team must be able to help itself when a flow of another team blocks its service. It could remove the SDK anyway |
+| SDKs get their flows also while the Redis of guardian-server is down | It only makes sure that nobody repeats a signed request. For reading, that is worth less than a service that can start |
 | An application starts with its saved flows whenever guardian-server gives it none, also when its credential is refused | A mistake with a credential would otherwise stay hidden until the next deployment, and then nothing would start |
 | Every version has a random ID, and a run names its version with it | After a restore of the database, numbers are used again. An old run could then continue in a version that it does not belong to |
 | An environment can be protected like Production | A second region needs the same rules, whatever its name is |
