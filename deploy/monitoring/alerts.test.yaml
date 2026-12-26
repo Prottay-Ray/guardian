@@ -42,7 +42,13 @@ tests:
         values: '1x5 0x25'
       - series: 'guardian_configuration_age_seconds{job="shop", instance="a"}'
         values: 'Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf Inf'
-      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Booking", flow_id="1", version="3"}'
+      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Booking", flow_id="1", version="3", mode="enforce", effect="older_version"}'
+        values: '1x30'
+      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Refund", flow_id="2", version="1", mode="enforce", effect="unavailable"}'
+        values: '1x30'
+      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Sign up", flow_id="3", version="1", mode="off", effect="unavailable"}'
+        values: '1x30'
+      - series: 'guardian_unreadable_settings{job="shop", instance="a", flow="Gift", flow_id="4", effect="last_setting"}'
         values: '1x30'
       - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="allowed", reason="none"}'
         values: '0+100x30'
@@ -57,7 +63,9 @@ tests:
           - {labels: '{alertname="GuardianBlocksManyRequests"}', value: 1}
           - {labels: '{alertname="GuardianCannotUseRedis"}', value: 1}
           - {labels: '{alertname="GuardianDoesNotSaveRuns"}', value: 1}
+          - {labels: '{alertname="GuardianEnforcedFlowCannotBeChecked"}', value: 1}
           - {labels: '{alertname="GuardianFlowsAreOld"}', value: 1}
+          - {labels: '{alertname="GuardianSettingCannotBeRead"}', value: 1}
           - {labels: '{alertname="GuardianVersionCannotBeUsed"}', value: 1}
 
   - name: guardian-server has problems

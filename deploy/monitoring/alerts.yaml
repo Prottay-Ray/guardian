@@ -37,14 +37,30 @@ groups:
         annotations:
           summary: "{{ $labels.job }} does not get changes to its flows"
           description: "{{ $labels.instance }} had contact with guardian-server more than 10 minutes ago, or never. It goes on with the flows that it has. Without any, it checks nothing."
+      - alert: GuardianEnforcedFlowCannotBeChecked
+        expr: guardian_unusable_versions{mode="enforce", effect=~"unavailable|unprotected"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} can use no version of the enforced flow {{ $labels.flow }}"
+          description: "With the effect unavailable, {{ $labels.instance }} answers its stages with 503. With unprotected, it lets their requests pass unchecked. Here it is {{ $labels.effect }}. Set the flow to Monitor or publish the version before, then update the SDK of the service. The log of the service says why."
       - alert: GuardianVersionCannotBeUsed
-        expr: guardian_unusable_versions > 0
+        expr: guardian_unusable_versions{mode!="off"} unless guardian_unusable_versions{mode="enforce", effect=~"unavailable|unprotected"}
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "{{ $labels.job }} cannot use version {{ $labels.version }} of the flow {{ $labels.flow }}"
-          description: "{{ $labels.instance }} goes on with the version before. Often its SDK is older than what the flow needs. The log of the service says why."
+          description: "Its effect on {{ $labels.instance }} is {{ $labels.effect }}. With older_version, new runs go on with a version before it, so the change has no effect there. Often the SDK of the service is older than what the flow needs. The log of the service says why."
+      - alert: GuardianSettingCannotBeRead
+        expr: guardian_unreadable_settings > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} cannot read the setting of the flow {{ $labels.flow }}"
+          description: "With the effect last_setting, {{ $labels.instance }} goes on with the setting before, and nobody can switch the flow off in the console. With unprotected, there is none, and it checks nothing. Here it is {{ $labels.effect }}. Update the SDK of the service. If the flow blocks requests that it should not, set guardian.monitored-flows in the service."
 
   # Nobody can change flows, but your users notice nothing.
   - name: guardian-server
