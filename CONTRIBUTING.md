@@ -39,7 +39,7 @@ docker compose --file examples/booking/compose.yaml build
 
 ## Changes to a contract
 
-The server goes first, then the console and the SDK. A contract between two repositories is tested on both sides with shared examples, such as `hmac-vectors.json` of guardian-server.
+The server goes first, then the console and the SDK. A contract between two repositories is tested on both sides with shared examples, such as `hmac-vectors.json` of guardian-server. Copy such a file, never edit the copy. With the variables from above, `python3 .github/check_shared_files.py` says whether all copies are the same.
 
 ## Text
 

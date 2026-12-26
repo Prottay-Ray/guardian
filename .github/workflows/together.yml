@@ -47,6 +47,9 @@ jobs:
           } >>"$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN || github.token }}
+      - name: Compare the shared examples
+        if: steps.access.outputs.available == 'true'
+        run: python3 .github/check_shared_files.py
       - name: Build the images
         if: steps.access.outputs.available == 'true'
         run: docker compose --file examples/booking/compose.yaml build
