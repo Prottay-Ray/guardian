@@ -78,6 +78,8 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 2. **Add a second administrator.** Otherwise nobody can help when the first one loses the password.
 3. Remove `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` from the deployment.
 4. Create a project for each team, and add its people. Editors can publish everywhere except to Production. Managers can publish there too.
+5. Give each project its services. Only administrators can do that, because a flow can block every request of its services.
+6. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
 
 ## 5. Connect the services
 
@@ -86,7 +88,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 | Do | Because |
 |---|---|
 | Create one credential for each service and environment | It can then be replaced or revoked alone |
-| Use one `GUARDIAN_KEYS_K1` for all services of an environment, and another one for each environment | The services read each other's cookies with it, and an environment cannot read those of another |
+| Use one `GUARDIAN_KEYS_K1` for all services of an environment, and another one for each environment | The services read each other's cookies with it, and an environment cannot read those of another. Services that share no flow can have different keys, and a different store. A stolen key is then worth less |
 | Set `guardian.configuration.file` to a file that survives a restart, or give the service a Redis for runs | The service can then start while guardian-server is down |
 | Reach all services of a flow under one host name | The browser sends the cookie only there |
 | Give a service only to projects whose managers may block its requests | Every flow of these projects can do that |
