@@ -30,6 +30,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | What | Why not now |
 |---|---|
 | Access for automation, such as a pipeline that publishes a reviewed flow file | **The first candidate after 1.0.** Something that changes Production without a person needs limits of its own. Until then, a person imports the file and publishes it |
+| Other server-side stores than Redis, and other client-side storage than a cookie | The use of version 1 will show which are worth it. The rules, the contract and the console are already independent of them |
 | Groups of people, filled by the identity provider | Access is given to persons, for each project. With many teams this becomes work, and groups can be added without changing what exists |
 | Removing the personal data of a former colleague | Accounts can be deactivated and stay in the history. Removing a name from the audit log needs a rule that does not let anybody hide what they did |
 | Keys for single projects or flows | Services that share no flow can already use different keys and a different Redis |

@@ -36,6 +36,8 @@ A flow is, for example, *create booking → pay → confirm*. Applications keep 
 | Setting | What a flow does in an environment, or for some audiences in it: version, enforcement mode, on or off |
 | Run | One user's way through a flow. It keeps the version it started with |
 | Context | Values that the application stores in a run |
+| Client-side storage | `CLIENT`: the client of the user keeps the run, encrypted. Today in a cookie |
+| Server-side storage | `SERVER`: a store of the protected services keeps the run. Today Redis. It is never guardian-server |
 
 ## B. Architecture
 
@@ -166,6 +168,8 @@ When a request belongs to several flows:
 - A flow in `MONITOR` or `DISABLED` never changes whether a request is blocked.
 
 So nobody can weaken a flow from another project, and a flow without this choice is as strong as if it were alone. Two flows with the same path usually need no sharing: a request matcher that also looks at the body or a parameter tells their requests apart. A shared request is only as well protected as the weaker of the two flows, because a user can leave out the cookie of the other one.
+
+**Other kinds of storage.** Version 1 has one of each kind. The rules of a flow, the values `CLIENT` and `SERVER`, the console and the contract with SDKs do not depend on cookies or Redis, so that others can be added. The console says *client-side* and *server-side*, and names the technology only where somebody has to set it up. It never shows the values of the API as they are.
 
 ## G. Expressions
 
