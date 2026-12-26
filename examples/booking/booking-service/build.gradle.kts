@@ -15,7 +15,7 @@ dependencies {
     // Metrics for Prometheus. Guardian adds its own when these are there.
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
-    implementation("io.github.prottayray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
+    implementation("io.github.prottay-ray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
     // The connection to Redis, for stages with SERVER storage.
     implementation("io.lettuce:lettuce-core")
 }

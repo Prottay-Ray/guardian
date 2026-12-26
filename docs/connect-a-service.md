@@ -61,7 +61,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.prottayray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
+    implementation("io.github.prottay-ray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
 }
 ```
 
@@ -166,7 +166,7 @@ Paid
 
 | You see | Reason |
 |---|---|
-| `Could not find io.github.prottayray:guardian-spring-boot-starter` | `mavenLocal()` is missing in `repositories`, or the second step was skipped |
+| `Could not find io.github.prottay-ray:guardian-spring-boot-starter` | `mavenLocal()` is missing in `repositories`, or the second step was skipped |
 | The application does not start, and the log says that guardian-server refused it | The name of the service, the ID or the secret does not match. They belong to one environment |
 | `Loaded Guardian configuration … with 0 flows`, although you published one | The flow was published to another environment than the one of the credential, or for an audience. The page of the flow says which instances have received it |
 | Every request passes, also in the wrong order | The new version is not in effect yet, or the flow runs in *Monitor*. Or the path does not match: Guardian leaves requests alone that are not part of a flow |

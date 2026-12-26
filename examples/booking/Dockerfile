@@ -5,7 +5,7 @@ RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --quiet publis
 
 FROM eclipse-temurin:17-jdk-noble AS build
 WORKDIR /example
-COPY --from=sdk /root/.m2/repository/io/github/prottayray /root/.m2/repository/io/github/prottayray
+COPY --from=sdk /root/.m2/repository/io/github/prottay-ray /root/.m2/repository/io/github/prottay-ray
 COPY . .
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --quiet bootJar
 
