@@ -8,17 +8,17 @@ This page leads from nothing to an installation that your company can rely on. [
 
 | | Requirement | Size to begin with |
 |---|---|---|
-| **guardian-server** | Any place that runs containers | 2 instances with 1 CPU and 768 MB each |
+| **guardian-server** | Any place that runs containers | 2 instances with 2 CPUs and 768 MB each |
 | **guardian-console** | The same | 2 instances with 0.1 CPU and 64 MB each |
 | **PostgreSQL** | 14 or later, with backups. A database of its own | 1 CPU, 2 GB |
 | **Redis of the server** | 7 or later, policy `noeviction` | 256 MB |
-| **Redis for runs** | 6.2 or later, policy `noeviction`, `appendonly yes`, a replica. No Cluster | Only when a flow uses `SERVER` storage. See [below](#redis-for-runs) |
+| **Redis for runs** | 6.2 or later, policy `noeviction`, `appendonly yes`, a replica. No Cluster | Only when a flow uses server-side storage. See [below](#redis-for-runs) |
 | **HTTPS** | A load balancer or ingress with a certificate | |
 | **Mail server** | Optional, for links to set a password | |
 
 Use two separate Redis instances. The Redis of the server can lose its data without lasting harm. The Redis for runs cannot, and it receives traffic from your users.
 
-The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load. One is enough for [3,000 instances of your services](https://github.com/Prottay-Ray/guardian-server#sizing), also when all of them get a new version at the same time.
+The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load. One is enough for [3,000 instances of your services](https://github.com/Prottay-Ray/guardian-server#sizing), also when all of them start at the same time. The CPUs are for such moments. Otherwise guardian-server needs only a small part of one.
 
 ## 1. Create the secrets
 
@@ -77,9 +77,10 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 1. Sign in as the first administrator, and change the password.
 2. **Add a second administrator.** Otherwise nobody can help when the first one loses the password.
 3. Remove `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` from the deployment.
-4. Create a project for each team, and add its people. Editors can publish everywhere except to Production. Managers can publish there too.
+4. Create a project for each team, and add its people. Editors can publish everywhere except to protected environments. Managers can publish there too.
 5. Give each project its services. Only administrators can do that, because a flow can block every request of its services.
-6. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
+6. Production is always protected. **Protect every other environment with real users**, such as a second region, on the page **Environments**.
+7. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
 
 ## 5. Connect the services
 
@@ -96,16 +97,16 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 
 ### Redis for runs
 
-Only stages with `SERVER` storage use it. Use `SERVER` for steps that must count exactly once, such as a payment, and `CLIENT` for everything else. **Never use `SERVER` for the first stage of a public flow.** Everybody can call it as often as they like, and each call would take room in your Redis. The console warns about it.
+Only stages with server-side storage use it. Use that for steps that must count exactly once, such as a payment, and client-side storage for everything else. **Never use server-side storage for the first stage of a public flow.** Everybody can call it as often as they like, and each call would take room in your Redis. The console warns about it.
 
 A run of the booking example takes about 2 KB. It grows with the values that your application stores in it, which can have 16 KB at most. So 100,000 users who are between two such stages at the same time need about 200 MB. [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md) has the settings of this Redis and the rights of its user.
 
 ## 6. Introduce a flow
 
-1. Publish it to a staging environment in `ENFORCE`, and run your tests.
-2. Publish it to Production in `MONITOR`. Nothing is blocked.
+1. Publish it to a staging environment in *Enforce*, and run your tests.
+2. Publish it to Production in *Monitor*. Nothing is blocked. Look at the page of the flow: it says when a service cannot use the flow or has no handler for a stage, and which stages had no request yet.
 3. Read the log for a week: `would block a request` shows clients that you did not know about.
-4. Switch to `ENFORCE`. Users who broke a rule of the flow before have to start it again, everybody else notices nothing. If something goes wrong, switch back. Both apply within 30 seconds, without a deployment.
+4. Switch to *Enforce*. Users who broke a rule of the flow before have to start it again, everybody else notices nothing. If something goes wrong, switch back. Both apply within 30 seconds, without a deployment.
 
 ## Before the first real user
 

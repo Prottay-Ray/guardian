@@ -38,10 +38,10 @@ Two alerts mean that your users have a problem now:
 
 | Alert | What to do |
 |---|---|
-| `GuardianCannotUseRedis` | Check the Redis for runs, and the network between it and the service. Until it is back, enforced stages with `SERVER` storage answer 503. Everything else works |
+| `GuardianCannotUseRedis` | Check the Redis for runs, and the network between it and the service. Until it is back, enforced stages with server-side storage answer 503. Everything else works |
 | `GuardianDoesNotSaveRuns` | Look into the log of the service. Usually Redis answered too late, or a cookie would have been too large |
 
-`GuardianBlocksManyRequests` needs a decision. Look at **Where requests are refused** in the dashboard. If the flow no longer fits the application, set it to `MONITOR` in the console, which takes effect within 30 seconds, and correct it in a new version.
+`GuardianBlocksManyRequests` needs a decision. Look at **Where requests are refused** in the dashboard. If the flow no longer fits the application, set it to *Monitor* in the console, which takes effect within 30 seconds, and correct it in a new version.
 
 All others can wait until the morning, because running services do not need guardian-server.
 
@@ -106,7 +106,7 @@ If the secret was stolen, revoke it at once. Running instances go on with the fl
 | Step | Set | Then wait until |
 |---|---|---|
 | 1. Everybody accepts the new key | `GUARDIAN_KEYS_K2`, and `GUARDIAN_ACTIVE_KEY_ID=k1` | Every instance has it |
-| 2. Everybody uses the new key | `GUARDIAN_ACTIVE_KEY_ID=k2` | No run with the old key is left: 24 hours, or with `SERVER` storage the longest time that a run can take in your flows |
+| 2. Everybody uses the new key | `GUARDIAN_ACTIVE_KEY_ID=k2` | No run with the old key is left: 24 hours, or with server-side storage the longest time that a run can take in your flows |
 | 3. The old key goes | Remove `GUARDIAN_KEYS_K1` | |
 
 If the key was stolen, remove it at once instead. All users then have to start their flows again.
@@ -132,5 +132,5 @@ Change them there, then in the deployment, and restart guardian-server. Your use
 
 - **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. One server with 1 CPU and 768 MB is enough for 12,000 instances of your services that ask for changes. A new version is what costs something: plan one server for every 3,000 instances that can get it at the same time, and always at least two. [Sizing](https://github.com/Prottay-Ray/guardian-server#sizing) has the measurements.
 - **The SDK** grows with your services, because every instance decides alone.
-- **The Redis for runs** is the only part that grows with your users, and only with those who are between stages with `SERVER` storage.
+- **The Redis for runs** is the only part that grows with your users, and only with those who are between stages with server-side storage.
 - **PostgreSQL** stays small. It has flows and their history, and no requests of users. The audit log is the largest part, and `GUARDIAN_AUDIT_RETENTION` limits it.

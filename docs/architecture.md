@@ -16,7 +16,7 @@ flowchart LR
         sdk["Guardian SDK<br/>inside each service"]
     end
     sdk -. "every 30 seconds,<br/>in the background" .-> server
-    sdk --> runs[("Redis for runs<br/>only for SERVER stages")]
+    sdk --> runs[("Redis for runs<br/>only for server-side storage")]
 ```
 
 | Part | Job | When you need it |
@@ -24,7 +24,7 @@ flowchart LR
 | **guardian-console** | People build flows, publish them and manage access in the browser. Static files behind nginx | To change something |
 | **guardian-server** | Checks and stores flows, and delivers them to the services | To change something, and to start new instances |
 | **SDK** | Checks every request inside your service, before your code sees it | For every request |
-| **Redis for runs** | Keeps the runs of critical stages | Only for stages with `SERVER` storage |
+| **Redis for runs** | Keeps the runs of critical stages | Only for stages with server-side storage |
 
 **No request of your users ever waits for guardian-server.** The SDK has the flows in memory and decides by itself. It asks for changes in the background.
 
@@ -35,11 +35,11 @@ flowchart LR
 | guardian-server or PostgreSQL | Notice nothing. Every running service goes on with the flows that it has, without a time limit | Cannot sign in, change or publish anything |
 | guardian-server, while a service starts | Notice nothing. The service starts with the flows that it [saved last](https://github.com/Prottay-Ray/guardian-java-sdk#when-something-goes-wrong). **Without saved flows it does not start**, so set `guardian.configuration.file` or use a Redis for runs | |
 | The Redis of the server | Notice nothing | Cannot sign in. If its data is lost, they sign in again, and edits that were not saved as a draft are gone |
-| The Redis for runs | Stages with `SERVER` are answered with 503 in the mode `ENFORCE`. All other requests go on as before | Notice nothing |
+| The Redis for runs | Stages with server-side storage are answered with 503 in the mode *Enforce*. All other requests go on as before | Notice nothing |
 | The Redis for runs loses its data | Have to start flows again that were in Redis. For at most 24 hours, an old cookie can repeat a stage | Notice nothing |
 | guardian-console | Notice nothing | Cannot open the console. The API still works |
 
-An emergency exit exists at every level: a flow can be switched to `MONITOR` or off in the console, which reaches all services within 30 seconds, and `guardian.enabled=false` switches the SDK of one service off without guardian-server.
+An emergency exit exists at every level: a flow can be switched to *Monitor* or off in the console, which reaches all services within 30 seconds, and `guardian.enabled=false` switches the SDK of one service off without guardian-server.
 
 ## Where data is
 
@@ -49,8 +49,8 @@ An emergency exit exists at every level: a flow can be switched to `MONITOR` or 
 | Passwords | PostgreSQL | Only as a hash |
 | Secrets of services | PostgreSQL | Encrypted with the master key, which is only in the configuration of guardian-server |
 | Sessions, open edits, password links, connected instances | Redis of the server | Can be lost without lasting harm |
-| Runs of your users with `CLIENT` | Only in the cookie of the user | Encrypted and signed with the shared key of your services |
-| Runs of your users with `SERVER` | Redis for runs | Encrypted with the same key |
+| Runs of your users with client-side storage | Only in the cookie of the user | Encrypted and signed with the shared key of your services |
+| Runs of your users with server-side storage | Redis for runs | Encrypted with the same key |
 
 **guardian-server never sees requests, runs or values of your users.** It has no access to the Redis for runs, and never gets the shared key. Services send it only their name, address, version, which settings they have, and whether these work there.
 
@@ -67,7 +67,7 @@ What somebody can do who has taken over one part:
 
 | Taken over | Can | Cannot |
 |---|---|---|
-| The browser of a user | Repeat a stage with `CLIENT` storage while the run lasts | Skip a stage, read or change values, use the run in another flow or environment |
+| The browser of a user | Repeat a stage with client-side storage while the run lasts | Skip a stage, read or change values, use the run in another flow or environment |
 | The secret of one service | Read the flows of this service in this environment | Change anything, or read runs |
 | The Redis for runs | Delete runs, or bring back an older state of one | Read or change what is in them |
 | One of your services | Everything that the shared key protects: read and forge runs of its environment | Reach another environment, or change a flow |

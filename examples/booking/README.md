@@ -140,19 +140,19 @@ A payment provider has no cookie of the user. So the flow looks for a value that
 | Stage | Setting | Value |
 |---|---|---|
 | Pay | Index parameters | `{"payment": [context.paymentId]}` |
-| Payment received | Resolution `IDENTIFIER_ONLY`, with lookup parameters | `{"payment": [request.body.paymentId]}` |
+| Payment received | *Found by lookup*, with lookup parameters | `{"payment": [request.body.paymentId]}` |
 
 A lookup only says which run is meant, not who is asking. Without the check in `ProviderAuthentication`, every user could report their own payment as received. Providers often send a message twice. The second one is blocked, so the code behind it runs once.
 
-### Why the payment uses Redis
+### Why the payment uses server-side storage
 
 Each stage chooses where the run is until the next one. The flow uses both ways:
 
 | After | Storage | Why |
 |---|---|---|
-| Create booking | `CLIENT`: only in the encrypted cookie | Everybody can call it, so it must not store anything. Thousands of bookings without a payment leave nothing in Redis |
-| Pay | `SERVER`: in Redis | It must count exactly once. Redis notices the old cookie, and of ten payments at the same moment one passes. The provider can only find runs in Redis |
-| Payment received | `SERVER`: in Redis | The provider cannot give the user a new cookie. The old one still leads to the run |
+| Create booking | Client-side: only in the encrypted cookie | Everybody can call it, so it must not store anything. Thousands of bookings without a payment leave nothing in Redis |
+| Pay | Server-side: in Redis | It must count exactly once. Redis notices the old cookie, and of ten payments at the same moment one passes. The provider can only find runs in Redis |
+| Payment received | Server-side: in Redis | The provider cannot give the user a new cookie. The old one still leads to the run |
 
 The Redis of the example is only for the two services. When it is down, *Pay* answers `503` and nobody can pay twice, while new bookings still work. Try it with `docker compose --file examples/booking/compose.yaml stop runs-redis`, and `start` instead of `stop` afterwards.
 

@@ -118,7 +118,7 @@ curl -X POST http://localhost:8081/checkout
 The request still works, because *Monitor* only reports. The log of the application says what would happen:
 
 ```text
-Flow "Order" (1) would block a request for stage "Check out" (2): the request has no cookie of this flow
+Flow "Order" (1) would block a request for stage "Check out": the request has no cookie of this flow
 ```
 
 **This is how every flow should begin in a real application.** You see which requests do not fit before a user notices.
@@ -154,15 +154,15 @@ Paid
 
 **The right order is not enough when requests name something.** This flow makes sure that somebody ordered before they check out. It does not know *what* they ordered. With paths such as `/trips/{}/payment`, a user could start with trip 1 and pay for trip 77.
 
-So let your code keep the ID in the first request, with [`flowContext.put("tripId", id)`](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on), and compare it in the **Request check** of the later stage:
+So let your code keep the ID in the first request, with [`flowContext.put("tripId", id)`](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on), and compare it in the **Request check** of the later stage. The console offers each `{}` of the path there, and writes this for you:
 
 ```text
-request.path == "/trips/" + string(context.tripId) + "/payment"
+request.segments[1] == string(context.tripId)
 ```
 
-**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage, so a mistake in a path looks the same as a flow without problems. In *Monitor*, send one request in the wrong order to each stage, and see that the log names it.
+**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage. For most applications, the page of the flow says when no handler fits a stage, and it always says which stages had no request yet. To be sure, send one request in the wrong order to each stage in *Monitor*, and see that the log names it.
 
-**Only choose Redis when the service has one.** A flow with a stage that keeps its run in Redis answers 503 in a service without it.
+**Only choose server-side storage when the service has a Redis.** Otherwise the stage answers 503 in *Enforce*. The page of the flow warns about it.
 
 ## Where to go next
 
