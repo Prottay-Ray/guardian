@@ -31,7 +31,8 @@ Five reviews with fresh eyes. Every finding is judged, and what is right goes to
 |---|---|
 | Design | Finished. guardian-console works on the findings |
 | Security and architecture | Finished. The rules are decided and in the specification. guardian-server begins, then guardian-java-sdk and guardian-console follow |
-| A developer who only has the documentation, a new contributor | Running |
+| A new contributor | Finished. Shared examples will protect the contracts between the repositories |
+| A developer who only has the documentation | Running |
 
 ## Next
 
@@ -59,6 +60,7 @@ Five reviews with fresh eyes. Every finding is judged, and what is right goes to
     - An application will start with its saved flows when its credential is refused.
     - Other environments than Production will be able to have the same protection.
     - A version will name the rules that an SDK must know.
+- A change of the delivery in guardian-server that breaks every SDK is only noticed by the booking example, not by its own tests. And a new rule for flows can prevent going back to an older version. Both are given to guardian-server.
 - Delivery to a service gets slower with the number of all flows of the environment: 50 ms for each request with 1,000 flows.
 - The editor of the console can lose a condition that is only half typed, and still says that there are no problems. Given to guardian-console.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.

@@ -44,7 +44,7 @@ A flow is, for example, *create booking → pay → confirm*. Applications keep 
 | `guardian-server` | Flows, versions, validation, publishing, accounts, credentials, delivery of the configuration to SDKs | PostgreSQL, its own Redis, SMTP (optional) |
 | `guardian-console` | Interface for all of it | `guardian-server` only |
 | `guardian-core` | Configuration, expressions, flow rules, cookie and storage contracts. No Spring and no Servlet API | |
-| `guardian-spring-boot-starter` | Filter, Redis storage, auto-configuration, `FlowContext`. The only dependency an application adds | `guardian-server` in the background, runtime Redis (only for `SERVER`) |
+| `guardian-spring-boot-starter` | Filter, connection to Redis, auto-configuration, `FlowContext`. The only dependency an application adds | `guardian-server` in the background, runtime Redis (only for `SERVER`) |
 | `guardian` | Documentation, deployment and examples | |
 
 - PostgreSQL is the truth for the configuration.
@@ -103,7 +103,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 ## E. Editing and publishing
 
 - An open edit is kept in Redis for up to 24 hours and is saved to PostgreSQL only as a draft. Nothing is lost silently: a conflict is always reported.
-- Finalizing validates the complete flow. Publishing a version does so again. A version that already runs is not checked again, so that its mode can always be lowered in an emergency.
+- Finalizing validates the complete flow. Publishing a version checks again what would harm now, such as a service that was switched off. A rule that is newer than the version never prevents going back to it. A version that already runs is not checked again, so that its mode can always be lowered in an emergency.
 - Publishing creates or changes a setting. It never changes a version.
 - Every environment has its own settings, so a version can enforce in staging and only monitor in Production.
 - Outside Production, a setting can be limited to audiences. An SDK with such an audience uses that setting, all others the one for the whole environment.
@@ -251,9 +251,9 @@ A version is delivered when it has a stage in the calling service, and until 30 
 
 ## J. Runtime state
 
-These are starting points. The decisions of the SDK may change names and details, such as the prefix for the environment and the audience.
+[Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md) of the SDK has the names of the keys.
 
-**A run** has these values. With `CLIENT` all of them are in the cookie. With `SERVER` they are in Redis under `FLOW:RUN:{run_id}`, and the cookie only refers to them with the ID.
+**A run** has these values. With `CLIENT` all of them are in the cookie. With `SERVER` they are in Redis under the ID of the run, and the cookie only refers to them with the ID.
 
 | Field | Meaning |
 |---|---|
@@ -265,11 +265,10 @@ These are starting points. The decisions of the SDK may change names and details
 | `subject_id` | Owner, when the application provides one |
 | `started_at`, `last_transition_at`, `expires_at`, and with `CLIENT` the time since when the run is in the cookie | From the clock of Redis with `SERVER`, and of the instance with `CLIENT`. Clocks have to be synchronised, and small differences are tolerated |
 | `context` | Values of the application |
-| `index_keys` | Only with `SERVER`: indexes to clean up later |
 
 **Every key in Redis expires.** A context in Redis has a size limit, 16 KB by default.
 
-**Lock**, `FLOW:LOCK:{run_id}`: a random owner, for 30 seconds with renewal. The owner is checked when saving and releasing.
+**Lock** of a run: a random owner, for 30 seconds with renewal. The owner is checked when saving and releasing.
 
 **Against old cookies.** An old cookie must not bring a run back into Redis, because a stage could then count twice. Comparing revisions is not enough: an old cookie that repeats a `CLIENT` stage raises its own revision. So Guardian counts the visits to Redis, and every stay in the cookie has a fixed end.
 
@@ -300,7 +299,8 @@ A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together 4
 
 ### Index
 
-`FLOW:IDX:{flow_version_id}:{group}:{hash}`: a sorted set of run IDs by expiry.
+For a lookup, Redis has the IDs of the runs that belong to a value, for each version and lookup.
+
 - The hash is an HMAC over the values in a fixed form with types, so that no business value is readable in Redis.
 - Written after a successful stage with `SERVER` storage, from the context after the whitelist. Entries that no longer apply are removed.
 - A match is not proof of who the caller is. The run is checked again.
