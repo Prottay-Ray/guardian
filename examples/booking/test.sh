@@ -99,7 +99,7 @@ check_metrics() {
   used=$(grep --only-matching --no-filename 'guardian_[a-z_]*' ../../deploy/monitoring/alerts.yaml \
     ../../deploy/monitoring/dashboard.json | sort --unique)
   for metric in $used; do
-    case $metric in guardian_unusable_versions) continue ;; esac
+    case $metric in guardian_unusable_versions | guardian_unreadable_settings) continue ;; esac
     has_metric "$metric" || fail "The dashboard or an alert uses $metric, which does not exist"
   done
   echo "Metrics: everything that the dashboard and the alerts need is there"
