@@ -91,6 +91,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 | Create one credential for each service and environment | It can then be replaced or revoked alone |
 | Use one `GUARDIAN_KEYS_K1` for all services of an environment, and another one for each environment | The services read each other's cookies with it, and an environment cannot read those of another. Services that share no flow can have different keys, and a different store. A stolen key is then worth less |
 | Set `guardian.configuration.file` to a file that survives a restart, or give the service a Redis for runs | The service can then start while guardian-server is down |
+| Set [`guardian.run.owner=authenticated-user`](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/users.md) in services whose users sign in | A run belongs to nobody otherwise, so somebody with a stolen cookie can go on with it |
 | Reach all services of a flow under one host name | The browser sends the cookie only there |
 | Give a service only to projects whose managers may block its requests | Every flow of these projects can do that |
 | Limit the [allowed networks](https://github.com/Prottay-Ray/guardian-server#allowed-networks) of each service | A stolen secret is then worthless elsewhere |
@@ -113,6 +114,7 @@ A run of the booking example takes about 2 KB. It grows with the values that you
 - [ ] A backup of PostgreSQL was restored once, on another machine
 - [ ] The master key and the shared keys of the services are in a second safe place
 - [ ] A second administrator exists
+- [ ] Every stage that must not happen twice, such as a payment, has the sign **Counts exactly once** in the console
 - [ ] The audit log shows the real addresses of people, and not the one of the load balancer
 - [ ] `/metrics` cannot be reached from outside
 - [ ] Your monitoring has the [alerts of Guardian](../deploy/monitoring/README.md), and one of them has reached somebody
