@@ -81,6 +81,8 @@ tests:
         values: '0+1x30'
       - series: 'guardian_sign_ins_total{job="guardian-server", result="rejected"}'
         values: '0+1x30'
+      - series: 'guardian_sdk_without_redis_total{job="guardian-server"}'
+        values: '0+10x30'
       - series: 'guardian_sdk_overload_total{job="guardian-server"}'
         values: '0+20x30'
       - series: 'up{job="guardian-server"}'
@@ -93,5 +95,6 @@ tests:
           - {labels: '{alertname="GuardianPasswordsAreTried"}', value: 1}
           - {labels: '{alertname="GuardianRefusesService"}', value: 1}
           - {labels: '{alertname="GuardianServerFails"}', value: 1}
+          - {labels: '{alertname="GuardianServerHasNoRedis"}', value: 1}
           - {labels: '{alertname="GuardianServerIsDown"}', value: 1}
           - {labels: '{alertname="GuardianServerIsTooSmall"}', value: 1}

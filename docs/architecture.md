@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|
 | guardian-server or PostgreSQL | Notice nothing. Every running service goes on with the flows that it has, without a time limit | Cannot sign in, change or publish anything |
 | guardian-server or PostgreSQL, while an instance of a service starts | Notice nothing. The instance starts with [saved flows](production.md#saved-flows). **Without them, it does not start** | |
-| The Redis of the server | Notice nothing | Cannot sign in. If its data is lost, they sign in again, and edits that were not saved as a draft are gone |
+| The Redis of the server | Notice nothing. New instances of services also start, because they still get their flows | Cannot sign in. If its data is lost, they sign in again, and edits that were not saved as a draft are gone |
 | The Redis for runs | Stages with server-side storage are answered with 503 in the mode *Enforce*. All other requests go on as before | Notice nothing |
 | The Redis for runs loses its data | Have to start flows again that were in Redis. For at most 24 hours, an old cookie can repeat a stage | Notice nothing |
 | guardian-console | Notice nothing | Cannot open the console. The API still works |

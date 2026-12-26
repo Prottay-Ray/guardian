@@ -74,6 +74,14 @@ groups:
         annotations:
           summary: "No instance of guardian-server answers"
           description: "Nobody can change flows. Running services go on with the flows that they have. A new instance of a service starts with saved flows, or not at all when it has none, so do not deploy services without saved flows until guardian-server is back."
+      - alert: GuardianServerHasNoRedis
+        expr: increase(guardian_sdk_without_redis_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "guardian-server cannot use its Redis"
+          description: "Nobody can sign in to the console or change flows, so nobody can switch a flow to Monitor there. Services still get their flows. Check the Redis of guardian-server, which is not the one for runs."
       - alert: GuardianServerFails
         expr: |
           sum(rate(http_server_requests_seconds_count{job="guardian-server", status=~"5.."}[5m]))
