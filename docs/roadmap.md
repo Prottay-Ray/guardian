@@ -49,6 +49,8 @@ A company can adopt Guardian when four things are true: it protects real request
 | One cookie for each flow instead of one for all | With `CLIENT`, the cookie is the only copy of a run. In a shared cookie, parallel responses of two flows would overwrite each other |
 | Allowed networks of the console are set in the deployment, those of a service in the console | A mistake in the console could otherwise lock out everyone who could correct it |
 | Every stage has a time limit, and a run ends after 30 days at the latest | Nothing stays in Redis forever, and an application does not have to know every old version of a flow. What has to be remembered for longer belongs in the database of the application |
+| An enforced flow is only excused by another one when it says so, and only inside of its project. Only administrators assign services to projects | A manager of one project could weaken the enforced flow of another, or block the whole service |
+| A run that broke the rules in `MONITOR` does not go on in `ENFORCE` | Users could prepare a violation before the change and profit from it afterwards |
 | Agents get tokens that only work for the MCP server, with at most the rights of an Editor | A token that also worked for the REST API could do everything that the tools leave out |
 | An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
 | Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |

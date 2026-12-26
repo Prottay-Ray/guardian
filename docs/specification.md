@@ -85,6 +85,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - An account is an administrator or a member. Members see only the projects and flows they were added to. The higher level counts.
 - The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403 and the level they need. The README of the server has the full table.
 - Only managers and administrators change what runs in Production.
+- **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects.
 - Passwords use Argon2id. Sessions are in Redis, end after 30 minutes without use and after 24 hours at the latest, and use CSRF protection and rate limits.
 - Accounts are invited. The first administrator comes from the deployment configuration of an empty installation. The last active administrator cannot be removed.
 - A password is set with a link that works once. An emailed link also needs a code. Email is optional: without it, administrators pass on the links.
@@ -149,11 +150,16 @@ The matcher answers *which stage is this request?* The lookup answers *which run
 | `MONITOR` | Yes | No, but reports |
 | `DISABLED` | No | No. Only carries context |
 
+**A run that broke the rules in `MONITOR` is blocked after the change to `ENFORCE`,** and so is every run that moved on in `DISABLED`, where nothing was checked. Otherwise somebody could pay too little before the change and confirm after it. These users have to start the flow again. Runs that followed the rules in `MONITOR` go on without noticing.
+
 When a request belongs to several flows:
 
 - An enforced flow that has a run for the request must allow it.
-- An enforced flow without a run is skipped when another enforced flow has one. When none has, the request is blocked.
+- An enforced flow without a run blocks the request, unless it **shares its requests** and another flow allows this one instead.
+- Sharing is a choice of the version, and off by default. The other flow has to be enforced, belong to the same project, and have a run from before this request. A run that only starts with the request never counts, because everybody can start one.
 - A flow in `MONITOR` or `DISABLED` never changes whether a request is blocked.
+
+So nobody can weaken a flow from another project, and a flow without this choice is as strong as if it were alone. Two flows with the same path usually need no sharing: a request matcher that also looks at the body or a parameter tells their requests apart. A shared request is only as well protected as the weaker of the two flows, because a user can leave out the cookie of the other one.
 
 ## G. Expressions
 

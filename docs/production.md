@@ -89,6 +89,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 | Use one `GUARDIAN_KEYS_K1` for all services of an environment, and another one for each environment | The services read each other's cookies with it, and an environment cannot read those of another |
 | Set `guardian.configuration.file` to a file that survives a restart, or give the service a Redis for runs | The service can then start while guardian-server is down |
 | Reach all services of a flow under one host name | The browser sends the cookie only there |
+| Give a service only to projects whose managers may block its requests | Every flow of these projects can do that |
 | Limit the [allowed networks](https://github.com/Prottay-Ray/guardian-server#allowed-networks) of each service | A stolen secret is then worthless elsewhere |
 
 ### Redis for runs
@@ -102,7 +103,7 @@ A run of the booking example takes about 2 KB. It grows with the values that you
 1. Publish it to a staging environment in `ENFORCE`, and run your tests.
 2. Publish it to Production in `MONITOR`. Nothing is blocked.
 3. Read the log for a week: `would block a request` shows clients that you did not know about.
-4. Switch to `ENFORCE`. If something goes wrong, switch back. Both apply within 30 seconds, without a deployment.
+4. Switch to `ENFORCE`. Users who broke a rule of the flow before have to start it again, everybody else notices nothing. If something goes wrong, switch back. Both apply within 30 seconds, without a deployment.
 
 ## Before the first real user
 
