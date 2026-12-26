@@ -108,8 +108,8 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - Finalizing validates the complete flow. Publishing a version checks again what would harm now, such as a service that was switched off. A rule that is newer than the version never prevents going back to it. A version that already runs is not checked again, so that its mode can always be lowered in an emergency.
 - Publishing creates or changes a setting. It never changes a version.
 - Every environment has its own settings, so a version can enforce in staging and only monitor in Production.
-- Outside Production, a setting can be limited to audiences. An SDK with such an audience uses that setting, all others the one for the whole environment.
-- **A new version takes effect after 60 seconds,** in all services at the same moment, because each of them needs time to load it. Until then, new runs use the version before it. Going back to a version that was in use within the last 30 days works at once, and so do another mode and switching a flow on or off.
+- Outside protected environments, a setting can be limited to audiences. An SDK with such an audience uses that setting, all others the one for the whole environment.
+- **A new version takes effect after 60 seconds,** in all services at the same moment, because each of them needs time to load it. Until then, new runs use the version before it. Going back to a version that was in use within the last 30 days needs no such time, and neither do another mode and switching a flow on or off. **They apply in each instance as soon as it has them, within 30 seconds,** so for this time some services already enforce a flow and others do not. Waiting for each other would make the way out of a wrong flow slower.
 - Going back means publishing an earlier version.
 
 ## F. Rules of a flow
