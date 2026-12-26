@@ -29,6 +29,10 @@ A company can adopt Guardian when four things are true: it protects real request
 
 | What | Why not now |
 |---|---|
+| Access for automation, such as a pipeline that publishes a reviewed flow file | **The first candidate after 1.0.** Something that changes Production without a person needs limits of its own. Until then, a person imports the file and publishes it |
+| Groups of people, filled by the identity provider | Access is given to persons, for each project. With many teams this becomes work, and groups can be added without changing what exists |
+| Removing the personal data of a former colleague | Accounts can be deactivated and stay in the history. Removing a name from the audit log needs a rule that does not let anybody hide what they did |
+| Keys for single projects or flows | Services that share no flow can already use different keys and a different Redis |
 | Multi-factor sign-in for local passwords | With single sign-on, the identity provider does this better. Local accounts then remain for emergencies |
 | Violations of all services in the console | Teams already have a place for metrics and logs, and Guardian delivers both. A second one would need storage and a retention policy |
 | Allowed networks for single stages, for example for a payment webhook | The application or its gateway already checks who calls a webhook, and a signature is stronger than an address |
@@ -51,6 +55,10 @@ A company can adopt Guardian when four things are true: it protects real request
 | Every stage has a time limit, and a run ends after 30 days at the latest | Nothing stays in Redis forever, and an application does not have to know every old version of a flow. What has to be remembered for longer belongs in the database of the application |
 | An enforced flow is only excused by another one when it says so, and only inside of its project. Only administrators assign services to projects | A manager of one project could weaken the enforced flow of another, or block the whole service |
 | A run that broke the rules in `MONITOR` does not go on in `ENFORCE` | Users could prepare a violation before the change and profit from it afterwards |
+| An application starts with its saved flows whenever guardian-server gives it none, also when its credential is refused | A mistake with a credential would otherwise stay hidden until the next deployment, and then nothing would start |
+| Every version has a random ID, and a run names its version with it | After a restore of the database, numbers are used again. An old run could then continue in a version that it does not belong to |
+| An environment can be protected like Production | A second region needs the same rules, whatever its name is |
+| A version names the rules that an SDK must know | Otherwise an older SDK would not check a rule that was added later, and nobody would notice |
 | Agents get tokens that only work for the MCP server, with at most the rights of an Editor | A token that also worked for the REST API could do everything that the tools leave out |
 | An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
 | Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |

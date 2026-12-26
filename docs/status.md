@@ -30,8 +30,8 @@ Five reviews with fresh eyes. Every finding is judged, and what is right goes to
 | Review | State |
 |---|---|
 | Design | Finished. guardian-console works on the findings |
-| Security | Finished. The rules are decided and in the specification. guardian-server begins, then guardian-java-sdk and guardian-console follow |
-| Architecture, a developer who only has the documentation, a new contributor | Running |
+| Security and architecture | Finished. The rules are decided and in the specification. guardian-server begins, then guardian-java-sdk and guardian-console follow |
+| A developer who only has the documentation, a new contributor | Running |
 
 ## Next
 
@@ -52,7 +52,14 @@ Five reviews with fresh eyes. Every finding is judged, and what is right goes to
 
 ## Found and not fixed yet
 
-- **The [specification](specification.md) is ahead of the code in three points,** which came from the review of security. Only administrators will assign services to projects. An enforced flow without a run will block, unless it shares its requests inside of its project. A run that broke the rules in `MONITOR` will be blocked in `ENFORCE`. Until then, a manager of one project can weaken an enforced flow of another project that uses the same service.
+- **The [specification](specification.md) is ahead of the code,** because the reviews led to new rules that are not built yet:
+    - Only administrators will assign services to projects, and an enforced flow without a run will block, unless it shares its requests inside of its project. Until then, a manager of one project can weaken or block flows of another project that uses the same service.
+    - A run that broke the rules in `MONITOR` will be blocked in `ENFORCE`.
+    - Versions will have a random ID. Until then, a run from before a restore can continue in a wrong version.
+    - An application will start with its saved flows when its credential is refused.
+    - Other environments than Production will be able to have the same protection.
+    - A version will name the rules that an SDK must know.
+- Delivery to a service gets slower with the number of all flows of the environment: 50 ms for each request with 1,000 flows.
 - The editor of the console can lose a condition that is only half typed, and still says that there are no problems. Given to guardian-console.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.

@@ -58,8 +58,8 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 
 | Entity | Purpose |
 |---|---|
-| `app_user` | Account with the role `ADMIN` or `MEMBER`. The email address identifies it and never changes. `authentication_version` ends sessions after changes that matter for security |
-| `environment` | Development and Production exist once. Staging environments can be added |
+| `app_user` | Account with the role `ADMIN` or `MEMBER`. The email address identifies it. Nobody can change it in Guardian, only single sign-on takes over a new one. `authentication_version` ends sessions after changes that matter for security |
+| `environment` | Development and Production exist once. Staging environments can be added, and be **protected** like Production |
 | `service` | A backend application, with a unique name that never changes |
 | `service_allowed_network` | An address range from which a service may load its configuration in one environment. Without any, every address is allowed |
 | `service_credential` | Secret of a service for one environment. At most one is active, and a rotated one keeps working for a grace period |
@@ -74,18 +74,23 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 | `flow_setting` | A setting: the version, the mode, and on or off in an environment |
 | `flow_setting_audience` | Whom a setting is for, the whole environment or an audience, and from when each of them starts new runs with its version |
 | `flow_publication` | History of the settings, with the state before and after |
+| `flow_version_delivery` | Until when a version is delivered to SDKs |
+| `agent_token` | What a person allows a coding agent |
+| `audit_event` | Who changed what in Guardian, and who signed in. Can only be added to |
 
 - Finalized versions and their stages can never be changed or deleted, on any path.
 - Whether a stage is first, in the middle or last follows from the connectors and is not stored.
-- Names of flows and stages are labels and not unique.
+- Names of flows are labels and not unique. Stages of a finalized version have different names.
+- A version has a random ID besides its number. SDKs and runs only use this one, so a restored database can never give an old run to another version.
 - Runs, sessions, password links and open edits are not in PostgreSQL.
 
 ## D. People and access
 
 - An account is an administrator or a member. Members see only the projects and flows they were added to. The higher level counts.
 - The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403 and the level they need. The README of the server has the full table.
-- Only managers and administrators change what runs in Production.
+- Only managers and administrators change what runs in Production and in other protected environments. Coding agents never do.
 - **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects.
+- With single sign-on (OpenID Connect), the identity provider decides who signs in. Local passwords can then remain for emergencies.
 - Passwords use Argon2id. Sessions are in Redis, end after 30 minutes without use and after 24 hours at the latest, and use CSRF protection and rate limits.
 - Accounts are invited. The first administrator comes from the deployment configuration of an empty installation. The last active administrator cannot be removed.
 - A password is set with a link that works once. An emailed link also needs a code. Email is optional: without it, administrators pass on the links.
@@ -214,7 +219,8 @@ A version is delivered when it has a stage in the calling service, and until 30 
 - The versions for new runs come first. Older ones are loaded in the background, and never while a request waits.
 - When a refresh fails, the last valid configuration stays in use, and its age is visible.
 - A version that the SDK cannot use affects only its own flow. The settings of all flows still apply, so that a flow can always be switched off.
-- The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down. Without any configuration, it does not start, unless its properties allow that.
+- The last valid configuration is also saved, in the runtime Redis or in a file. An application can start from it while guardian-server is down or refuses its credential, and reports that loudly. Without any configuration, it does not start, unless its properties allow that.
+- A version names the rules that an SDK must know to check it. An SDK that does not know one cannot use this version, instead of leaving out a check.
 - Drafts are never delivered.
 
 ## I. A request in the SDK
@@ -252,7 +258,7 @@ These are starting points. The decisions of the SDK may change names and details
 | Field | Meaning |
 |---|---|
 | `run_id` | Random with at least 128 bits, so it cannot be guessed |
-| `flow_version_id` | Version, never changes |
+| `flow_version_id` | Random ID of the version, never changes |
 | `current_stage_id`, `current_stage_count` | Last successful stage, and how often in this visit |
 | `revision` | Rises with every success, and is checked when a run in Redis is saved. The cookie does not have it for a run in Redis, because a webhook can move the run on without the browser |
 | `visit` | How often the run moved from the cookie to Redis |
@@ -349,4 +355,4 @@ A payment page often sends the browser back with a `POST` from its own site. Bro
 
 ## M. Not in version 1
 
-Web frameworks other than Spring MVC, stages that are not HTTP requests, parallel branches that wait for each other, Redis Cluster, API keys for SDKs, several organisations in one installation, roles that customers define, code inside flows, and a permanent history of runs.
+Access for automation, groups of people, web frameworks other than Spring MVC, stages that are not HTTP requests, parallel branches that wait for each other, Redis Cluster, API keys for SDKs, several organisations in one installation, roles that customers define, code inside flows, and a permanent history of runs.
