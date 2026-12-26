@@ -27,10 +27,10 @@ Add [alerts.yaml](alerts.yaml) to `rule_files` of Prometheus. With the Prometheu
 |---|---|---|
 | `GuardianCannotUseRedis` | critical | A service cannot use the Redis for runs. It answers 503 for enforced stages with server-side storage |
 | `GuardianDoesNotSaveRuns` | critical | Users get stuck, because Guardian could not save that a stage is done |
-| `GuardianBlocksManyRequests` | warning | A flow blocks more than 5% of its requests. Somebody tries to cheat, or the flow no longer fits the application |
+| `GuardianBlocksManyRequests` | warning | A flow blocks more than 5% of its requests in a service. The label `job` says in which one, so that the alert can reach its team. Somebody tries to cheat, or the flow no longer fits the application |
 | `GuardianFlowsAreOld` | warning | A service has not heard from guardian-server for 10 minutes, or has no flows at all |
 | `GuardianVersionCannotBeUsed` | warning | A service goes on with the version before, often because its SDK is too old |
-| `GuardianServerIsDown` | warning | Nobody can change flows. Your users notice nothing |
+| `GuardianServerIsDown` | critical | Nobody can change flows, and new instances of services without [saved flows](../../docs/production.md#saved-flows) do not start. Running services go on, and your users notice nothing. Change it to `warning` when all your services have saved flows |
 | `GuardianServerFails` | warning | More than 5% of the answers are errors, usually because of PostgreSQL or Redis |
 | `GuardianDatabaseIsSlow` | warning | Requests wait for a connection to PostgreSQL |
 | `GuardianServerIsTooSmall` | warning | guardian-server could not answer all services in time for 10 minutes. It needs more CPUs or more instances |

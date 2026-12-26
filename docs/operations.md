@@ -36,16 +36,17 @@ Look at the log of your service first. Guardian writes one clear line for each p
 
 [deploy/monitoring](../deploy/monitoring/README.md) has alerts for Prometheus and a dashboard for Grafana, and explains how to collect the metrics of guardian-server and of your services.
 
-Two alerts mean that your users have a problem now:
+These alerts cannot wait. The first two mean that your users have a problem now:
 
 | Alert | What to do |
 |---|---|
 | `GuardianCannotUseRedis` | Check the Redis for runs, and the network between it and the service. Until it is back, enforced stages with server-side storage answer 503. Everything else works |
 | `GuardianDoesNotSaveRuns` | Look into the log of the service. Usually Redis answered too late, or a cookie would have been too large |
+| `GuardianServerIsDown` | Running services go on, but new instances only start with [saved flows](production.md#saved-flows). Until guardian-server is back, do not deploy or scale down services that have none |
 
 `GuardianBlocksManyRequests` needs a decision. Look at **Where requests are refused** in the dashboard. If the flow no longer fits the application, set it to *Monitor* in the console, which takes effect within 30 seconds, and correct it in a new version.
 
-All others can wait until the morning, because running services do not need guardian-server.
+All others can wait until the morning.
 
 ## Backup and restore
 
