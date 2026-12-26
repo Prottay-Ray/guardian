@@ -1,6 +1,6 @@
 # Status
 
-Updated on 26 December 2026, after round 6. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 26 December 2026, during round 7. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
@@ -29,11 +29,14 @@ The five reviews with fresh eyes are finished: design, security, architecture, a
 
 Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. The core held: no attack on a single flow got through. Nearly all findings are taken over. The [roadmap](roadmap.md) says what is left for later and why.
 
+Round 7 fixes them. guardian-server is finished with it (`852f387`), and the coordinator tried it: a manager of another project can no longer see, assign or block a service, editors cannot publish in a protected environment, services report what does not work, and an installation from round 6 was updated with its data.
+
 | Repository | Works on |
 |---|---|
-| guardian-console | The findings about design. Afterwards what follows from the new contract |
-| guardian-server | The new contract, then the speed of the delivery and smaller findings |
-| guardian-java-sdk | What does not need the new contract: runs that broke the rules in `MONITOR`, starting with saved flows, clearer messages. The rest follows when the contract is pushed |
+| guardian-console | The findings about design are finished, and it says *client-side* and *server-side* instead of cookie and Redis. Now: what a flow does not protect, and everything else from the new contract |
+| guardian-java-sdk | Runs that broke the rules in `MONITOR`, starting with saved flows, and clearer messages are finished. Now: the new contract, with shared requests, random IDs of versions and the reports |
+
+**Until both are finished, the newest sources do not work together,** because the delivery changed without compatibility. The versions in the table at the top do.
 
 ## Next
 
@@ -54,18 +57,13 @@ Nobody would use Guardian in `ENFORCE` in Production yet, or only for one team. 
 
 ## Found and not fixed yet
 
-- **The [specification](specification.md) is ahead of the code,** because the reviews led to new rules that are not built yet:
-    - Only administrators will assign services to projects, and an enforced flow without a run will block, unless it shares its requests inside of its project. Until then, a manager of one project can weaken or block flows of another project that uses the same service.
-    - A run that broke the rules in `MONITOR` will be blocked in `ENFORCE`.
-    - Versions will have a random ID. Until then, a run from before a restore can continue in a wrong version.
-    - An application will start with its saved flows when its credential is refused.
-    - Other environments than Production will be able to have the same protection.
-    - A version will name the rules that an SDK must know.
-    - Services will report whether a flow works there. **Until then, the console shows green also when a path of a flow is wrong and protects nothing, or when a flow needs a Redis that the service does not have.**
-    - The last stage of a flow will be able to count exactly once.
-- A change of the delivery in guardian-server that breaks every SDK is only noticed by the booking example, not by its own tests. And a new rule for flows can prevent going back to an older version. Both are given to guardian-server.
-- Delivery to a service gets slower with the number of all flows of the environment: 50 ms for each request with 1,000 flows.
-- The editor of the console can lose a condition that is only half typed, and still says that there are no problems. Given to guardian-console.
+- **The [specification](specification.md) is ahead of the SDK and the console.** What is not finished there:
+    - An enforced flow without a run still lets a request through when any other enforced flow allows it, also one of another project.
+    - A run from before a restore can continue in a wrong version.
+    - Services do not report yet, and the console does not show it. **Until then, it shows green also when a path of a flow is wrong and protects nothing, or when a flow needs server-side storage that the service does not have.**
+    - The last stage of a flow cannot count exactly once yet.
+- 200 flows of a service take 1.2 s until it is ready. The SDK measured it, and nobody else yet.
+- `guardian-core` has 7.9 MB, nearly all of it for expressions (CEL). 0.7 MB could be removed. That needs a test with a native image first.
 - **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
