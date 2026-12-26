@@ -33,7 +33,8 @@ Round 7 fixes them. guardian-server is finished with it (`852f387`), and the coo
 
 | Repository | Works on |
 |---|---|
-| guardian-console | The findings about design are finished, and it says *client-side* and *server-side* instead of cookie and Redis. Now: what a flow does not protect, and everything else from the new contract |
+| guardian-server | A summary of what does not work for the list of flows, measurements with compressed answers, and clearer messages |
+| guardian-console | It says *client-side* and *server-side* instead of cookie and Redis, shows what a flow does not protect, and uses the rest of the new contract. Now: the last test runs, and a look at every new screen |
 | guardian-java-sdk | Runs that broke the rules in `MONITOR`, starting with saved flows, and clearer messages are finished. Now: the new contract, with shared requests, random IDs of versions and the reports |
 
 **Until both are finished, the newest sources do not work together,** because the delivery changed without compatibility. The versions in the table at the top do.
