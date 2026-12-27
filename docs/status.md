@@ -1,10 +1,10 @@
 # Status
 
-Updated on 27 December 2026, at the end of round 9. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, after the last checks before version 1.0.0. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `e9b9486`, guardian-console `aaaff3b`, guardian-java-sdk `89ec667`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `6afb55e`, guardian-console `f4801f2`, guardian-java-sdk `786a506`. Later commits only change tests and documents.
 
 | Part | State |
 |---|---|
@@ -15,13 +15,13 @@ Tested together with the booking example, the smoke test and the Helm chart: gua
 
 ## Reviewed so far
 
-Rounds 1 to 9 are finished. The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
+The work for 1.0 is finished. The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
 
 | Repository | Used and read by the coordinator | Only from the report of the developer |
 |---|---|---|
-| guardian-server `e9b9486` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
-| guardian-console `aaaff3b` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
-| guardian-java-sdk `89ec667` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+| guardian-server `6afb55e` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
+| guardian-console `f4801f2` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
+| guardian-java-sdk `786a506` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
 
 ## Reviews with fresh eyes
 
@@ -31,7 +31,7 @@ Nobody would have used Guardian in `ENFORCE` in Production then, or only for one
 
 **Security and architecture were reviewed again with new eyes.**
 
-- Security: attacks on a running installation found no way around a flow, an access level or a project. What remained is small, such as a master key with too little randomness that guardian-server accepts.
+- Security: attacks on a running installation found no way around a flow, an access level or a project. What remained was small. The last of it, a master key that is easy to guess, now stops the start.
 - Architecture: one team could use Guardian in `ENFORCE` now. For 80 teams, the points below were missing.
 
 Round 8 has closed these points:
@@ -48,7 +48,12 @@ The review by a developer who only has the documentation was repeated. Their fir
 - A step that is sent again after it succeeded no longer gets the advice to start again. The answer says that it may already be done.
 - Before publishing, the console says when another flow already checks the same request, and whom to ask.
 
-Nobody works on anything at the moment.
+**At the end, the [specification](specification.md) was compared with the code,** statement by statement, by two reviewers who had not seen it before. The code did what the specification says, except for two points that are corrected now:
+
+- The time between two stages always tolerated 5 seconds, so a shortest time of up to 5 seconds had no effect. It is exact now for runs in Redis. For runs in the cookie, the console warns when such a time has no effect.
+- A key that is readable text was accepted. It stops the start now, in guardian-server and in the SDK.
+
+About 30 statements of the specification were outdated or too short, and nine rules had no test, such as the end of a session. Both are corrected.
 
 ## Next
 
@@ -69,7 +74,7 @@ Nobody works on anything at the moment.
 
 - 200 flows of a service take 1.2 s until it is ready. Only the SDK measured it.
 - `guardian-core` has 7.9 MB, nearly all of it for expressions (CEL). 0.7 MB could be removed. That needs a test with a native image first.
-- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally.
+- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally. All jobs of the console were run once in the same way as on GitHub, in a container with Linux. That found one test that would have failed there, which is corrected.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
 - Coding agents that return to an address such as `cursor://` need a token from the console.
