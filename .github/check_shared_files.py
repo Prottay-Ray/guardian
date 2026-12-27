@@ -1,6 +1,6 @@
-"""Checks that the examples that several repositories test against are the same in all of them.
+"""Checks that the files that several repositories have are the same in all of them.
 
-Reads the sources from the folders in GUARDIAN_SERVER_SOURCE and GUARDIAN_JAVA_SDK_SOURCE.
+Reads the sources from the folders in GUARDIAN_SERVER_SOURCE, GUARDIAN_CONSOLE_SOURCE and GUARDIAN_JAVA_SDK_SOURCE.
 """
 
 import json
@@ -50,6 +50,11 @@ def problems() -> list[str]:
     documented = map(parsed, JSON_BLOCK.findall((sdk / "docs/flow-file.md").read_text("utf-8")))
     if json.loads((examples / "flow-file-example.json").read_text("utf-8")) not in documented:
         found.append("docs/flow-file.md of guardian-java-sdk does not show flow-file-example.json of guardian-server")
+    script = Path(__file__).with_name("release_notes.py")
+    for repository in (server, source("GUARDIAN_CONSOLE_SOURCE"), sdk):
+        copy = repository / ".github/release_notes.py"
+        if not copy.is_file() or copy.read_bytes() != script.read_bytes():
+            found.append(f"{repository.name} does not have the release_notes.py of guardian")
     return found
 
 

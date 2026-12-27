@@ -1,0 +1,84 @@
+name: Release
+
+# A tag such as v1.0.0 publishes the Helm chart and a release on GitHub. v1.0.0-rc.1 does the same for testing.
+# docs/releasing.md has all steps.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the tag and the changelog
+        run: python3 .github/release_notes.py "$GITHUB_REF_NAME"
+      # As long as the repositories are private, this workflow cannot read the images of the others.
+      - name: Check that everybody can get the images of this version
+        if: ${{ !github.event.repository.private }}
+        run: |
+          for image in guardian-server guardian-console; do
+            docker buildx imagetools inspect "ghcr.io/prottay-ray/$image:${GITHUB_REF_NAME#v}" >/dev/null ||
+              { echo "::error::Release $image first, and make its package public"; exit 1; }
+          done
+
+  check:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  together:
+    needs: version
+    uses: ./.github/workflows/together.yml
+    secrets:
+      GUARDIAN_READ_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN }}
+
+  chart:
+    needs: [check, together]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may write packages.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sign in to the registry
+        run: helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Publish the chart
+        run: .github/release-chart.sh "$GITHUB_REF_NAME" oci://ghcr.io/prottay-ray/charts
+
+  github-release:
+    needs: chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Create the release on GitHub
+        run: |
+          python3 .github/release_notes.py "$GITHUB_REF_NAME" >"$RUNNER_TEMP/notes.md"
+          options=()
+          [[ "$GITHUB_REF_NAME" != *-rc.* ]] || options=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Guardian ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${options[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

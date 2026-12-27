@@ -18,7 +18,8 @@ Each of the others has a `CONTRIBUTING.md` with its own rules. The rules below a
 
 ```bash
 python3 .github/check_links.py
-docker run --rm --volume "$PWD:/mnt" koalaman/shellcheck:stable compose/setup.sh compose/smoke-test.sh examples/booking/test.sh deploy/helm/test.sh .github/can_read_repositories.sh
+python3 -m unittest discover --start-directory .github --pattern 'test_*.py'
+docker run --rm --volume "$PWD:/mnt" koalaman/shellcheck:stable compose/setup.sh compose/smoke-test.sh examples/booking/test.sh deploy/helm/test.sh .github/can_read_repositories.sh .github/release-chart.sh
 docker run --rm --volume "$PWD/deploy/monitoring:/rules" --workdir /rules --entrypoint promtool prom/prometheus:v3.17.0 test rules alerts.test.yaml
 ./compose/smoke-test.sh
 ./examples/booking/test.sh

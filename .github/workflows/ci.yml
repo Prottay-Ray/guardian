@@ -4,12 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The name of this workflow, because a release calls it and would otherwise share its own group with it.
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,4 +36,6 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose --file examples/booking/compose.yaml --profile monitoring config --quiet
+      - name: Test what a release does with tags and changelogs
+        run: python3 -m unittest discover --start-directory .github --pattern 'test_*.py'
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

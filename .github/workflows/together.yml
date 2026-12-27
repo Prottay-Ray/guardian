@@ -9,12 +9,17 @@ on:
     # The other repositories change without a push to this one.
     - cron: "17 4 * * *"
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      GUARDIAN_READ_TOKEN:
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The name of this workflow, because a release calls it and would otherwise share its own group with it.
+  group: together-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
