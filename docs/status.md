@@ -1,10 +1,10 @@
 # Status
 
-Updated on 27 December 2026, during round 9. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, at the end of round 9. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `154cc28`, guardian-console `a0db127`, guardian-java-sdk `3978ac0`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `f6346d5`, guardian-console `8ec07c1`, guardian-java-sdk `4340d90`.
 
 | Part | State |
 |---|---|
@@ -15,15 +15,15 @@ Tested together with the booking example, the smoke test and the Helm chart: gua
 
 ## Reviewed so far
 
-Rounds 1 to 8 are finished, except for the points under [In progress](#in-progress). The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
+Rounds 1 to 9 are finished. The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
 
 | Repository | Used and read by the coordinator | Only from the report of the developer |
 |---|---|---|
-| guardian-server `154cc28` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
-| guardian-console `a0db127` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
-| guardian-java-sdk `3978ac0` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+| guardian-server `f6346d5` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
+| guardian-console `8ec07c1` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
+| guardian-java-sdk `4340d90` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
 
-## In progress
+## Reviews with fresh eyes
 
 The five reviews with fresh eyes are finished: design, security, architecture, a new contributor, and a developer who only had the documentation. The developer needed 10 minutes to the first blocked request, 7 of them waiting for other work on the computer. The images existed already.
 
@@ -42,17 +42,17 @@ Round 8 has closed these points:
 - Everybody who sees a service sees which flows can block it, and whom to ask. The service can let the requests of single flows pass alone.
 - The guide for restoring a backup says how to keep out what was revoked since. It was tried out.
 
-The review by a developer who only has the documentation was repeated. Their first request was blocked after 4 minutes, with a warm cache and ready images. Skipping steps, exactly once, outages and going back worked. **Round 9 now closes what they found:**
+The review by a developer who only has the documentation was repeated. Their first request was blocked after 4 minutes, with a warm cache, ready images, and after they had read the guides. Skipping steps, exactly once, outages and going back worked. **Round 9 has closed what they found,** and each point was tried again with the booking example:
 
-- A path such as `/orders/:id/payment` is taken literally, so the stage protects nothing, and the console does not say so. Its ticks also count requests from before the path was changed. This is the only finding that would stop somebody from using Guardian.
-- When a last step is sent again after it succeeded, the answer says "Start again", as if nothing had happened.
-- Nobody is told before publishing that a flow of another project already uses the same request.
-- Smaller points in the console, in an error message of the SDK and in the guides.
+- A path such as `/orders/:id/payment` was taken literally, so the stage protected nothing, and the console showed only green ticks. guardian-server now refuses such a path, and the console understands it. After a change of the path, a stage says "No request yet" again.
+- A step that is sent again after it succeeded no longer gets the advice to start again. The answer says that it may already be done.
+- Before publishing, the console says when another flow already checks the same request, and whom to ask.
+
+Nobody works on anything at the moment.
 
 ## Next
 
-1. Finish round 9, try its findings again with real services, and test everything together.
-2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
+1. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
 
