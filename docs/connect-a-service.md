@@ -134,7 +134,7 @@ curl -i -X POST http://localhost:8081/checkout
 HTTP/1.1 409
 Content-Type: application/problem+json
 
-{"type":"about:blank","title":"Conflict","status":409,"detail":"This step has no beginning, or it took too long. Start again.","code":"FLOW_RUN_NOT_FOUND"}
+{"type":"about:blank","title":"Conflict","status":409,"detail":"This step has no beginning, took too long, or is already done. Check that before you start again.","code":"FLOW_RUN_NOT_FOUND"}
 ```
 
 Your code was never called. In the right order, both requests work. `-c` and `-b` keep the cookie, as a browser does:
@@ -159,7 +159,7 @@ So let your code keep the ID in the first request, with [`flowContext.put("tripI
 request.segments[1] == string(context.tripId)
 ```
 
-**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage. For most applications, the page of the flow says when no handler fits a stage, and it always says which stages had no request yet. To be sure, send one request in the wrong order to each stage in *Monitor*, and see that the log names it.
+**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage. Write `{}` for a part that changes, such as `/trips/{}/payment`. For most applications, the page of the flow says when no handler fits a stage, and it always says which stages had no request yet with the path that they have now. To be sure, send one request in the wrong order to each stage in *Monitor*, and see that the log names it.
 
 **Only choose server-side storage when the service has a Redis.** Otherwise the stage answers 503 in *Enforce*. The page of the flow warns about it.
 

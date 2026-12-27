@@ -97,7 +97,7 @@ An attacker can keep an old cookie and send it again. This is the payment that j
 curl --cookie /tmp/booking-before-payment --json "{\"bookingId\": \"$id\", \"amount\": 40}" http://localhost:8082/payments
 ```
 
-It is blocked with `FLOW_RUN_NOT_FOUND`, because this run has already moved on from there.
+It is blocked with `FLOW_RUN_OUTDATED`, because this run has already moved on from there. A customer whose response got lost sees the same, so the text asks them to check whether the step is done.
 
 ## Look at it in the console
 

@@ -143,6 +143,7 @@ docker compose logs booking-service | grep --quiet "Confirmed booking $id with p
 expect 409 "Confirm again" "$bookings/$id/confirm" '{}'
 cp "$work/cookies-before-payment" "$work/cookies"
 expect 409 "Pay again with the cookie from before the payment" "$payments" "{\"bookingId\":\"$id\",\"amount\":40}"
+grep --quiet FLOW_RUN_OUTDATED "$work/answer" || fail "The answer does not say that the payment may already be done"
 
 new_browser
 book

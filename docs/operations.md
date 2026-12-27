@@ -28,7 +28,8 @@ Look at the log of your service first. Guardian writes one clear line for each p
 
 | You see | Reason and remedy |
 |---|---|
-| Users get 409 with `FLOW_RUN_NOT_FOUND` | They took longer than the time limit of a stage, or their client does not send the cookie. The log of the service has the exact reason |
+| Users get 409 with `FLOW_RUN_NOT_FOUND` | They took longer than the time limit of a stage, or their client does not send the cookie. Or they sent a last step again that had already worked. The log of the service has the exact reason |
+| Users get 409 with `FLOW_RUN_OUTDATED` | They sent a step again that is already done, for example because the response got lost, or used an old tab. When this happens often, let the application [show them the result](https://github.com/Prottay-Ray/guardian-java-sdk#when-the-last-step-comes-twice) |
 | Users get 409 with `FLOW_VIOLATION` | The request came in the wrong order, too early or too often, or its content failed a check. The log says which |
 | Users get 503 with `FLOW_UNAVAILABLE` | Guardian could not check the request. Usually the Redis for runs cannot be reached, or the service has none configured. The log names the flows and the missing properties |
 | Only some services accept a run | Their keys differ. Compare the *Fingerprints of the Guardian keys* that each service logs at its start |
