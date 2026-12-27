@@ -44,12 +44,11 @@ Nothing stops anybody from calling `/checkout` without an order. That is what Gu
 
 ## 2. Install the SDK on your computer
 
-The SDK is not published yet, so build it once:
+The SDK is not published yet, so build it once. Stay in the folder of your application. The SDK gets a folder next to it:
 
 ```bash
-git clone https://github.com/Prottay-Ray/guardian-java-sdk.git
-cd guardian-java-sdk
-./gradlew publishToMavenLocal
+git clone https://github.com/Prottay-Ray/guardian-java-sdk.git ../guardian-java-sdk
+../guardian-java-sdk/gradlew --project-dir ../guardian-java-sdk publishToMavenLocal
 ```
 
 In `build.gradle.kts` of your application, add the local repository and the starter:

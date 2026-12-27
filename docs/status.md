@@ -1,6 +1,6 @@
 # Status
 
-Updated on 27 December 2026, at the end of round 8. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, during round 9. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
@@ -42,11 +42,16 @@ Round 8 has closed these points:
 - Everybody who sees a service sees which flows can block it, and whom to ask. The service can let the requests of single flows pass alone.
 - The guide for restoring a backup says how to keep out what was revoked since. It was tried out.
 
-**Now the review by a developer who only has the documentation is repeated.**
+The review by a developer who only has the documentation was repeated. Their first request was blocked after 4 minutes, with a warm cache and ready images. Skipping steps, exactly once, outages and going back worked. **Round 9 now closes what they found:**
+
+- A path such as `/orders/:id/payment` is taken literally, so the stage protects nothing, and the console does not say so. Its ticks also count requests from before the path was changed. This is the only finding that would stop somebody from using Guardian.
+- When a last step is sent again after it succeeded, the answer says "Start again", as if nothing had happened.
+- Nobody is told before publishing that a flow of another project already uses the same request.
+- Smaller points in the console, in an error message of the SDK and in the guides.
 
 ## Next
 
-1. Fix what the review of the developer finds.
+1. Finish round 9, try its findings again with real services, and test everything together.
 2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
