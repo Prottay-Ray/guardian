@@ -232,7 +232,7 @@ def server(banner: Banner) -> str:
 
 
 def console(banner: Banner) -> str:
-    """Somebody connects two stages."""
+    """Somebody connects the stages, and adds a check of a value."""
     banner.header(
         "console", ["Draw it. Try it. Publish it.", "See what a flow blocks, before", "anybody depends on it."]
     )
@@ -258,6 +258,7 @@ def console(banner: Banner) -> str:
             f'stroke="{banner.colours["strong"]}" stroke-width="2.5"/>'
         )
     banner.appear("w1", 26, banner.pill("within 5 min", left + 288, y + 46, "muted", "surface", 17, 32, 500))
+    banner.appear("w2", 44, banner.pill("amount = price", left + 492, y - 5, "accent", "accent-soft", 17, 32))
     banner.appear(
         "ok",
         60,
@@ -275,20 +276,20 @@ def console(banner: Banner) -> str:
         39: (472, 92),
         50: (472, 196),
         56: (392, 196),
-        66: (330, 268),
-        94: (330, 268),
+        66: (330, 236),
+        94: (330, 236),
         100: (240, 150),
     }
     banner.moving(
         "m", {at: f"transform:translate({left + x}px,{y + h}px)" for at, (x, h) in points.items()}, arrow,
-        f"transform:translate({left + 330}px,{y + 268}px)",
+        f"transform:translate({left + 330}px,{y + 236}px)",
     )  # fmt: skip
-    return "Guardian console. Somebody connects the stages Create booking, Pay and Confirm. There are no problems."
+    return "Guardian console. Somebody connects the stages Create booking, Pay and Confirm, and Pay checks that the amount is the price."
 
 
 def java_sdk(banner: Banner) -> str:
     """The SDK stands in front of the controller."""
-    banner.header("Java SDK", ["Checks every request first.", "In your Spring Boot service, before", "your code runs."])
+    banner.header("Java SDK", ["Only the right request gets in.", "Checks order and values before", "your Spring Boot code runs."])
     x = 640
     good, bad = 112, 228
     banner.add(banner.line(f"M{x + 190} {good}h200", "teal", 3, "7 7"))
@@ -299,18 +300,19 @@ def java_sdk(banner: Banner) -> str:
         f'stroke-width="2.6" stroke-linecap="round"><path d="M16 7v6m0 0c0 4-7 3-7 8v3m7-11c0 4 7 3 7 8v3"/>'
         f'<circle cx="16" cy="7.5" r="2.6" fill="#45c9ae" stroke="none"/></g>'
     )
-    for middle, title, note in ((good, "POST /payments", "after booking"), (bad, "POST /payments", "without booking")):
+    for middle, title, note in ((good, "POST /payments", "amount 450"), (bad, "POST /payments", "amount 45")):
         banner.add(banner.box(x, middle - 38, 190, 76))
         banner.add(banner.text(title, x + 16, middle - 4, 18, "ink", "mono"))
         banner.add(banner.text(note, x + 16, middle + 22, 17, "muted", 400))
     banner.add(banner.box(x + 390, good - 50, 202, 100))
     banner.add(banner.text("Your code", x + 410, good - 8, 21, weight=600))
-    banner.add(banner.text("pay(…)", x + 410, good + 24, 18, "muted", "mono"))
+    banner.add(banner.text("bookingId = 7", x + 410, good + 24, 17, "muted", "mono"))
+    banner.add(banner.pill("price 450", x + 286, 34, "teal", "surface", 18, 32))
     banner.travel("g", 6, 22, [(0, 0), (66, 0), (126, 0), (200, 0)], banner.dot(x + 190, good))
-    banner.appear("t", 23, banner.tick(x + 562, good))
+    banner.appear("t", 23, banner.tick(x + 562, good - 15))
     banner.travel("r", 40, 50, [(0, 0), (58, 0)], banner.dot(x + 190, bad, "danger"))
     banner.appear("n", 51, banner.pill("409 Blocked", x + 400, bad, size=20, height=40))
-    return "Guardian Java SDK. A payment after a booking reaches your code. A payment without a booking is blocked."
+    return "Guardian Java SDK. The booking costs 450. A payment of 450 reaches your code, which also gets the booking ID. A payment of 45 is blocked."
 
 
 def main() -> int:
