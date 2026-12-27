@@ -28,6 +28,14 @@ def source(name: str) -> Path:
     return folder
 
 
+def parsed(block: str) -> object:
+    """The content of an example, or None when a document shows only a piece of a file."""
+    try:
+        return json.loads(block)
+    except json.JSONDecodeError:
+        return None
+
+
 def problems() -> list[str]:
     server, sdk = source("GUARDIAN_SERVER_SOURCE"), source("GUARDIAN_JAVA_SDK_SOURCE")
     examples = server / "src/test/resources"
@@ -39,7 +47,7 @@ def problems() -> list[str]:
         for copy in copies:
             if copy.read_bytes() != (examples / name).read_bytes():
                 found.append(f"{name} is not the same in guardian-server and in guardian-java-sdk")
-    documented = [json.loads(block) for block in JSON_BLOCK.findall((sdk / "docs/flow-file.md").read_text("utf-8"))]
+    documented = map(parsed, JSON_BLOCK.findall((sdk / "docs/flow-file.md").read_text("utf-8")))
     if json.loads((examples / "flow-file-example.json").read_text("utf-8")) not in documented:
         found.append("docs/flow-file.md of guardian-java-sdk does not show flow-file-example.json of guardian-server")
     return found
