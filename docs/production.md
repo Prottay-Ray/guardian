@@ -10,7 +10,7 @@ This page leads from nothing to an installation that your company can rely on. [
 |---|---|---|
 | **guardian-server** | Any place that runs containers | 2 instances with 2 CPUs and 768 MB each |
 | **guardian-console** | The same | 2 instances with 0.1 CPU and 64 MB each |
-| **PostgreSQL** | 14 or later, with backups. A database of its own | 1 CPU, 2 GB |
+| **PostgreSQL** | 14 or later, with backups. A database of its own, [which belongs to its user](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#postgresql) | 1 CPU, 2 GB |
 | **Redis of the server** | 7 or later, policy `noeviction` | 256 MB |
 | **Redis for runs** | 6.2 or later, policy `noeviction`, `appendonly yes`, a replica. No Cluster | Only when a flow uses server-side storage. See [below](#redis-for-runs) |
 | **HTTPS** | A load balancer or ingress with a certificate | |
@@ -28,7 +28,9 @@ The second instance of guardian-server is there so that updates and failures go 
 | `GUARDIAN_DB_PASSWORD`, `GUARDIAN_REDIS_PASSWORD` | Your usual way | Set a new one |
 | `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` | Your usual way, at least 12 characters | Only needed until the first sign-in |
 
-Give them to the containers as environment variables from your secret manager. guardian-server can also read them from files: with `SPRING_CONFIG_IMPORT=configtree:/secrets/`, every file in `/secrets` is a variable with the name of the file.
+Give them to the containers as environment variables from your secret manager. guardian-server can also read them from files: with `SPRING_CONFIG_IMPORT=configtree:/secrets/`, every file in `/secrets` is a variable with the name of the file. User 10001 has to be able to read them. Only a second [master key](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#master-key) needs another name.
+
+[Single sign-on](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#single-sign-on) and [email](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#email) add a secret each, when you use them.
 
 ## 2. Start the server and the console
 
@@ -45,7 +47,7 @@ Run the two images. The guides of [guardian-server](https://github.com/Prottay-R
 | `GUARDIAN_CONSOLE_URL` | The public address of the console, such as `https://guardian.example.com`. Links in emails begin with it |
 | `GUARDIAN_SDK_URL` | Where your services reach guardian-server. The console shows it to developers |
 | `GUARDIAN_COOKIE_SECURE` | Leave it out. `false` is only for a computer without HTTPS |
-| `GUARDIAN_TRUSTED_PROXIES` | The addresses of the console containers and of your load balancer. Without it, everybody seems to have the same address, and they share one limit for wrong passwords |
+| `GUARDIAN_TRUSTED_PROXIES` | On the server: the addresses of the console containers and of your load balancer. On the console: only those of your load balancer. Without it, everybody seems to have the same address, and they share one limit for wrong passwords |
 | `GUARDIAN_DB_URL` | With `sslmode=verify-full`, so that the server checks who answers. [PostgreSQL](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#postgresql) shows how to use your own certificate authority |
 | `GUARDIAN_REDIS_SSL_ENABLED` | `true`. [Redis](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#redis) has the settings for your own certificate authority, for Sentinel, and a user with only the rights that Guardian needs |
 | `GUARDIAN_METRICS_PORT` | `9090`, reachable only for your monitoring |
@@ -55,9 +57,13 @@ Use the read-only file system and drop all capabilities, as the commands there d
 ### Images
 
 ```bash
-docker build --tag registry.example.com/guardian-server:1.0.0-SNAPSHOT https://github.com/Prottay-Ray/guardian-server.git#main
-docker build --tag registry.example.com/guardian-console:1.0.0-SNAPSHOT https://github.com/Prottay-Ray/guardian-console.git#main
+git clone https://github.com/Prottay-Ray/guardian-server.git
+git clone https://github.com/Prottay-Ray/guardian-console.git
+docker build --tag registry.example.com/guardian-server:$(git -C guardian-server rev-parse --short HEAD) guardian-server
+docker build --tag registry.example.com/guardian-console:$(git -C guardian-console rev-parse --short HEAD) guardian-console
 ```
+
+The tag names the commit, so it always means the same content. If your cluster has other processors than your computer, add for example `--platform linux/amd64`.
 
 ## 3. Let the right people and services in
 
@@ -76,11 +82,16 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 
 1. Sign in as the first administrator, and change the password.
 2. **Add a second administrator.** Otherwise nobody can help when the first one loses the password.
-3. Remove `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` from the deployment.
-4. Create a project for each team, and add its people. Editors can publish everywhere except to protected environments. Managers can publish there too.
-5. Give each project its services. Only administrators can do that, because a flow can block every request of its services.
-6. Production is always protected. **Protect every other environment with real users**, such as a second region, on the page **Environments**.
-7. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
+3. Remove `GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD` from the deployment. With the Helm chart:
+
+   ```bash
+   kubectl --namespace guardian patch secret guardian --type json --patch '[{"op": "remove", "path": "/data/GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD"}]'
+   ```
+
+4. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
+5. Create a project for each team, and add its people. Editors can publish everywhere except to protected environments. Managers can publish there too.
+6. Give each project its services. Only administrators can do that, because a flow can block every request of its services.
+7. Production is always protected. **Protect every other environment with real users**, such as a second region, on the page **Environments**.
 
 ## 5. Connect the services
 
