@@ -58,7 +58,7 @@ An emergency exit exists at every level: a flow can be switched to *Monitor* or 
 
 | Connection | How it is protected |
 |---|---|
-| Browser → console and server | HTTPS from your load balancer. Session cookie, protection against forged requests, rate limits, and optionally only from [allowed networks](https://github.com/Prottay-Ray/guardian-server#allowed-networks) |
+| Browser → console and server | HTTPS from your load balancer. Session cookie, protection against forged requests, rate limits, and optionally only from [allowed networks](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#allowed-networks) |
 | Service → server | Every request is signed with the secret of the service for this environment, and works once. Optionally only from allowed networks. Answers are not signed, so use HTTPS |
 | Service → Redis for runs | TLS and a Redis user who can only reach the keys of Guardian |
 | Coding agent → server | A token that expires, only works at `/mcp`, and can never change Production. Off by default |

@@ -18,7 +18,7 @@ This page leads from nothing to an installation that your company can rely on. [
 
 Use two separate Redis instances. The Redis of the server can lose its data without lasting harm. The Redis for runs cannot, and it receives traffic from your users.
 
-The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load. One is enough for [3,000 instances of your services](https://github.com/Prottay-Ray/guardian-server#sizing), also when all of them start at the same time. The CPUs are for such moments. Otherwise guardian-server needs only a small part of one.
+The second instance of guardian-server is there so that updates and failures go unnoticed, not for the load. One is enough for [3,000 instances of your services](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/deployment.md#sizing), also when all of them start at the same time. The CPUs are for such moments. Otherwise guardian-server needs only a small part of one.
 
 ## 1. Create the secrets
 
@@ -38,7 +38,7 @@ The [Helm chart](../deploy/helm/guardian/README.md) in this repository creates b
 
 ### Anywhere else
 
-Run the two images. The README of [guardian-server](https://github.com/Prottay-Ray/guardian-server#run-in-a-container) and of [guardian-console](https://github.com/Prottay-Ray/guardian-console) have the complete commands. These settings differ from a trial on one computer:
+Run the two images. The guides of [guardian-server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/deployment.md#run-in-a-container) and of [guardian-console](https://github.com/Prottay-Ray/guardian-console/blob/main/docs/deployment.md) have the complete commands. These settings differ from a trial on one computer:
 
 | Setting | Value |
 |---|---|
@@ -46,8 +46,8 @@ Run the two images. The README of [guardian-server](https://github.com/Prottay-R
 | `GUARDIAN_SDK_URL` | Where your services reach guardian-server. The console shows it to developers |
 | `GUARDIAN_COOKIE_SECURE` | Leave it out. `false` is only for a computer without HTTPS |
 | `GUARDIAN_TRUSTED_PROXIES` | The addresses of the console containers and of your load balancer. Without it, everybody seems to have the same address, and they share one limit for wrong passwords |
-| `GUARDIAN_DB_URL` | With `sslmode=verify-full`, so that the server checks who answers. [PostgreSQL](https://github.com/Prottay-Ray/guardian-server#postgresql) shows how to use your own certificate authority |
-| `GUARDIAN_REDIS_SSL_ENABLED` | `true`. [Redis](https://github.com/Prottay-Ray/guardian-server#redis) has the settings for your own certificate authority, for Sentinel, and a user with only the rights that Guardian needs |
+| `GUARDIAN_DB_URL` | With `sslmode=verify-full`, so that the server checks who answers. [PostgreSQL](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#postgresql) shows how to use your own certificate authority |
+| `GUARDIAN_REDIS_SSL_ENABLED` | `true`. [Redis](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#redis) has the settings for your own certificate authority, for Sentinel, and a user with only the rights that Guardian needs |
 | `GUARDIAN_METRICS_PORT` | `9090`, reachable only for your monitoring |
 
 Use the read-only file system and drop all capabilities, as the commands there do. Both images are made for it.
@@ -80,7 +80,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 4. Create a project for each team, and add its people. Editors can publish everywhere except to protected environments. Managers can publish there too.
 5. Give each project its services. Only administrators can do that, because a flow can block every request of its services.
 6. Production is always protected. **Protect every other environment with real users**, such as a second region, on the page **Environments**.
-7. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
+7. With single sign-on, keep one [emergency account](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#single-sign-on) with a password, for the time when the provider is down. Ten wrong passwords only lock the address they come from. Somebody with very many addresses can still lock an account for 15 minutes, and `GUARDIAN_CONSOLE_NETWORKS` prevents that.
 
 ## 5. Connect the services
 
@@ -94,7 +94,7 @@ Use HTTPS for `/sdk` as well when the traffic leaves a network that you trust. R
 | Set [`guardian.run.owner=authenticated-user`](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/users.md) in services whose users sign in | A run belongs to nobody otherwise, so somebody with a stolen cookie can go on with it |
 | Reach all services of a flow under one host name | The browser sends the cookie only there |
 | Give a service only to projects whose managers may block its requests | Every flow of these projects can do that |
-| Limit the [allowed networks](https://github.com/Prottay-Ray/guardian-server#allowed-networks) of each service | A stolen secret is then worthless elsewhere |
+| Limit the [allowed networks](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#allowed-networks) of each service | A stolen secret is then worthless elsewhere |
 
 ### Saved flows
 

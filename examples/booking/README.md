@@ -166,7 +166,7 @@ Add `--volumes` to also delete the flow, the accounts and the secrets.
 
 ## Test
 
-[PaymentFlowTest](payment-service/src/test/java/io/github/prottayray/guardian/example/payment/PaymentFlowTest.java) shows how you test your own services: its users have already booked, and it takes two seconds. [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk#test-your-application) explains it. To run it, you need Java 17 and the SDK in your local Maven repository, as in [Protect your first service](../../docs/connect-a-service.md). In this folder:
+[PaymentFlowTest](payment-service/src/test/java/io/github/prottayray/guardian/example/payment/PaymentFlowTest.java) shows how you test your own services: its users have already booked, and it takes two seconds. [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/testing.md#test-your-application) explains it. To run it, you need Java 17 and the SDK in your local Maven repository, as in [Protect your first service](../../docs/connect-a-service.md). In this folder:
 
 ```bash
 ./gradlew test

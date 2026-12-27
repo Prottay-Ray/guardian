@@ -153,7 +153,7 @@ Paid
 
 **The right order is not enough when requests name something.** This flow makes sure that somebody ordered before they check out. It does not know *what* they ordered. With paths such as `/trips/{}/payment`, a user could start with trip 1 and pay for trip 77.
 
-So let your code keep the ID in the first request, with [`flowContext.put("tripId", id)`](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on), and compare it in the **Request check** of the later stage. The console offers each `{}` of the path there, and writes this for you:
+So let your code keep the ID in the first request, with [`flowContext.put("tripId", id)`](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/context.md#pass-values-on), and compare it in the **Request check** of the later stage. The console offers each `{}` of the path there, and writes this for you:
 
 ```text
 request.segments[1] == string(context.tripId)
@@ -167,11 +167,11 @@ request.segments[1] == string(context.tripId)
 
 | You want to | Read |
 |---|---|
-| Use a value of the first request in the second one | [Pass values on](https://github.com/Prottay-Ray/guardian-java-sdk#pass-values-on) |
-| Answer blocked requests in your own way, for example with a redirect | [Answer blocked requests](https://github.com/Prottay-Ray/guardian-java-sdk#answer-blocked-requests) |
-| Let a flow cover several services | [Several services in one flow](https://github.com/Prottay-Ray/guardian-java-sdk#several-services-in-one-flow) |
+| Use a value of the first request in the second one | [Pass values on](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/context.md#pass-values-on) |
+| Answer blocked requests in your own way, for example with a redirect | [Answer blocked requests](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/blocked-requests.md#answer-blocked-requests) |
+| Let a flow cover several services | [Several services in one flow](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/several-services.md#several-services-in-one-flow) |
 | Make sure that a payment counts exactly once | [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md), and the [booking example](../examples/booking/README.md#try-to-pay-twice) |
-| Test your application without a Guardian server | [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk#test-your-application) |
+| Test your application without a Guardian server | [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/testing.md#test-your-application) |
 | Protect the runs of users who sign in | [Let a run belong to its user](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/users.md) |
 | Run Guardian for your company | [Guardian in production](production.md) |
 
@@ -183,4 +183,4 @@ request.segments[1] == string(context.tripId)
 | The application does not start, and the log says that guardian-server refused it | The name of the service, the ID or the secret does not match. They belong to one environment |
 | `Loaded Guardian configuration … with 0 flows`, although you published one | The flow was published to another environment than the one of the credential, or for an audience. The page of the flow says which instances have received it |
 | Every request passes, also in the wrong order | The new version is not in effect yet, or the flow runs in *Monitor*. Or the path does not match: Guardian leaves requests alone that are not part of a flow |
-| Every second request is blocked, also in the right order | The client does not send the cookie back. Use `-c` and `-b` with curl. Safari needs [a setting](https://github.com/Prottay-Ray/guardian-java-sdk#several-services-in-one-flow) for `http://localhost` |
+| Every second request is blocked, also in the right order | The client does not send the cookie back. Use `-c` and `-b` with curl. Safari needs [a setting](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/several-services.md#several-services-in-one-flow) for `http://localhost` |

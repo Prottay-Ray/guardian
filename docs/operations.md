@@ -29,7 +29,7 @@ Look at the log of your service first. Guardian writes one clear line for each p
 | You see | Reason and remedy |
 |---|---|
 | Users get 409 with `FLOW_RUN_NOT_FOUND` | They took longer than the time limit of a stage, or their client does not send the cookie. Or they sent a last step again that had already worked. The log of the service has the exact reason |
-| Users get 409 with `FLOW_RUN_OUTDATED` | They sent a step again that is already done, for example because the response got lost, or used an old tab. When this happens often, let the application [show them the result](https://github.com/Prottay-Ray/guardian-java-sdk#when-the-last-step-comes-twice) |
+| Users get 409 with `FLOW_RUN_OUTDATED` | They sent a step again that is already done, for example because the response got lost, or used an old tab. When this happens often, let the application [show them the result](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/blocked-requests.md#when-the-last-step-comes-twice) |
 | Users get 409 with `FLOW_VIOLATION` | The request came in the wrong order, too early or too often, or its content failed a check. The log says which |
 | Users get 503 with `FLOW_UNAVAILABLE` | Guardian could not check the request. Usually the Redis for runs cannot be reached, or the service has none configured. The log names the flows and the missing properties |
 | Only some services accept a run | Their keys differ. Compare the *Fingerprints of the Guardian keys* that each service logs at its start |
@@ -38,7 +38,7 @@ Look at the log of your service first. Guardian writes one clear line for each p
 | `The clock of this computer is … seconds behind the clock of guardian-server` | Synchronise the clocks. Time limits of flows depend on them |
 | A change does not arrive | The page of the flow says how many instances have received it, and names the services that are missing |
 | Everybody is signed out | The Redis of the server lost its data. They sign in again |
-| Everybody has to wait after wrong passwords of one person | guardian-server does not know your load balancer. Set [`GUARDIAN_TRUSTED_PROXIES`](https://github.com/Prottay-Ray/guardian-server#behind-a-proxy) |
+| Everybody has to wait after wrong passwords of one person | guardian-server does not know your load balancer. Set [`GUARDIAN_TRUSTED_PROXIES`](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#behind-a-proxy) |
 
 ## Monitoring
 
@@ -99,7 +99,7 @@ A backup brings the past back: **revoked credentials work again, people who left
    psql --host=<host> --username=guardian --dbname=guardian --command='select id, display_name, email, status from app_user order by id'
    ```
 
-   What was created after the backup is not there, and new things get its IDs. So look at the time and the kind of an entry, and not only at the number. [The README of the server](https://github.com/Prottay-Ray/guardian-server#audit-entries-in-the-log) explains the lines.
+   What was created after the backup is not there, and new things get its IDs. So look at the time and the kind of an entry, and not only at the number. [The configuration of the server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#audit-entries-in-the-log) explains the lines.
 4. Do the same again, in this order:
 
    | What | Why first |
@@ -133,7 +133,7 @@ Your users notice nothing, because running services do not need guardian-server.
 
 During the update, both releases of the server can run at the same time.
 
-**To go back,** start the release that ran before. It works with the changed database, and what people did meanwhile stays. This is true for one minor version, so go through each of them in turn, also when you update. You need the backup only when something destroyed data. [Updates](https://github.com/Prottay-Ray/guardian-server#updates) has the details.
+**To go back,** start the release that ran before. It works with the changed database, and what people did meanwhile stays. This is true for one minor version, so go through each of them in turn, also when you update. You need the backup only when something destroyed data. [Updates](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/deployment.md#updates) has the details.
 
 ## Replace secrets
 
@@ -172,7 +172,7 @@ It encrypts the secrets of the services in the database. guardian-server can kno
 | 3. The old secrets move | In the console, open **Services**, then **Master keys**, and select **Move all secrets to the active key** | The page says that `k1` can be removed |
 | 4. The old key goes | Remove `GUARDIAN_MASTER_KEY` | Restart all instances. If something still needs the key, the server does not start, and says so |
 
-Keep the old key as long as you keep backups from before step 3, because they need it. If nobody has the key any more, [Master key](https://github.com/Prottay-Ray/guardian-server#master-key) says what to do.
+Keep the old key as long as you keep backups from before step 3, because they need it. If nobody has the key any more, [Master key](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#master-key) says what to do.
 
 ### Passwords of PostgreSQL and Redis
 
@@ -180,7 +180,7 @@ Change them there, then in the deployment, and restart guardian-server. Your use
 
 ## Grow
 
-- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. Two servers with 2 CPUs and 768 MB each are enough for more than 20,000 instances of your services that ask for changes. What costs most is when very many of them start at the same moment: 3,000 are ready after 13 seconds with one server. [Sizing](https://github.com/Prottay-Ray/guardian-server#sizing) has the measurements.
+- **guardian-server** keeps no state of its own. Add instances behind the load balancer as you like. Two servers with 2 CPUs and 768 MB each are enough for more than 20,000 instances of your services that ask for changes. What costs most is when very many of them start at the same moment: 3,000 are ready after 13 seconds with one server. [Sizing](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/deployment.md#sizing) has the measurements.
 - **The SDK** grows with your services, because every instance decides alone.
 - **The Redis for runs** is the only part that grows with your users, and only with those who are between stages with server-side storage.
 - **PostgreSQL** stays small. It has flows and their history, and no requests of users. The audit log is the largest part, and `GUARDIAN_AUDIT_RETENTION` limits it.

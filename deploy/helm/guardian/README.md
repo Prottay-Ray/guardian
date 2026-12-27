@@ -64,9 +64,9 @@ The images are not published yet. Until then, [build them](../../../docs/product
 | `trustedProxies` | Without it, everybody seems to have the address of the console. They then share one limit for wrong passwords, and the audit log does not say where somebody was |
 | `networkPolicy.sdkFrom` | Names the pods that may connect to guardian-server. By default, every pod may. **A pod in a trusted range can claim any address**, so set this when `trustedProxies` is the range of all pods. With `sdkIngress`, your ingress controller belongs into it as well |
 | `networkPolicy.metricsFrom` | Names your monitoring. By default, nobody can read the metrics |
-| `redis.username` | Gives Guardian [only the rights that it needs](https://github.com/Prottay-Ray/guardian-server#rights-in-redis) in Redis |
+| `redis.username` | Gives Guardian [only the rights that it needs](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#rights-in-redis) in Redis |
 | `sdkIngress` | For services outside of the cluster. It makes only `/sdk` reachable, at a host of its own |
-| `server.env` | Everything else that [guardian-server](https://github.com/Prottay-Ray/guardian-server#configuration) can do, such as email |
+| `server.env` | Everything else that [guardian-server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/configuration.md#configuration) can do, such as email |
 
 ## What it takes care of
 

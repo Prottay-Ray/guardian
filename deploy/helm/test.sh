@@ -51,7 +51,7 @@ create_certificates() {
   echo "subjectAltName=DNS:postgres.default,DNS:redis.default" > "$work/names"
   openssl x509 -req -in "$work/tls.csr" -days 2 -CA "$work/ca.pem" -CAkey "$work/ca.key" -CAcreateserial \
     -extfile "$work/names" -out "$work/tls.pem" 2> "$work/openssl"
-  # The rights are those in the README of guardian-server.
+  # The rights are those in docs/configuration.md of guardian-server.
   echo "user default off" > "$work/users.acl"
   echo "user guardian on >$password resetchannels ~AUTH:* ~GUARDIAN:* ~SDK:* ~spring:session:* -@all +ping +info +get +mget +set +incr +decr +del +exists +rename +time +hget +hgetall +hvals +hset +hmset +hdel +pexpire +pexpireat +pttl +zadd +zrem +zcard +zrange +zrevrange +zrangebyscore +zremrangebyscore +eval +evalsha +client|setinfo +client|setname" \
     >> "$work/users.acl"

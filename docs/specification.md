@@ -90,7 +90,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 ## D. People and access
 
 - An account is an administrator or a member. Members see only the projects and flows they were added to. The higher level counts.
-- The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403. For projects and flows, the answer names the level they need. The README of the server has the full table.
+- The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403. For projects and flows, the answer names the level they need. [The concepts of the server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/concepts.md#access) have the full table.
 - Only managers and administrators change what runs in Production and in other protected environments. Coding agents never do.
 - **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects. Whoever sees a service also sees which flows use it, of all projects: their names, projects, environments and modes, and whom to ask. What is in these flows stays hidden.
 - With single sign-on (OpenID Connect), the identity provider decides who signs in. Local passwords can then remain for emergencies.
@@ -220,7 +220,7 @@ Settings are small and change. Versions are large and never change. So an SDK as
 - `GET /sdk/v1/flows` returns the setting of every flow that was published for the caller, and the IDs of the versions that its runs can still use. An SDK asks for it every 30 seconds, and usually hears that nothing changed.
 - `GET /sdk/v1/flow-versions?ids=…` returns these versions. An SDK loads each of them once.
 
-A version is delivered when it has a stage in the calling service, and until 31 days after new runs stopped using it. That is one day more than a run can take. The credential decides the environment. Requests are signed with HMAC-SHA256. The README of the server describes the contract, and the README of the SDK explains how to use it.
+A version is delivered when it has a stage in the calling service, and until 31 days after new runs stopped using it. That is one day more than a run can take. The credential decides the environment. Requests are signed with HMAC-SHA256. [The API of the server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/api.md#sdk) describes the contract, and [the SDK](https://github.com/Prottay-Ray/guardian-java-sdk) explains how to use it.
 
 - An SDK loads the configuration in the background, checks and compiles it, and replaces the old one as a whole.
 - A run always uses the version it started with. New runs use the published one from the time that the server delivers with it, and the one before until then. The SDK measures this time from the answer of the server, so the clocks of the applications do not matter.

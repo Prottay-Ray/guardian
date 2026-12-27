@@ -46,4 +46,4 @@ What an agent did stays visible: versions, the history of a flow and the audit l
 
 Revoke the agent under **Agent tokens**, or run `claude mcp logout guardian`. It also ends by itself after the time that you chose, and when your password, your role or your account changes. Administrators see the agents of everybody and can revoke each one. Without `GUARDIAN_MCP_ENABLED`, all of them stop at once.
 
-[Coding agents](https://github.com/Prottay-Ray/guardian-server#coding-agents) in guardian-server has the tools, the limits, and what a proxy has to pass on.
+[Coding agents](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/coding-agents.md#coding-agents) in guardian-server has the tools, the limits, and what a proxy has to pass on.
