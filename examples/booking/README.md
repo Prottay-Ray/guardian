@@ -19,7 +19,15 @@ You need Git, `curl` and a current version of Docker. In the folder of this repo
 docker compose --file examples/booking/compose.yaml up --detach --wait
 ```
 
-This starts Guardian and both services, creates the flow and publishes it to Development in the mode `ENFORCE`. The first start builds everything from the sources, which takes several minutes. Then it waits one more minute, because a new version takes effect after 60 seconds.
+This starts Guardian and both services, creates the flow and publishes it to Development in the mode `ENFORCE`. The first start says `denied` for the images, because none are published yet, and then builds them from the sources, which takes several minutes. Then it waits one more minute, because a new version takes effect after 60 seconds.
+
+### If a port is taken
+
+The console uses port 3000, the server 8080, the booking service 8081 and the payment service 8082, all only on this computer. Choose others like this. Every later `docker compose` command needs them too, so set them once for the terminal, and use the same ones in the addresses below:
+
+```bash
+export GUARDIAN_CONSOLE_PORT=3100 GUARDIAN_SERVER_PORT=8180 BOOKING_SERVICE_PORT=8181 PAYMENT_SERVICE_PORT=8182
+```
 
 ## Try to cheat
 
@@ -87,7 +95,7 @@ The answer is `204`. Guardian found the run by the ID of the payment. Confirm th
 curl --cookie /tmp/booking --cookie-jar /tmp/booking --request POST "http://localhost:8081/bookings/$id/confirm"
 ```
 
-Send any of these requests again, and it is blocked: this run of the flow has ended.
+Send the payment, the message of the provider or the confirmation again, and it is blocked: this run of the flow has ended. Only a new booking works, because it starts a new run.
 
 ## Try to pay twice
 
@@ -107,7 +115,7 @@ This shows the password of the administrator. Sign in at <http://localhost:3000>
 docker compose --file examples/booking/compose.yaml logs setup
 ```
 
-Open the flow *Booking*. Change its mode in Development to *Monitor*, wait 30 seconds, and pay without a booking again. The request now passes, and the log of the payment service says that it would have been blocked. This is how you introduce a flow in a running system: first watch, then enforce.
+Open the flow *Booking*, and choose the stage *Pay* to see the check that stopped the wrong amount. Then change the mode in Development to *Monitor*, wait 30 seconds, and pay without a booking again. The request now passes, and the log of the payment service says that it would have been blocked. This is how you introduce a flow in a running system: first watch, then enforce.
 
 ## Look at the metrics
 
@@ -162,7 +170,12 @@ The Redis of the example is only for the two services. When it is down, *Pay* an
 docker compose --file examples/booking/compose.yaml --profile monitoring down
 ```
 
-Add `--volumes` to also delete the flow, the accounts and the secrets.
+Add `--volumes` to also delete the flow, the accounts and the secrets. This deletes the images that the first start built, and the cookies:
+
+```bash
+docker image rm guardian-booking-example:main ghcr.io/prottay-ray/guardian-server:main ghcr.io/prottay-ray/guardian-console:main
+rm -f /tmp/booking /tmp/booking-before-payment
+```
 
 ## Test
 

@@ -5,7 +5,7 @@ include:
   - ../../compose.yaml
 
 x-service: &service
-  image: guardian-booking-example
+  image: guardian-booking-example:${GUARDIAN_VERSION:-main}
   environment:
     GUARDIAN_SERVER_URL: http://guardian-server:8080
     GUARDIAN_REDIS_HOST: runs-redis
