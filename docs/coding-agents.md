@@ -18,7 +18,9 @@ claude mcp add --transport http --scope user guardian http://localhost:3000/mcp
 claude mcp login guardian
 ```
 
-The browser opens a page of Guardian. There you choose what the agent can do, which projects it can reach, and for how long. Only agree when you have just started this yourself, because every program can call itself Claude Code.
+The browser opens a page of Guardian. There you choose what the agent can do, which projects it can reach, and for how long. Choose **Read, save drafts and publish** if it should prepare flows, because with **Only read** it can save nothing. Only agree when you have just started this yourself, because every program can call itself Claude Code.
+
+Then start a new session of the agent. Most agents only see new tools at the start.
 
 For agents without this sign-in, such as Cursor, open **Agent tokens** in the menu under your name, and create a token. The console shows the steps for Claude Code, Codex, Cursor and others.
 
