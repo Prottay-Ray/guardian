@@ -4,7 +4,7 @@ Updated on 27 December 2026, at the end of round 9. [roadmap.md](roadmap.md) say
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `f6346d5`, guardian-console `8ec07c1`, guardian-java-sdk `4340d90`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `e9b9486`, guardian-console `aaaff3b`, guardian-java-sdk `89ec667`.
 
 | Part | State |
 |---|---|
@@ -19,9 +19,9 @@ Rounds 1 to 9 are finished. The coordinator read the code that decides about sec
 
 | Repository | Used and read by the coordinator | Only from the report of the developer |
 |---|---|---|
-| guardian-server `f6346d5` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
-| guardian-console `8ec07c1` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
-| guardian-java-sdk `4340d90` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+| guardian-server `e9b9486` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
+| guardian-console `aaaff3b` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
+| guardian-java-sdk `89ec667` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
 
 ## Reviews with fresh eyes
 
@@ -56,8 +56,7 @@ Nobody works on anything at the moment.
 
 ## What only the owner can do
 
-- Make the repositories public, or add a token that can read them, so that the tests across repositories run in CI.
-- Publish the images, and the SDK on Maven Central. [Releasing](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md) has the steps for the SDK.
+[Releasing](releasing.md) has every step: making the repositories public, so that the tests across them run in CI, and publishing the images and the SDK.
 
 ## How the guides were tested
 
