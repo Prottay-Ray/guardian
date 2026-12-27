@@ -20,7 +20,7 @@ dependencies {
     // Reactor with known vulnerabilities.
     implementation("io.lettuce:lettuce-core")
     implementation(platform("io.netty:netty-bom:4.1.137.Final"))
-    implementation("io.projectreactor:reactor-core:3.8.7")
+    implementation("io.projectreactor:reactor-core:3.8.10")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.github.prottay-ray:guardian-spring-boot-test:1.0.0-SNAPSHOT")
