@@ -159,7 +159,7 @@ So let your code keep the ID in the first request, with [`flowContext.put("tripI
 request.segments[1] == string(context.tripId)
 ```
 
-**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage. Write `{}` for a part that changes, such as `/trips/{}/payment`. For most applications, the page of the flow says when no handler fits a stage, and it always says which stages had no request yet with the path that they have now. To be sure, send one request in the wrong order to each stage in *Monitor*, and see that the log names it.
+**A path that is written wrong protects nothing.** Guardian leaves requests alone that fit no stage. Write `{}` for a part that changes, such as `/trips/{}/payment`. In an expression of your own, that is `[^/]+` and not `[0-9]+`, because Spring also reads `0x7` as a number. For most applications, the page of the flow says when no handler fits a stage, and it always says which stages had no request yet with the path that they have now. To be sure, send one request in the wrong order to each stage in *Monitor*, and see that the log names it.
 
 **Only choose server-side storage when the service has a Redis.** Otherwise the stage answers 503 in *Enforce*. The page of the flow warns about it.
 

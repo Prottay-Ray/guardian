@@ -208,6 +208,8 @@ response.statusCode >= 200 && response.statusCode < 300
 - All values of a group must match. One matching group is enough.
 - Groups that belong together agree in name, order, number and types. guardian-server checks the name and the number when a version is finalized. A difference in order or type only means that no run is found.
 - An expression that fails never counts as success.
+- **A request matcher has to fit every request that reaches the same code.** Guardian leaves a request alone that fits no stage. For a part of the path that changes, use `[^/]+`, which the console writes for `{}`. `[0-9]+` leaves a way around the flow, because [an application also reads other texts as a number](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/applications.md#a-part-of-a-path-that-changes), such as `0x7`.
+- `request.path` is already decoded, without path parameters, repeated slashes and a slash at the end. Upper and lower case stay different.
 - The pattern of `matches()` is a text in the expression itself, and never comes from the request. A pattern can take far more time than its length suggests.
 - One evaluation has a limited amount of work, see section I.
 - `body` is an empty map when a request has no body. Reading a body that is neither JSON nor a form is an error.
