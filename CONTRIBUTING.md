@@ -41,6 +41,8 @@ docker compose --file examples/booking/compose.yaml build
 
 The server goes first, then the console and the SDK. A contract between two repositories is tested on both sides with shared examples, such as `hmac-vectors.json` of guardian-server. Copy such a file, never edit the copy. With the variables from above, `python3 .github/check_shared_files.py` says whether all copies are the same.
 
+The repositories also link to the documents of each other. Before you rename a file or a heading, or after it, `python3 .github/check_links_between_repositories.py` finds every link that no longer leads anywhere. It needs the same variables.
+
 ## Text
 
 - Short, plain English, in documents, screens, errors, logs, emails and commit messages.

@@ -50,6 +50,9 @@ jobs:
       - name: Compare the shared examples
         if: steps.access.outputs.available == 'true'
         run: python3 .github/check_shared_files.py
+      - name: Check the links between the repositories
+        if: steps.access.outputs.available == 'true'
+        run: python3 .github/check_links_between_repositories.py
       - name: Build the images
         if: steps.access.outputs.available == 'true'
         run: docker compose --file examples/booking/compose.yaml build
