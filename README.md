@@ -1,9 +1,27 @@
-# Guardian
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+    <img src="docs/images/banner-light.svg" alt="Guardian. Requests in the right order. Draw the flow once, and your services enforce it.">
+  </picture>
+</h1>
 
-Guardian makes sure that requests reach your backend services in the right order, and carries values from one request to the next.
+<p align="center">
+  <a href="https://github.com/Prottay-Ray/guardian/actions/workflows/ci.yml"><img src="https://github.com/Prottay-Ray/guardian/actions/workflows/ci.yml/badge.svg?branch=main" alt="State of CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-2457d6" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.5_%7C_4-0b7a66" alt="Works with Spring Boot 3.5 and 4">
+  <img src="https://img.shields.io/badge/self--hosted-6a45c9" alt="Self-hosted">
+</p>
 
-[![CI](https://github.com/Prottay-Ray/guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/Prottay-Ray/guardian/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
+<p align="center">
+  <a href="#try-it">Try it</a> ·
+  <a href="docs/connect-a-service.md">Protect your first service</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/production.md">Production</a> ·
+  <a href="docs/coding-agents.md">Coding agents</a> ·
+  <a href="docs/specification.md">Specification</a>
+</p>
+
+**Guardian makes sure that requests reach your backend services in the right order, and carries values from one request to the next.**
 
 A booking has to be created before somebody pays for it, and paid for before it is confirmed. Usually every service checks this with its own code and its own tables. With Guardian you draw the flow once and publish it, and your services enforce it:
 
@@ -16,12 +34,18 @@ It is for teams with several backend services who want to protect multi-step pro
 
 ## What it does
 
-- **Order across services.** A flow can cover several services, with branches, loops, time limits and repetition.
-- **Context between requests.** A booking ID or an amount stays available to later requests, in an encrypted cookie or in Redis, without a table of your own.
-- **Safe to introduce.** A flow can first only report what it would block, and enforce later. Each environment has its own setting.
-- **No waiting for a central server.** Services load their flows in the background. No request of your application waits for guardian-server.
-- **Ready for teams.** Projects with access levels, single sign-on, an audit log, metrics and alerts.
-- **Self-hosted.** Everything runs in your own infrastructure.
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Order across services</b><br>A flow can cover several services, with branches, loops, time limits and repetition.</td>
+    <td width="33%" valign="top"><b>Context between requests</b><br>A booking ID or an amount stays available to later requests, in an encrypted cookie or in Redis, without a table of your own.</td>
+    <td width="33%" valign="top"><b>Safe to introduce</b><br>A flow can first only report what it would block, and enforce later. Each environment has its own setting.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>No waiting for a central server</b><br>Services load their flows in the background. No request of your application waits for guardian-server.</td>
+    <td valign="top"><b>Ready for teams</b><br>Projects with access levels, single sign-on, an audit log, metrics and alerts.</td>
+    <td valign="top"><b>Works with coding agents</b><br>They explain and prepare flows for you, with fewer rights than you have, and never change production.</td>
+  </tr>
+</table>
 
 Before you publish a flow, you can try it out with requests, and see what Guardian would block and why:
 
@@ -33,6 +57,32 @@ Before you publish a flow, you can try it out with requests, and see what Guardi
 ## Try it
 
 You need Git, `curl` and a current version of Docker.
+
+### With your AI agent
+
+Give this to Claude Code, Codex, Cursor or another agent that can run commands on your computer:
+
+```text
+Start Guardian on this computer and show me what it does:
+https://github.com/Prottay-Ray/guardian
+
+1. Check that Git, curl and Docker Compose work, and that the ports 3000, 8080, 8081 and 8082
+   are free. If one is taken, use another one, as examples/booking/README.md describes. Never
+   stop or change anything that already runs here.
+2. Clone the repository into a new folder, and start the example as examples/booking/README.md
+   says. The first start builds everything and takes several minutes.
+3. Go through that README with curl: first try to cheat, then do it right, then try to pay
+   twice. Show me each answer, and say in one sentence why Guardian allowed or blocked the
+   request.
+4. Tell me the address of the console, and the command that shows me the password. Do not print
+   the password yourself. Say what I should look at first in the console.
+5. Finish with the commands that stop everything, and that delete all it created, with the
+   images. Do not run them.
+```
+
+To protect a service of your own, go into its folder and use [the prompt of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk#with-your-ai-agent). There is also one [to prepare a flow](https://github.com/Prottay-Ray/guardian-console#with-your-ai-agent) and one [to run Guardian for your team](https://github.com/Prottay-Ray/guardian-server#with-your-ai-agent).
+
+### By hand
 
 ```bash
 git clone https://github.com/Prottay-Ray/guardian.git

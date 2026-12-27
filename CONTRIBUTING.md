@@ -50,6 +50,16 @@ The repositories also link to the documents of each other. Before you rename a f
 - A document says what is true now, and changes together with what it describes.
 - Every command in a guide has been run exactly as it is written.
 
+## Banners
+
+A script draws the banners at the top of all four READMEs. To change one, change [make_banners.py](.github/make_banners.py), draw them all again with [uv](https://docs.astral.sh/uv/), and copy each one to `docs/images/` of its repository:
+
+```bash
+uv run .github/make_banners.py /tmp/banners
+```
+
+It needs `GUARDIAN_CONSOLE_SOURCE` from above, with its packages installed.
+
 ## Commits
 
 A commit does one thing. Its message says what changed for the reader and why.
