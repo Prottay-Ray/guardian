@@ -19,7 +19,7 @@ dependencies {
     // The connection to Redis, for stages with SERVER storage. Spring Boot 3.5 would bring older versions of Netty and
     // Reactor with known vulnerabilities.
     implementation("io.lettuce:lettuce-core")
-    implementation(platform("io.netty:netty-bom:4.1.137.Final"))
+    implementation(platform("io.netty:netty-bom:4.1.142.Final"))
     implementation("io.projectreactor:reactor-core:3.8.7")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
