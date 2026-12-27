@@ -37,7 +37,8 @@ Nobody would have used Guardian in `ENFORCE` in Production then, or only for one
 Round 8 has closed these points:
 
 - A new instance of a service starts, and blocks, while guardian-server or its Redis is down. Seen with the booking example.
-- What *Enforce* cannot check is answered with 503 instead of passing unchecked, and a setting that an old SDK cannot read affects only its own flow. Only seen in the tests of the SDK.
+- What *Enforce* cannot check is answered with 503 instead of passing unchecked, and only for the stages of this flow. Seen with the booking example and a server that asks for a rule of the future. An older version that still works is used first.
+- A setting that an old SDK cannot read affects only its own flow. Only seen in the tests of the SDK.
 - Everybody who sees a service sees which flows can block it, and whom to ask. The service can let the requests of single flows pass alone.
 - The guide for restoring a backup says how to keep out what was revoked since. It was tried out.
 
