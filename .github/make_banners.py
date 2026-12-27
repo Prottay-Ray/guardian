@@ -170,29 +170,39 @@ class Banner:
 
 
 def guardian(banner: Banner) -> str:
-    """Three requests in the right order pass. One that skips the payment does not."""
-    banner.header("", ["Requests in the right order.", "Draw the flow once. Your services", "enforce it."])
-    left, y, step = 588, 92, 228
-    for index in range(2):
+    """What the first request stores is compared with later ones. Two requests that cheat do not pass."""
+    banner.header("", ["The right order. The right values.", "Every request is checked against", "what really happened before."])
+    left, top, step, bar, low = 588, 44, 228, 168, 250
+    pay, confirm = left + step + 66, left + 2 * step + 90
+    for x in (pay, confirm):
+        banner.add(banner.line(f"M{x} {low}V{top + 98}", "danger", 2.5, "3 8"))
+    for index, colour in enumerate(("teal", "violet")):
         start = left + 180 + index * step
-        banner.add(
-            banner.line(f"M{start} {y + 46}h42", "teal" if index == 0 else "violet", 3, "7 7" if index == 0 else "")
-        )
-        banner.add(banner.line(f"M{start + 36} {y + 39}l8 7-8 7", "teal" if index == 0 else "violet", 3))
-    names = [("Create booking", "booking-service"), ("Pay", "payment-service"), ("Confirm", "booking-service")]
-    banner.add(banner.line(f"M{left + 262} 272H{left + 2 * step + 90}V{y + 98}", "danger", 2.5, "3 8"))
+        banner.add(banner.line(f"M{start} {top + 46}h42", colour, 3, "" if index else "7 7"))
+        banner.add(banner.line(f"M{start + 36} {top + 39}l8 7-8 7", colour, 3))
+    names = [("Book", "booking-service"), ("Pay", "payment-service"), ("Confirm", "booking-service")]
     for index, (title, service) in enumerate(names):
-        banner.add(banner.stage(left + index * step, y, title, service))
-    banner.travel("a1", 8, 17, [(0, 0), (step - 180, 0)], banner.dot(left + 180, y + 46))
-    banner.travel("a2", 22, 31, [(0, 0), (step - 180, 0)], banner.dot(left + 180 + step, y + 46, "violet"))
-    for index, at in enumerate((5, 18, 32)):
-        banner.appear(f"t{index}", at, banner.tick(left + index * step + 180, y))
-    banner.add(banner.pill("Confirm without paying", left + 140, 272, size=20, height=40))
-    across = step * 2 + 90 - 262
-    banner.travel("b", 44, 58, [(0, 0), (across * 0.55, 0), (across, 0), (across, 98 + y - 272)],
-                  banner.dot(left + 262, 272, "danger"))  # fmt: skip
-    banner.appear("c", 58, banner.pill("409 Blocked", left + 2 * step + 90, y + 122, size=20, height=38))
-    return "Guardian. Create booking, Pay and Confirm pass in this order. Confirm without paying is blocked."
+        banner.add(banner.stage(left + index * step, top, title, service))
+    banner.add(banner.box(left, bar, 2 * step + 180, 50, 25, "surface", "medium"))
+    banner.add(banner.text("Context", left + 22, bar + 31, 18, "muted", 400))
+    banner.appear("k0", 7, banner.pill("price 450", left + 160, bar + 25, "teal", "canvas", 18, 32))
+    banner.appear("k1", 9, banner.pill("booking 7", left + 280, bar + 25, "teal", "canvas", 18, 32))
+    for index, text in enumerate(("Pay 45 instead of 450", "Confirm without paying")):
+        x = left + index * (step * 2 + 180 - 310)
+        banner.add(banner.box(x, low, 310, 50, 12, "danger-soft", None))
+        banner.add(banner.text(text, x + 16, low + 32, 19, "danger", 600))
+    banner.travel("a1", 12, 20, [(0, 0), (step - 180, 0)], banner.dot(left + 180, top + 46))
+    banner.travel("a2", 24, 32, [(0, 0), (step - 180, 0)], banner.dot(left + 180 + step, top + 46, "violet"))
+    for index, at in enumerate((5, 21, 33)):
+        banner.appear(f"t{index}", at, banner.tick(left + index * step + 180, top))
+    for index, (x, at) in enumerate(((pay, 42), (confirm, 60))):
+        banner.travel(f"b{index}", at, at + 9, [(0, 0), (0, top + 98 - low)], banner.dot(x, low, "danger"))
+        right = left + index * (step * 2 + 180 - 310) + 310
+        banner.appear(f"c{index}", at + 9, banner.pill("409", right - 38, low + 25, "surface", "danger", 18, 30))
+    return (
+        "Guardian. The right order. The right values. Book stores the price 450 and the booking 7. "
+        "Paying 45 instead of 450 is blocked, and so is confirming without paying."
+    )
 
 
 def server(banner: Banner) -> str:

@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
-    <img src="docs/images/banner-light.svg" alt="Guardian. Requests in the right order. Draw the flow once, and your services enforce it.">
+    <img src="docs/images/banner-light.svg" alt="Guardian. The right order. The right values. Every request is checked against what really happened before. Paying 45 instead of 450 is blocked, and so is confirming without paying.">
   </picture>
 </h1>
 
@@ -21,33 +21,45 @@
   <a href="docs/specification.md">Specification</a>
 </p>
 
-**Guardian makes sure that requests reach your backend services in the right order, and carries values from one request to the next.**
+**Guardian checks each request to your backend services against what really happened before it: which steps succeeded, when, and with which values.**
 
-A booking has to be created before somebody pays for it, and paid for before it is confirmed. Usually every service checks this with its own code and its own tables. With Guardian you draw the flow once and publish it, and your services enforce it:
+A login proves who sends a request. A schema proves that it is well formed. Neither knows that this booking costs 450, that it was never paid, or that this payment was already used. So every team writes these checks again, in every service, and one that is forgotten is a hole. With Guardian you draw the process once, and your services enforce it together:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-editor-dark.png">
   <img src="docs/images/flow-editor-light.png" alt="The flow editor of Guardian. Create booking leads to Pay, and Pay leads to Confirm. The settings of one stage are open next to the flow.">
 </picture>
 
-It is for teams with several backend services who want to protect multi-step processes such as checkouts, sign-ups and approvals. Guardian is not a workflow engine: your applications keep running their own business logic, and Guardian decides whether a request may reach it.
+## What it stops
 
-## What it does
+| Somebody tries to | Guardian knows |
+|---|---|
+| Pay 45 for a booking of 450 | The price that the booking service stored |
+| Confirm without paying, or after a payment that failed | Which steps **succeeded**, not only which were sent |
+| Pay for one booking and confirm another | The booking that this run is about |
+| Use the same payment twice, or a price that has expired | That the step counts exactly once, and how long it may take |
+| Skip to a step in another service | The whole flow, in every service |
+
+All of these requests can be well formed and come from a user who is signed in. They never reach your code.
+
+## What makes it different
 
 <table>
   <tr>
-    <td width="33%" valign="top"><b>Order across services</b><br>A flow can cover several services, with branches, loops, time limits and repetition.</td>
-    <td width="33%" valign="top"><b>Context between requests</b><br>A booking ID or an amount stays available to later requests, in an encrypted cookie or in Redis, without a table of your own.</td>
-    <td width="33%" valign="top"><b>Safe to introduce</b><br>A flow can first only report what it would block, and enforce later. Each environment has its own setting.</td>
+    <td width="33%" valign="top"><b>Values, not only order</b><br>A check compares any field of a request with what an earlier step stored, even when another service did it: <code>request.body.amount == context.price</code></td>
+    <td width="33%" valign="top"><b>Context for your code</b><br>The booking ID or the price is there in the next service, without a table, an extra call or trust in the browser.</td>
+    <td width="33%" valign="top"><b>Nothing to rewrite</b><br>Guardian does not run your process, it guards it. Storing a value for later is one line, and you can take Guardian out again.</td>
   </tr>
   <tr>
-    <td valign="top"><b>No waiting for a central server</b><br>Services load their flows in the background. No request of your application waits for guardian-server.</td>
-    <td valign="top"><b>Ready for teams</b><br>Projects with access levels, single sign-on, an audit log, metrics and alerts.</td>
-    <td valign="top"><b>Works with coding agents</b><br>They explain and prepare flows for you, with fewer rights than you have, and never change production.</td>
+    <td valign="top"><b>Watch first, then enforce</b><br>A flow can start by only reporting what it would block. You see its effect on real traffic before anybody is stopped.</td>
+    <td valign="top"><b>Fast, and independent</b><br>Checks run inside your services, in <a href="https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md#what-it-costs">about 0.1 ms, or 1 ms with Redis</a>. No request waits for guardian-server.</td>
+    <td valign="top"><b>Ready for your organization</b><br>Access levels, single sign-on, an audit log, metrics and alerts. <a href="docs/coding-agents.md">Coding agents</a> can prepare flows, but never change production.</td>
   </tr>
 </table>
 
-Before you publish a flow, you can try it out with requests, and see what Guardian would block and why:
+It fits checkouts, bookings, sign-ups, approvals, refunds, and every other process that takes several requests. It works next to your API gateway and your login, and replaces neither.
+
+**See why, before you publish.** Try a flow out with requests in the console. Here somebody pays 45, but the booking costs 450:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/try-out-dark.png">
@@ -112,7 +124,13 @@ Guardian blocks the request before it reaches the payment service:
 
 ## Use it in your application
 
-Guardian needs Java 17 and Spring Boot 3.5 or 4 in your services. You add one dependency and a few settings, and draw the flow in the console. A controller only has to know Guardian when it wants to use a value from an earlier request:
+You need Java 17 and Spring Boot 3.5 or 4.
+
+1. **Add one dependency** and a few settings to your services.
+2. **Draw the flow** in the console, or let your coding agent prepare it.
+3. **Publish it in *Monitor*,** see what it would block, and then switch to *Enforce*.
+
+A simple flow needs no Redis, no new table and no change to your code. A controller only has to know Guardian when it stores a value for later requests, or uses one:
 
 ```java
 @PostMapping("/payments")
