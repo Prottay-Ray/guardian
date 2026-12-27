@@ -110,7 +110,7 @@ You did not have to set anything else. The user has 30 minutes for the second re
 
 ## 5. See what Guardian would block
 
-Choose **Publish version 1**. *Development* and the mode *Monitor* are already selected, so choose **Publish to Development**. A new version takes effect after one minute, in all services at the same moment.
+Choose **Publish version 1**. *Development* and the mode *Monitor* are already selected, so choose **Publish to Development**. The version starts as soon as your running application has it, usually within a minute, and the console shows when.
 
 Then skip the order:
 

@@ -19,7 +19,7 @@ You need Git, `curl` and a current version of Docker. In the folder of this repo
 docker compose --file examples/booking/compose.yaml up --detach --wait
 ```
 
-This starts Guardian and both services, creates the flow and publishes it to Development in the mode `ENFORCE`. The first start says `denied` for the images, because none are published yet, and then builds them from the sources, which takes several minutes. Then it waits one more minute, because a new version takes effect after 60 seconds.
+This starts Guardian and both services, creates the flow and publishes it to Development in the mode `ENFORCE`. The first start says `denied` for the images, because none are published yet, and then builds them from the sources, which takes several minutes.
 
 ### If a port is taken
 

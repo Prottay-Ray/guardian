@@ -10,11 +10,9 @@ import json
 import os
 import secrets
 import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
 from http.cookiejar import CookieJar
 from pathlib import Path
 
@@ -67,7 +65,7 @@ def create_example(guardian):
     for service_id in service_ids.values():
         guardian.put(f"/projects/{project['id']}/services/{service_id}")
 
-    effective_at = publish_flow(guardian, project["id"], service_ids, environment_id)
+    publish_flow(guardian, project["id"], service_ids, environment_id)
 
     # Both services need the same key, because each of them reads the cookies of the other.
     key = base64.b64encode(secrets.token_bytes(32)).decode()
@@ -78,14 +76,12 @@ def create_example(guardian):
             "guardian.credential-secret": credential["secret"],
             "guardian.keys.k1": key,
         })
-    wait_until(effective_at)
 
 
 def publish_flow(guardian, project_id, service_ids, environment_id):
     graph = {key: FLOW[key] for key in ("contextPropagationEnabled", "stages", "connectors")}
     for index, stage in enumerate(graph["stages"]):
         stage["serviceId"] = service_ids[stage.pop("service")]
-        stage["type"] = "API"
         stage["positionX"] = 0
         stage["positionY"] = index * 200
     session = guardian.post("/editor-sessions", {"projectId": project_id, "name": FLOW["name"]})
@@ -97,14 +93,12 @@ def publish_flow(guardian, project_id, service_ids, environment_id):
         f"/flows/{version['flowId']}/environments/{environment_id}/settings",
         {"versionId": version["id"], "enforcementMode": "ENFORCE", "comment": "Booking example"},
     )
-    return flow["settings"][0]["effectiveAt"]
-
-
-def wait_until(effective_at):
-    """A new version takes effect after a minute, because running services need time to load it."""
-    seconds = (datetime.fromisoformat(effective_at) - datetime.now(timezone.utc)).total_seconds()
-    print(f"The flow takes effect in {seconds:.0f} seconds", flush=True)
-    time.sleep(max(seconds, 0))
+    # Guardian would first wait until it knows which services run. Here, none has started yet.
+    setting = flow["settings"][0]
+    guardian.post(
+        f"/flows/{version['flowId']}/environments/{environment_id}/settings/{setting['id']}/start",
+        {"revision": setting["revision"]},
+    )
 
 
 def change_mode(guardian, mode):

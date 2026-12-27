@@ -38,6 +38,7 @@ Add [alerts.yaml](alerts.yaml) to `rule_files` of Prometheus. With the Prometheu
 | `GuardianDatabaseIsSlow` | warning | Requests wait for a connection to PostgreSQL |
 | `GuardianServerIsTooSmall` | warning | guardian-server could not answer all services in time for 10 minutes. It needs more CPUs or more instances |
 | `GuardianRefusesService` | warning | A service has a wrong or revoked credential, or somebody tries to get in |
+| `GuardianVersionWaits` | warning | A published version waits for longer than 15 minutes, because an instance does not have it or cannot use it. The console says which one and why |
 | `GuardianPasswordsAreTried` | warning | Somebody tried too many passwords. The audit log has the address |
 
 The limits are a start. Change them to what is normal for you.

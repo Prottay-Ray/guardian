@@ -116,6 +116,14 @@ groups:
         annotations:
           summary: "guardian-server refuses a service because of its {{ $labels.reason }}"
           description: "A service has a wrong or revoked credential, a wrong clock or a network that is not allowed, or somebody tries to get in. The log of guardian-server says who."
+      - alert: GuardianVersionWaits
+        expr: max(guardian_versions_waiting{late="true"}) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A published version does not start"
+          description: "Some instances of your services do not have it yet, or cannot use it. Until then, new runs use the version before it. The page of the flow in the console says which instances are missing and why, and there you can start the version anyway or cancel it."
       - alert: GuardianPasswordsAreTried
         expr: sum(increase(guardian_sign_ins_total{result="rejected"}[15m])) > 0
         labels:
