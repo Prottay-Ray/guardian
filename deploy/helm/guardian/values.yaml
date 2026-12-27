@@ -105,10 +105,14 @@ metrics:
     enabled: false
     labels: {}
 
-# Lets only the named pods connect to guardian-server. Needs a network plugin that supports it.
+# Lets only the named pods connect to Guardian. Needs a network plugin that supports it.
 networkPolicy:
   enabled: true
-  # Who may use /sdk, as peers of a NetworkPolicy. Empty allows every pod of the cluster and everything outside.
+  # Who may use the console: your ingress controller, as peers of a NetworkPolicy. Empty allows every pod of the cluster
+  # and everything outside. Set it when trustedProxies has the range of all pods.
+  # For example [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}}]
+  consoleFrom: []
+  # Who may use guardian-server directly, for /sdk, as peers of a NetworkPolicy. Empty allows every pod of the cluster and everything outside.
   # For example [{namespaceSelector: {matchLabels: {team: shop}}}]
   sdkFrom: []
   # Who may collect metrics. Empty allows nobody.

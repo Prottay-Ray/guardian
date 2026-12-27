@@ -113,10 +113,19 @@ status=$(status_of --cookie-jar "$work/jar" --cookie "$work/jar" --header "X-XSR
   "http://localhost:$web_port/api/v1/auth/login")
 [ "$status" = 204 ] || fail "Signing in answered $status: $(cat "$work/answer")"
 
+echo "Remove the first password, as production.md says. The update below then starts without it"
+kube --namespace guardian patch secret guardian --type json \
+  --patch '[{"op": "remove", "path": "/data/GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD"}]' > "$work/secret" \
+  || fail "The first password cannot be removed"
+
 echo "Only what is meant to be reached can be reached"
 address=$(kube --namespace guardian get pod --selector app.kubernetes.io/component=server --output 'jsonpath={.items[0].status.podIP}')
 kube exec redis -- wget -q -T 5 -O - "http://$address:8080/actuator/health/liveness" > "$work/answer" \
   || fail "Another pod cannot reach the server, although sdkFrom allows it"
+console=$(kube --namespace guardian get pod --selector app.kubernetes.io/component=console --output 'jsonpath={.items[0].status.podIP}')
+if kube exec redis -- wget -q -T 5 -O - "http://$console:8080/healthz" > "$work/answer" 2>&1; then
+  fail "Another pod can reach the console, although consoleFrom does not name it"
+fi
 if kube exec redis -- wget -q -T 5 -O - "http://$address:9090/metrics" > "$work/answer" 2>&1; then
   fail "Another pod can read the metrics"
 fi

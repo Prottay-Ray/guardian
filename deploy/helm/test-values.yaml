@@ -11,6 +11,9 @@ redis:
 certificatesSecret: certificates
 # The addresses that k3s gives to pods.
 trustedProxies: [10.42.0.0/16]
+networkPolicy:
+  # Where k3s runs its ingress controller.
+  consoleFrom: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
 ingress:
   enabled: true
 server:
