@@ -69,10 +69,10 @@ Then follow the [quickstart](quickstart.md) and the [booking example](../example
 
 1. **Check:** CI of all four repositories is green for the newest commit on `main`, also *Everything together* and the end-to-end tests of the console.
 2. **Changelogs:** in each repository, rename `[Unreleased]` to the version and the date, such as `## [1.0.0] - 2027-01-31`, and add an empty `[Unreleased]` above.
-3. **guardian-server:** create the tag and start the release. It runs all checks, asks you, and then publishes the image for amd64 and arm64:
+3. **guardian-server:** create the tag, signed with your key, and start the release. It runs all checks, asks you, and then publishes the image for amd64 and arm64:
 
    ```bash
-   git tag -a v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
+   git tag -s v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
    ```
 
    ```bash
@@ -82,7 +82,7 @@ Then follow the [quickstart](quickstart.md) and the [booking example](../example
 4. **guardian-console:** the same two commands there.
 5. **After the first release only:** GitHub creates both packages as private. Open them below *Packages* of your account and make them public. This cannot be undone.
 6. **guardian-java-sdk:** follow [its own page](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md#every-release), because a version on Maven Central stays there forever.
-7. **This repository:** change the version in the places below, wait for CI, and create the tag `v1.0.0` here too.
+7. **This repository:** change the version in the places below, wait for CI, and create the signed tag `v1.0.0` here too.
 8. **GitHub:** create a release from each tag, with the text of its changelog.
 
 ### Where this repository names a version
