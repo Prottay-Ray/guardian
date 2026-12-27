@@ -106,7 +106,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 ## E. Editing and publishing
 
 - An open edit is kept in Redis for up to 24 hours and is saved to PostgreSQL only when somebody saves it as a draft or finalizes it. Nothing is lost silently: a conflict is always reported.
-- Finalizing validates the complete flow. Publishing a version checks again what would harm now, such as a service that was switched off. A rule that is newer than the version does not prevent going back to it, unless the version would give runs of users away. A version that already runs is not checked again, so that it can always be set to *Monitor* or switched off in an emergency. `DISABLED` needs a version that carries context, because it would have no effect otherwise.
+- Finalizing validates the complete flow. Publishing a version checks again what would harm now, such as a service that was switched off. A rule that is newer than the version does not prevent going back to it, unless the version would give runs of users away. A version that already runs is not checked again, so that it can always be set to *Monitor* or switched off in an emergency. `CONTEXT_ONLY` needs a version that carries context, because it would have no effect otherwise.
 - Publishing creates or changes a setting. It never changes a version.
 - Before publishing, the console says when another flow already checks the same request in this environment, and whom to ask. It only finds request matchers with the same text, because nobody can say in general whether two expressions fit the same request. Two flows for one request are allowed, but they block users who have a run of only one of them.
 - Every environment has its own settings, so a version can enforce in staging and only monitor in Production.
@@ -159,16 +159,16 @@ The matcher answers *which stage is this request?* The lookup answers *which run
 |---|---|---|
 | `ENFORCE` | Yes | Yes |
 | `MONITOR` | Yes | No, but reports |
-| `DISABLED` | No | No. Only carries context |
+| `CONTEXT_ONLY` | No | No. Only carries context |
 
-**A run that broke the rules in `MONITOR` is blocked after the change to `ENFORCE`,** and so is every run that moved on in `DISABLED`, where nothing was checked. Otherwise somebody could pay too little before the change and confirm after it. These users have to start the flow again. Runs that followed the rules in `MONITOR` go on without noticing.
+**A run that broke the rules in `MONITOR` is blocked after the change to `ENFORCE`,** and so is every run that moved on in `CONTEXT_ONLY`, where nothing was checked. Otherwise somebody could pay too little before the change and confirm after it. These users have to start the flow again. Runs that followed the rules in `MONITOR` go on without noticing.
 
 When a request belongs to several flows:
 
 - An enforced flow that has a run for the request must allow it.
 - An enforced flow without a run blocks the request, unless it **shares its requests** and another flow allows this one instead.
 - Sharing is a choice of the version, and off by default. The other flow has to be enforced, belong to the same project, and have a run from before this request. A run that only starts with the request never counts, because everybody can start one.
-- A flow in `MONITOR` or `DISABLED` never changes whether a request is blocked.
+- A flow in `MONITOR` or `CONTEXT_ONLY` never changes whether a request is blocked.
 
 So nobody can weaken a flow from another project, and a flow without this choice is as strong as if it were alone. Two flows with the same path usually need no sharing: a request matcher that also looks at the body or a parameter tells their requests apart. A shared request is only as well protected as the weaker of the two flows, because a user can leave out the cookie of the other one.
 
@@ -258,7 +258,7 @@ A version is delivered when it has a stage in the calling service, and until 31 
 | guardian-server is down or slow | None. No request waits for it, and the last configuration stays in use |
 | Redis is down | Only stages that use it are affected. `ENFORCE` answers 503 for them. Everything else continues, also flows with only `CLIENT` |
 | Redis is slow | Short time limits. After repeated failures, Guardian stops asking for a moment, so that requests do not pile up |
-| Guardian itself has a defect | `MONITOR` and `DISABLED` let the request pass. `ENFORCE` answers 503, only for a request that belongs to a stage |
+| Guardian itself has a defect | `MONITOR` and `CONTEXT_ONLY` let the request pass. `ENFORCE` answers 503, only for a request that belongs to a stage |
 | Somebody sends a request that is expensive to check | An expression can read only a limited amount of text, and then counts as failed. The limit is a count and not a time, so the same request always gets the same answer |
 | The cookies of a user get too large | Guardian does not set a cookie that would bring the headers near the limit of the web server. The flow has to be started again, and the application stays reachable |
 | Somebody starts very many runs | With `CLIENT`, nothing is stored. With `SERVER`, a run is stored only after the handler of the application succeeded, its size is limited, and it always expires |
@@ -277,7 +277,7 @@ A version is delivered when it has a stage in the calling service, and until 31 
 | `current_stage_id`, `current_stage_count` | Last successful stage, and how often in this visit |
 | `revision` | Only in Redis. Rises with every success, and is checked when a run is saved. The cookie does not have it, because a webhook can move the run on without the browser |
 | `visit` | How often the run moved from the cookie to Redis |
-| `deviated` | Whether the run broke a rule in `MONITOR` or moved on in `DISABLED`. Such a run does not go on in `ENFORCE` |
+| `deviated` | Whether the run broke a rule in `MONITOR` or moved on in `CONTEXT_ONLY`. Such a run does not go on in `ENFORCE` |
 | `subject_id` | Owner, when the application provides one |
 | `started_at`, `last_transition_at`, `expires_at`, and with `CLIENT` the time since when the run is in the cookie | From the clock of Redis with `SERVER`, and of the instance with `CLIENT`. Clocks have to be synchronised, and small differences are tolerated |
 | `context` | Values of the application |
@@ -311,7 +311,7 @@ Because the cookie can be the only place of a run, its protection has to be as s
 - **No hints.** A cookie that is changed, expired or from elsewhere gets the same answer. The reason is only in the log, without the content. There is one exception, so that nobody pays twice: whoever sends an older state of their own run, which has certainly moved on in Redis, learns that the step may already be done.
 - **The owner of a run**, when the application provides one, is part of the encrypted content. A stolen cookie does not work for another user.
 
-A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together 4,096 by default. Web servers often refuse a request whose headers have more than 8 KB, and then the user cannot reach the application at all. Guardian therefore looks at the headers of the current request, and never sets a cookie that would bring the next one near that limit. It first removes the cookies of other flows, the largest first. A value that does not fit fails in `ENFORCE` when the application stores it, with a clear error. In `MONITOR` and `DISABLED` it is left out, with an error in the log, because these modes never break an application. It is never cut off, and never moves to Redis on its own.
+A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together 4,096 by default. Web servers often refuse a request whose headers have more than 8 KB, and then the user cannot reach the application at all. Guardian therefore looks at the headers of the current request, and never sets a cookie that would bring the next one near that limit. It first removes the cookies of other flows, the largest first. A value that does not fit fails in `ENFORCE` when the application stores it, with a clear error. In `MONITOR` and `CONTEXT_ONLY` it is left out, with an error in the log, because these modes never break an application. It is never cut off, and never moves to Redis on its own.
 
 ### Index
 
