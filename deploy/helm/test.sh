@@ -53,7 +53,7 @@ create_certificates() {
     -extfile "$work/names" -out "$work/tls.pem" 2> "$work/openssl"
   # The rights are those in the README of guardian-server.
   echo "user default off" > "$work/users.acl"
-  echo "user guardian on >$password resetchannels ~AUTH:* ~GUARDIAN:* ~SDK:* ~spring:session:* -@all +ping +info +get +set +incr +decr +del +exists +rename +time +hget +hgetall +hvals +hset +hmset +hdel +pexpire +pexpireat +pttl +zadd +zrem +zcard +zrange +zrevrange +zrangebyscore +zremrangebyscore +eval +evalsha +client|setinfo +client|setname" \
+  echo "user guardian on >$password resetchannels ~AUTH:* ~GUARDIAN:* ~SDK:* ~spring:session:* -@all +ping +info +get +mget +set +incr +decr +del +exists +rename +time +hget +hgetall +hvals +hset +hmset +hdel +pexpire +pexpireat +pttl +zadd +zrem +zcard +zrange +zrevrange +zrangebyscore +zremrangebyscore +eval +evalsha +client|setinfo +client|setname" \
     >> "$work/users.acl"
   kube create secret generic databases --from-literal=password="$password" \
     --from-literal=ca.pem="$(cat "$work/ca.pem")" --from-literal=tls.pem="$(cat "$work/tls.pem")" \
