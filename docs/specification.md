@@ -107,6 +107,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 - An open edit is kept in Redis for up to 24 hours and is saved to PostgreSQL only as a draft. Nothing is lost silently: a conflict is always reported.
 - Finalizing validates the complete flow. Publishing a version checks again what would harm now, such as a service that was switched off. A rule that is newer than the version never prevents going back to it. A version that already runs is not checked again, so that its mode can always be lowered in an emergency.
 - Publishing creates or changes a setting. It never changes a version.
+- Before publishing, the console says when another flow already checks the same request in this environment, and whom to ask. This is allowed, but it blocks users who have a run of only one of them.
 - Every environment has its own settings, so a version can enforce in staging and only monitor in Production.
 - Outside protected environments, a setting can be limited to audiences. An SDK with such an audience uses that setting, all others the one for the whole environment.
 - **A new version takes effect after 60 seconds,** in all services at the same moment, because each of them needs time to load it. Until then, new runs use the version before it. Going back to a version that was in use within the last 30 days needs no such time, and neither do another mode and switching a flow on or off. **They apply in each instance as soon as it has them, within 30 seconds,** so for this time some services already enforce a flow and others do not. Waiting for each other would make the way out of a wrong flow slower.
@@ -231,7 +232,7 @@ A version is delivered when it has a stage in the calling service, and until 30 
 - Whoever runs a service can let its requests pass: a property of the application sets single flows to `MONITOR` for this service only, and another one switches Guardian off. Neither changes the flow for other services, and the console shows it.
 - Drafts are never delivered.
 
-**What an SDK reports.** After a change and every few minutes, an SDK tells the server whether it has a Redis for runs, which versions it cannot use and why, which flows it only monitors by its own configuration, which stages fit no handler of the application, and which stages have received a request. It never sends values of requests, and no request waits for it. So the console can say when a flow protects nothing, for example because of a mistake in a path.
+**What an SDK reports.** After a change and every few minutes, an SDK tells the server whether it has a Redis for runs, which versions it cannot use and why, which flows it only monitors by its own configuration, which stages fit no handler of the application, and which stages have received a request. A request only counts for a stage as long as its service and its request matcher stay the same, so a path that was just changed never looks as if it had been tried. It never sends values of requests, and no request waits for it. So the console can say when a flow protects nothing, for example because of a mistake in a path.
 
 ## I. A request in the SDK
 
@@ -302,7 +303,7 @@ Because the cookie can be the only place of a run, its protection has to be as s
 - **One key for one purpose.** The keys for cookies and for indexes are derived with HKDF from the configured one, separately for each purpose, environment and audience. A cookie from another environment, audience or flow is worthless.
 - **No limit that wears a key out.** AES-GCM with random nonces must not be used for more than 2³² messages with one key. The SDK uses `A256CBC-HS512`, which has no such limit in practice.
 - **Rotation without interruption.** A key has an ID. A new key is first accepted everywhere and then used. Old keys are accepted until their cookies have expired.
-- **No hints.** A cookie that is changed, expired or from elsewhere gets the same answer. The reason is only in the log, without the content.
+- **No hints.** A cookie that is changed, expired or from elsewhere gets the same answer. The reason is only in the log, without the content. There is one exception, so that nobody pays twice: whoever sends an older state of their own run, which has certainly moved on in Redis, learns that the step may already be done.
 - **The owner of a run**, when the application provides one, is part of the encrypted content. A stolen cookie does not work for another user.
 
 A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together 4,096 by default. Web servers often refuse a request whose headers have more than 8 KB, and then the user cannot reach the application at all. Guardian therefore looks at the headers of the current request, and never sets a cookie that would bring the next one near that limit. It first removes the cookies of other flows, the largest first. A value that does not fit fails when the application stores it, with a clear error. It is never cut off, and never moves to Redis on its own.
