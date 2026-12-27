@@ -51,7 +51,7 @@ git clone https://github.com/Prottay-Ray/guardian-java-sdk.git ../guardian-java-
 ../guardian-java-sdk/gradlew --project-dir ../guardian-java-sdk publishToMavenLocal
 ```
 
-In `build.gradle.kts` of your application, add the local repository and the starter:
+In `build.gradle.kts` of your application, add the local repository and the starter. [This is how it looks with Maven](https://github.com/Prottay-Ray/guardian-java-sdk#by-hand):
 
 ```kotlin
 repositories {
@@ -88,6 +88,8 @@ export GUARDIAN_KEYS_K1=$(openssl rand -base64 32)
 ./gradlew bootRun
 ```
 
+Without guardian-server and these values, the application does not start. On a computer that has neither, set `GUARDIAN_ENABLED=false`. Then nothing is checked.
+
 The dialog notices when the application has connected. The log of the application says the same:
 
 ```text
@@ -95,6 +97,8 @@ Loaded Guardian configuration … for environment Development with 0 flows
 ```
 
 ## 4. Build the flow
+
+If you have a [flow file](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/flow-file.md), for example from your coding agent, choose **Import** next to **New flow**, look at it, and go on with **Finalize**. Otherwise build it here.
 
 Go back to **Projects** and choose **New flow**. Call it `Order`, and choose **Start building**.
 
