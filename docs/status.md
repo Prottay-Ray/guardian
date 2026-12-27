@@ -1,10 +1,10 @@
 # Status
 
-Updated on 27 December 2026, during round 8. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 27 December 2026, at the end of round 8. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `03d7fe2`, guardian-console `98d35e0`, guardian-java-sdk `7c9b117`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `154cc28`, guardian-console `a0db127`, guardian-java-sdk `3978ac0`.
 
 | Part | State |
 |---|---|
@@ -15,13 +15,13 @@ Tested together with the booking example, the smoke test and the Helm chart: gua
 
 ## Reviewed so far
 
-Rounds 1 to 7 are finished, except for the points under [In progress](#in-progress). The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
+Rounds 1 to 8 are finished, except for the points under [In progress](#in-progress). The coordinator read the code that decides about security and data, and used the features with the real server. What was only read in a report is named here, because it still needs somebody's eyes.
 
 | Repository | Used and read by the coordinator | Only from the report of the developer |
 |---|---|---|
-| guardian-server `03d7fe2` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
-| guardian-console `98d35e0` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, Firefox and WebKit (only a part of the tests). Nobody has tried a real Safari, a real phone or a screen reader |
-| guardian-java-sdk `7c9b117` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+| guardian-server `154cc28` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
+| guardian-console `a0db127` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, the last changes with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
+| guardian-java-sdk `3978ac0` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
 
 ## In progress
 
@@ -34,16 +34,18 @@ Nobody would have used Guardian in `ENFORCE` in Production then, or only for one
 - Security: attacks on a running installation found no way around a flow, an access level or a project. What remained is small, such as a master key with too little randomness that guardian-server accepts.
 - Architecture: one team could use Guardian in `ENFORCE` now. For 80 teams, the points below were missing.
 
-| Repository | Works on |
-|---|---|
-| guardian-server | SDKs get their flows while the Redis of guardian-server is down, everybody who sees a service sees which flows use it, and every entry of the audit log is also in the log of the server |
-| guardian-console | Who uses a service and whom to ask, and a warning when a service only monitors a flow that others enforce |
-| guardian-java-sdk | What `ENFORCE` cannot check does not pass, a setting that it cannot read affects only its own flow, a service can set single flows to `MONITOR` for itself, and saved flows in a file and in Redis |
-| guardian | The guide for restoring a backup, a recipe for saved flows on Kubernetes, and the alerts for the points above |
+Round 8 has closed these points:
+
+- A new instance of a service starts, and blocks, while guardian-server or its Redis is down. Seen with the booking example.
+- What *Enforce* cannot check is answered with 503 instead of passing unchecked, and a setting that an old SDK cannot read affects only its own flow. Only seen in the tests of the SDK.
+- Everybody who sees a service sees which flows can block it, and whom to ask. The service can let the requests of single flows pass alone.
+- The guide for restoring a backup says how to keep out what was revoked since. It was tried out.
+
+**Now the review by a developer who only has the documentation is repeated.**
 
 ## Next
 
-1. Finish the points above, test everything together, and repeat the review of a developer who only has the documentation.
+1. Fix what the review of the developer finds.
 2. Prepare the release: see [What only the owner can do](#what-only-the-owner-can-do).
 
 ## What only the owner can do
