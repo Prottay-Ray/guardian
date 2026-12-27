@@ -62,7 +62,7 @@ Then follow the [quickstart](quickstart.md) and the [booking example](../example
 
 | Where | What |
 |---|---|
-| guardian-server and guardian-console | In the settings, create the environment `images`. Allow only tags with the pattern `v*`, and add yourself below "Required reviewers". No secret is needed |
+| guardian-server and guardian-console | In the settings, create the environment `images`. Allow only tags with the pattern `v*`, and add yourself below "Required reviewers". No secret is needed. Do it before the first release: GitHub creates a missing environment by itself, without a reviewer, and then the release publishes without asking you |
 | Maven Central | [Account, signing key and token](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md#before-the-first-release) |
 
 ## Every release
@@ -78,6 +78,8 @@ Then follow the [quickstart](quickstart.md) and the [booking example](../example
    ```bash
    gh workflow run release.yml --ref v1.0.0
    ```
+
+   The very first time, add `-f first_release=true`. The registry may answer `403 Forbidden` for an image that was never published, and the release stops when it cannot tell whether the version exists.
 
 4. **guardian-console:** the same two commands there.
 5. **After the first release only:** GitHub creates both packages as private. Open them below *Packages* of your account and make them public. This cannot be undone.
