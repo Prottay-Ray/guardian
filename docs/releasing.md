@@ -38,6 +38,8 @@ python3 .github/set_up_repositories.py --apply
 
 The script also switches on private reports of vulnerabilities, which `SECURITY.md` tells people to use, and lets GitHub refuse a push that contains a secret. Run it again whenever you change it.
 
+GitHub cannot set one thing by script: the picture that people see when somebody shares a link. In each repository, upload [social-preview.png](images/social-preview.png) below *Settings*, *General*, *Social preview*.
+
 ### 2. Prepare Maven Central
 
 Follow [the page of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md#before-the-first-release). It has the account, the signing key and the secrets. The images and the chart need no account and no secret.
