@@ -100,10 +100,17 @@ class SetUpRepositoriesTest(unittest.TestCase):
         self.assertIn("NOT set, new rule, main: the history stays: Upgrade to GitHub Pro", output)
         self.assertEqual(github.repositories["guardian-java-sdk"]["topics"][0], "api-security")
 
-    def test_a_private_repository_is_not_asked_about_reports(self):
+    def test_a_private_repository_is_not_asked_about_what_only_public_ones_have(self):
         github = FakeGitHub(private=True)
         self.run_with(github, "--apply")
         self.assertEqual(github.reporting, set())
+        self.assertNotIn("security_and_analysis", github.repositories["guardian"])
+
+    def test_a_public_repository_refuses_secrets(self):
+        github = FakeGitHub()
+        self.run_with(github, "--apply")
+        protection = github.repositories["guardian"]["security_and_analysis"]
+        self.assertEqual(protection["secret_scanning_push_protection"], {"status": "enabled"})
 
 
 if __name__ == "__main__":

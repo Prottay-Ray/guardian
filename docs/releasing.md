@@ -36,7 +36,7 @@ python3 .github/set_up_repositories.py --apply
 | Only you create a tag `v*`, because it starts a release | You can | Applies |
 | A tag `v*` cannot be changed or deleted | Applies | Applies |
 
-The script also switches on private reports of vulnerabilities, which `SECURITY.md` tells people to use. Run it again whenever you change it.
+The script also switches on private reports of vulnerabilities, which `SECURITY.md` tells people to use, and lets GitHub refuse a push that contains a secret. Run it again whenever you change it.
 
 ### 2. Prepare Maven Central
 

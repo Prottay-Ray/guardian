@@ -164,6 +164,13 @@ def changes(name: str, wanted: dict) -> list[tuple[str, str, str, dict | None]]:
     if not repository["private"] and not github("GET", f"{path}/private-vulnerability-reporting")["enabled"]:
         result.append(("private reports of vulnerabilities", "PUT", f"{path}/private-vulnerability-reporting", None))
 
+    # Finds secrets in what was pushed, and refuses a push that has one. Free only for public repositories.
+    protection = {
+        key: {"status": "enabled"} for key in ("secret_scanning", "secret_scanning_push_protection")
+    }
+    if not repository["private"] and not contains(repository.get("security_and_analysis"), protection):
+        result.append(("search for secrets", "PATCH", path, {"security_and_analysis": protection}))
+
     there = {rule["name"]: rule["id"] for rule in github("GET", f"{path}/rulesets?includes_parents=false&per_page=100")}
     for rule in rulesets(wanted["checks"]):
         if rule["name"] not in there:
