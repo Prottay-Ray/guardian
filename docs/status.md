@@ -1,10 +1,10 @@
 # Status
 
-Updated on 28 December 2026, after the last checks before version 1.0.0. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 29 December 2026, after the last checks before version 1.0.0. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `b4cc2b4`, guardian-console `7a6be54`, guardian-java-sdk `649e861`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `750fe55`, guardian-console `16fbb96`, guardian-java-sdk `4ed94a1`.
 
 | Part | State |
 |---|---|
