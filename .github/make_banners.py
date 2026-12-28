@@ -301,12 +301,13 @@ def java_sdk(banner: Banner) -> str:
     good, bad = 112, 228
     banner.add(banner.line(f"M{x + 190} {good}h200", "teal", 3, "7 7"))
     banner.add(banner.line(f"M{x + 190} {bad}h60", "danger", 3, "3 8"))
-    banner.add(banner.box(x + 256, 56, 60, 228, 14, "ink", None))
+    # As dark as the tile of the logo in both themes, so that the logo has its own colours here too.
     banner.add(
-        f'<g transform="translate({x + 259} 141) scale(1.68)" fill="none" stroke="{banner.colours["canvas"]}" '
-        f'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24.6 7.2A12 12 0 1 0 28 16H17"/>'
-        f'<path d="M20.8 20.3a6.4 6.4 0 1 1 0-8.6"/><circle cx="16" cy="16" r="2.9" fill="#f2c65c" stroke="none"/></g>'
+        f'<rect x="{x + 256}" y="56" width="60" height="228" rx="14" fill="#16191d" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>'
     )
+    # The header has the same gradient, and an ID may be there only once.
+    logo = banner.fonts.logo.replace('id="g"', 'id="g2"').replace("url(#g)", "url(#g2)")
+    banner.add(f'<g transform="translate({x + 259} 143) scale(1.68)">{logo}</g>')
     for middle, title, note in ((good, "POST /payments", "amount 450"), (bad, "POST /payments", "amount 45")):
         banner.add(banner.box(x, middle - 38, 190, 76))
         banner.add(banner.text(title, x + 16, middle - 4, 18, "ink", "mono"))
