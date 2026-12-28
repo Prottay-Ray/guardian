@@ -206,7 +206,7 @@ def guardian(banner: Banner) -> str:
 
 
 def server(banner: Banner) -> str:
-    """A published version reaches all services."""
+    """A new version starts when all services have it."""
     banner.header(
         "server",
         ["One place for all your flows.", "Decides who may change them, and", "delivers them to your services."],
@@ -215,7 +215,10 @@ def server(banner: Banner) -> str:
     banner.add(banner.box(x, y, 232, 132, 14))
     banner.add(banner.text("Checkout", x + 20, y + 40, 24, weight=600))
     banner.add(banner.text("Version 3", x + 20, y + 72, 19, "muted", 400))
-    banner.add(banner.pill("Published", x + 74, y + 104, "success", "success-soft", 18, 32))
+    waiting = {0: "opacity:1", 38: "opacity:1", 40: "opacity:0", 98: "opacity:0", 100: "opacity:1"}
+    active = {0: "opacity:0", 38: "opacity:0", 40: "opacity:1", 98: "opacity:1", 100: "opacity:0"}
+    banner.moving("w", waiting, banner.pill("Waiting", x + 66, y + 104, "accent", "accent-soft", 18, 32), "opacity:0")
+    banner.moving("a", active, banner.pill("Active", x + 60, y + 104, "success", "success-soft", 18, 32))
     for index, service in enumerate(("booking-service", "payment-service", "ticket-service")):
         middle = 74 + index * 96
         path = f"M{x + 232} 170C{x + 300} 170 {x + 290} {middle} {x + 356} {middle}"
@@ -228,7 +231,7 @@ def server(banner: Banner) -> str:
             banner.dot(x + 232, 170),
         )  # fmt: skip
         banner.appear(f"t{index}", 29 + index * 4, banner.tick(x + 562, middle))
-    return "Guardian server. A published flow reaches the booking, payment and ticket services."
+    return "Guardian server. A new version starts when the booking, payment and ticket services have it."
 
 
 def console(banner: Banner) -> str:

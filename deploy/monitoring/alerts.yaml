@@ -46,7 +46,7 @@ groups:
           summary: "{{ $labels.job }} can use no version of the enforced flow {{ $labels.flow }}"
           description: "With the effect unavailable, {{ $labels.instance }} answers its stages with 503. With unprotected, it lets their requests pass unchecked. Here it is {{ $labels.effect }}. Set the flow to Monitor or publish the version before, then update the SDK of the service. The log of the service says why."
       - alert: GuardianVersionCannotBeUsed
-        expr: guardian_unusable_versions{mode!="off"} unless guardian_unusable_versions{mode="enforce", effect=~"unavailable|unprotected"}
+        expr: guardian_unusable_versions{mode!="off", effect!="waiting"} unless guardian_unusable_versions{mode="enforce", effect=~"unavailable|unprotected"}
         for: 5m
         labels:
           severity: warning

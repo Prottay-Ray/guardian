@@ -48,6 +48,9 @@ tests:
         values: '1x30'
       - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Sign up", flow_id="3", version="1", mode="off", effect="unavailable"}'
         values: '1x30'
+      # Only waits until all instances have it, which is normal.
+      - series: 'guardian_unusable_versions{job="shop", instance="a", flow="Seats", flow_id="5", version="2", mode="enforce", effect="waiting"}'
+        values: '1x30'
       - series: 'guardian_unreadable_settings{job="shop", instance="a", flow="Gift", flow_id="4", effect="last_setting"}'
         values: '1x30'
       - series: 'guardian_requests_total{job="shop", flow="Booking", flow_id="1", stage="Pay", result="allowed", reason="none"}'
