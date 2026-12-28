@@ -61,7 +61,7 @@ About 30 statements of the specification were outdated or too short, and nine ru
 
 ## What only the owner can do
 
-[Releasing](releasing.md) has every step: making the repositories public, so that the tests across them run in CI, and publishing the images and the SDK.
+[Releasing](releasing.md) has every step: the rules for `main`, a release candidate, making the repositories public, and publishing the images, the chart and the SDK.
 
 ## How the guides were tested
 
