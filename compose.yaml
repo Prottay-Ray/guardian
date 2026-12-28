@@ -13,6 +13,8 @@ services:
     volumes:
       - ./compose/setup.sh:/setup.sh:ro
       - secrets:/secrets
+    # The image would create a volume for a database here, and "docker compose down" would leave it behind.
+    tmpfs: /var/lib/postgresql/data
 
   postgres:
     image: postgres:17-alpine

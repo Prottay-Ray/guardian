@@ -69,7 +69,7 @@ dependencies {
 Open <http://localhost:3000> and sign in. **Projects** shows four steps to your first flow. Follow the first two:
 
 1. Choose **Add service** and call it `shop`.
-2. Choose **Open the service**, and then **Generate credential** for *Development*. The dialog shows the secret once, together with everything that the application needs.
+2. Choose **Open the service**, and then **Generate credential** for *Development*. The dialog shows the secret once. Leave it open until the application has connected.
 
 Add this to `src/main/resources/application.properties`. The ID of the credential is in the dialog. The port is only needed because Guardian uses 8080 itself:
 
@@ -128,7 +128,7 @@ Flow "Order" (1) would block a request for stage "Check out": the request has no
 
 ## 6. Block it
 
-On the page of the flow, open **Environments** and choose **Change**. Select **Enforce**, and choose **Apply to Development**. A new mode applies as soon as the application has it, within 30 seconds.
+Close the dialog, choose **Order** above the title to get to the page of the flow, and open its tab **Environments**. Choose **Change** there. Select **Enforce**, and choose **Apply to Development**. A new mode applies as soon as the application has it, within 30 seconds.
 
 ```bash
 curl -i -X POST http://localhost:8081/checkout
