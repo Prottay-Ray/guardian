@@ -32,6 +32,7 @@ python3 .github/set_up_repositories.py --apply
 |---|---|---|
 | `main` changes only through a pull request with green checks and your review | You can push without one | Applies |
 | `main` cannot be deleted, and its history cannot be rewritten | Applies | Applies |
+| Only you create a tag `v*`, because it starts a release | You can | Applies |
 | A tag `v*` cannot be changed or deleted | Applies | Applies |
 
 On some plans, GitHub has no rules for private repositories. The script then says which ones are missing. Run it again as soon as the repositories are public.

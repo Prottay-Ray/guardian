@@ -88,6 +88,14 @@ def rulesets(checks: list[str]) -> list[dict]:
             ],
             [ADMINISTRATOR],
         ),
+        # A new tag starts a release.
+        ruleset(
+            "Versions: only the owner releases",
+            "tag",
+            "refs/tags/v*",
+            [{"type": "creation"}],
+            [ADMINISTRATOR],
+        ),
         # Nobody is exempt from the next two, not even the owner.
         ruleset(
             "main: the history stays",
