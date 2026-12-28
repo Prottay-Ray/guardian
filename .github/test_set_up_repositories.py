@@ -81,13 +81,14 @@ class SetUpRepositoriesTest(unittest.TestCase):
     def test_a_rule_that_somebody_loosened_is_corrected(self):
         github = FakeGitHub()
         self.run_with(github, "--apply")
-        github.rules["guardian"][3]["enforcement"] = "disabled"
+        github.rules["guardian"][4]["enforcement"] = "disabled"
         github.writes.clear()
         self.run_with(github, "--apply")
-        self.assertEqual(github.writes, [("PUT", "repos/Prottay-Ray/guardian/rulesets/3")])
+        self.assertEqual(github.writes, [("PUT", "repos/Prottay-Ray/guardian/rulesets/4")])
 
-    def test_only_the_owner_releases_and_gets_around_the_review_and_nobody_around_the_rest(self):
-        review, release, history, tags = setup.rulesets(["all checks"])
+    def test_only_the_owner_merges_and_releases_and_nobody_gets_around_the_rest(self):
+        merge, review, release, history, tags = setup.rulesets(["all checks"])
+        self.assertEqual(merge["bypass_actors"], [setup.ADMINISTRATOR])
         self.assertEqual(review["bypass_actors"], [setup.ADMINISTRATOR])
         self.assertEqual(release["bypass_actors"], [setup.ADMINISTRATOR])
         self.assertEqual(history["bypass_actors"] + tags["bypass_actors"], [])

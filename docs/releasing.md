@@ -30,6 +30,7 @@ python3 .github/set_up_repositories.py --apply
 
 | Rule | For you | For everybody else |
 |---|---|---|
+| Only you merge a pull request or push to `main`. Others can open pull requests | You can | Applies |
 | `main` changes only through a pull request with green checks and your review | You can push without one | Applies |
 | `main` cannot be deleted, and its history cannot be rewritten | Applies | Applies |
 | Only you create a tag `v*`, because it starts a release | You can | Applies |

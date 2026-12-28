@@ -78,6 +78,14 @@ def rulesets(checks: list[str]) -> list[dict]:
         "required_status_checks": [{"context": check} for check in checks],
     }
     return [
+        # Without this, everybody who may write could merge a pull request that the owner approved.
+        ruleset(
+            "main: only the owner merges",
+            "branch",
+            "~DEFAULT_BRANCH",
+            [{"type": "update"}],
+            [ADMINISTRATOR],
+        ),
         ruleset(
             "main: changes only through a reviewed pull request",
             "branch",
