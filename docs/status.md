@@ -1,10 +1,10 @@
 # Status
 
-Updated on 27 December 2026, after the last checks before version 1.0.0. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 28 December 2026, after the last checks before version 1.0.0. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `6afb55e`, guardian-console `f4801f2`, guardian-java-sdk `786a506`. Later commits only change tests and documents.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `b4cc2b4`, guardian-console `7a6be54`, guardian-java-sdk `649e861`.
 
 | Part | State |
 |---|---|
@@ -22,6 +22,13 @@ The work for 1.0 is finished. The coordinator read the code that decides about s
 | guardian-server `6afb55e` | Publishing, services and flows of other projects, protected environments, reports of instances and the health of flows, delivery, audit log, trying out, overload, outages of PostgreSQL and Redis, updates and going back, replacing the master key, export and import of a flow file, all limits of coding agents, and their sign-in with the real Claude Code | Several instances, Sentinel, the measurements for sizing, and the emails in mail programs |
 | guardian-console `f4801f2` | How the health of flows is shown with the real SDK, publishing and changing the mode, the settings of stages and flows, the first view of a flow, trying out, the audit log, tokens of agents and single sign-on, mostly in light, dark and on a phone. Import of a file, the master keys and the page to agree to an agent, only in light on a computer | The other pages, moving the secrets to a new master key, and all end-to-end tests in Chrome, Firefox and WebKit, with WebKit on Linux. Nobody has tried a real Safari, a real phone or a screen reader |
 | guardian-java-sdk `786a506` | All code that decides, locks, stores, searches and counts, the module for tests, and the whole booking example with attempts to cheat | The measurements under load, native images, and a run that belongs to its signed-in user in a real application |
+
+**Since these commits, on 28 December,** a new version starts when all connected instances have it, agents can be limited to single flows, and a tag starts a release.
+
+- **Tested together by the coordinator:** the smoke test, the booking example and the Helm chart, on GitHub and on a computer. The release was rehearsed with a registry on a computer: images for both architectures, the chart, and a start from them.
+- **Only from the reports of the developers:** the code of the new start of versions. The developer of the server reviewed it again in a new conversation and corrected six faults. The SDK measured it with two instances and about 164,000 honest requests, of which none failed.
+- **Two newcomers followed the first guide,** both with a script that clicks in a real browser. Both reached the blocked request. The first one found that the console said "started" before the application checked anything. With the second one, it said "in use" 0.5 to 2.8 seconds after that was true.
+- **Not tried by anybody:** more than two instances with a real server, a flow across several services while a version waits, and publishing to ghcr.io, GitHub and Maven Central.
 
 ## Reviews with fresh eyes
 
