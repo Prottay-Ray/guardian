@@ -74,7 +74,7 @@ About 30 statements of the specification were outdated or too short, and nine ru
 
 - 200 flows of a service take 1.2 s until it is ready. Only the SDK measured it.
 - `guardian-core` has 7.9 MB, nearly all of it for expressions (CEL). 0.7 MB could be removed. That needs a test with a native image first.
-- **Tests across repositories cannot run in CI while the repositories are private.** The token of GitHub Actions only reads its own repository. The test of the booking example and the end-to-end tests of the console need the other repositories. Both are prepared and skip themselves. They start as soon as the repositories are public, or the owner adds a token that can only read them. Until then these tests run locally. All jobs of the console were run once in the same way as on GitHub, in a container with Linux. That found one test that would have failed there, which is corrected.
+- **The tests across repositories run on GitHub** after each push and every night, with two tokens of the owner that can only read. A pull request from a fork gets no tokens, so these tests skip themselves there until the repositories are public.
 - **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
 - Coding agents that return to an address such as `cursor://` need a token from the console.
