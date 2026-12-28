@@ -222,7 +222,7 @@ response.statusCode >= 200 && response.statusCode < 300
 
 Settings are small and change. Versions are large and never change. So an SDK asks for them separately:
 
-- `GET /sdk/v1/flows` returns the setting of every flow that was published for the caller, and the IDs of the versions that its runs can still use. An SDK asks for it every 30 seconds, and usually hears that nothing changed.
+- `GET /sdk/v1/flows` returns the setting of every flow that was published for the caller, and the IDs of the versions that its runs can still use. An SDK asks for it every 30 seconds, and usually hears that nothing changed. While a version waits that it can use, it asks every 3 to 5 seconds, for at most 5 minutes, and after each change it asks once more at once, so the server knows what it uses.
 - `GET /sdk/v1/flow-versions?ids=…` returns these versions. An SDK loads each of them once.
 
 A version is delivered when it has a stage in the calling service, and after new runs stopped using it for as long as its longest run can take, and one more day. The server calculates this from the times of the stages, with at most 30 days, which also counts for loops and stages without a limit of repetitions. The credential decides the environment. Requests are signed with HMAC-SHA256. [The API of the server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/api.md#sdk) describes the contract, and [the SDK](https://github.com/Prottay-Ray/guardian-java-sdk) explains how to use it.

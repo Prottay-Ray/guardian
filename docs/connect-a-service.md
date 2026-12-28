@@ -80,7 +80,7 @@ guardian.server-url=http://localhost:8080
 guardian.credential-id=1
 ```
 
-Set the two secrets as environment variables, and start the application in the same terminal:
+Set the two secrets as environment variables, and start the application in the same terminal. The dialog has the first line with your secret to copy:
 
 ```bash
 export GUARDIAN_CREDENTIAL_SECRET=<the secret from the dialog>
@@ -90,7 +90,7 @@ export GUARDIAN_KEYS_K1=$(openssl rand -base64 32)
 
 Without guardian-server and these values, the application does not start. On a computer that has neither, set `GUARDIAN_ENABLED=false`. Then nothing is checked.
 
-The dialog notices when the application has connected. The log of the application says the same:
+The dialog says **Connected** as soon as the application has asked for its flows. The log of the application says the same:
 
 ```text
 Loaded Guardian configuration … for environment Development with 0 flows
@@ -110,7 +110,7 @@ You did not have to set anything else. The user has 30 minutes for the second re
 
 ## 5. See what Guardian would block
 
-Choose **Publish version 1**. *Development* and the mode *Monitor* are already selected, so choose **Publish to Development**. The version starts as soon as your running application has it, usually within a minute, and the console shows when.
+Choose **Publish version 1**. *Development* and the mode *Monitor* are already selected, so choose **Publish to Development**. The version starts when your running application has it, usually within half a minute. Wait until the dialog says **Version 1 is in use by the connected instance**.
 
 Then skip the order:
 
@@ -128,7 +128,7 @@ Flow "Order" (1) would block a request for stage "Check out": the request has no
 
 ## 6. Block it
 
-Close the dialog, choose **Order** above the title to get to the page of the flow, and open its tab **Environments**. Choose **Change** there. Select **Enforce**, and choose **Apply to Development**. A new mode applies as soon as the application has it, within 30 seconds.
+Close the dialog, choose **Order** above the title to get to the page of the flow, and open its tab **Environments**. Choose **Change** there. Select **Enforce**, and choose **Apply to Development**. Your application gets it within 30 seconds. Wait again until the dialog says that the version **is in use**.
 
 ```bash
 curl -i -X POST http://localhost:8081/checkout
