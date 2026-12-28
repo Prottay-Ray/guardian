@@ -10,7 +10,7 @@ You need:
 
 ## 1. Create an application
 
-Skip this step if you use your own.
+Skip this step if you use your own. Otherwise go to the folder that contains `guardian`, so that `shop` gets a place next to it, and not inside:
 
 ```bash
 mkdir shop && cd shop
@@ -100,7 +100,7 @@ Loaded Guardian configuration … for environment Development with 0 flows
 
 If you have a [flow file](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/flow-file.md), for example from your coding agent, choose **Import** next to **New flow**, look at it, and go on with **Finalize**. Otherwise build it here.
 
-Go back to **Projects** and choose **New flow**. Call it `Order`, and choose **Start building**.
+Select **I have stored the secret** in the dialog, and close it with **Done**. Then go back to **Projects** and choose **New flow**. Call it `Order`, and choose **Start building**.
 
 1. Choose **Add the first stage**. Name it `Order`, and set the path to `/orders`. The method is already `POST`.
 2. Choose the **+** at the corner of the stage. Name the new one `Check out`, and set the path to `/checkout`.
@@ -121,7 +121,7 @@ curl -X POST http://localhost:8081/checkout
 The request still works, because *Monitor* only reports. The log of the application says what would happen:
 
 ```text
-Flow "Order" (1) would block a request for stage "Check out": the request has no cookie of this flow
+Flow "Order" (ID 1) would block a request for stage "Check out": the request has no cookie of this flow
 ```
 
 **This is how every flow should begin in a real application.** You see which requests do not fit before a user notices.
@@ -152,6 +152,8 @@ curl -b cookies.txt -X POST http://localhost:8081/checkout
 Ordered
 Paid
 ```
+
+A second `/checkout` with the same cookie works too, because the order was made. Whoever must not pay twice chooses storage on the server for this stage. It needs a Redis, and then [a request counts exactly once](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md#choose-who-keeps-a-run).
 
 ## Before you use it for something real
 
