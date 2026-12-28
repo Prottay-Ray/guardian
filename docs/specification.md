@@ -61,7 +61,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 
 | Entity | Purpose |
 |---|---|
-| `app_user` | Account with the role `ADMIN` or `MEMBER`. The email address identifies it, and after the first single sign-on the ID from the identity provider. Nobody can change the address in Guardian, only single sign-on takes over a new one. `authentication_version` ends sessions after changes that matter for security |
+| `app_user` | Account with the role `ADMIN` or `MEMBER`. The email address identifies it, and after the first single sign-on the ID from the identity provider. Only an administrator can change the address. With single sign-on, it follows the provider. `authentication_version` ends sessions after changes that matter for security |
 | `environment` | Development and Production exist once. Staging environments can be added, and be **protected** like Production |
 | `service` | A backend application, with a unique name that never changes |
 | `service_allowed_network` | An address range from which a service may load its configuration in one environment. Without any, every address is allowed |
@@ -70,7 +70,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 | `project_member`, `flow_member` | The access of a person to a project or a single flow: `VIEWER`, `EDITOR` or `MANAGER` |
 | `flow` | Identity of a flow across its versions, in one project. `ACTIVE` or `ARCHIVED` |
 | `flow_version` | Numbered version, `DRAFT` or `FINALIZED`. Says whether context is carried |
-| `stage` | Belongs to one version and one service. `stage_key` stays the same across versions. Storage policy, TTL and whitelist describe the state **after** the stage |
+| `stage` | Belongs to one version and one service. `stage_key` stays the same across versions. Storage policy, TTL and context keys describe the state **after** the stage |
 | `stage_identifier` | Which request is this stage, and how its run is found |
 | `stage_validator` | Timing, repetition, and checks of the request and the response |
 | `stage_connector` | Directed edge between two stages of the same version |
@@ -247,7 +247,7 @@ A version is delivered when it has a stage in the calling service, and after new
 2. **Find the run**, through the cookie or a lookup. More than one possible run is an error and never a guess.
 3. **Check and lock.** Check the state of the run, its expiry, owner, the connector, timing, repetition and the request check. A run in Redis is locked and read again before that. A run that moves to Redis is locked after it, so a request that is refused anyway writes nothing. When several flows apply, lock in a fixed order.
 4. **Run the handler once**, also when several flows apply. It reads and writes the context through `FlowContext`.
-5. **Check the response.** Only a successful stage moves the run on: apply the whitelist, choose the storage, set the expiry, update the indexes and raise the revision. A run in Redis is saved before the response with the new cookie is sent.
+5. **Check the response.** Only a successful stage moves the run on: keep only the context keys, choose the storage, set the expiry, update the indexes and raise the revision. A run in Redis is saved before the response with the new cookie is sent.
 6. **At the last stage**, remove the cookie, and context and indexes from Redis. When a lookup found the run, the caller is not the browser, so its cookie stays until it expires and refers to nothing.
 
 **Redis is used only when the run is in Redis before or after the stage, or when a lookup needs it.** Every other request works without it.
@@ -321,7 +321,7 @@ A cookie has at most 3,800 encoded bytes, and all cookies of Guardian together 4
 For a lookup, Redis has the IDs of the runs that belong to a value, for each version and lookup.
 
 - The hash is an HMAC over the values in a fixed form with types, so that no business value is readable in Redis.
-- Written after a successful stage with `SERVER` storage, from the context after the whitelist. Entries that no longer apply are removed.
+- Written after a successful stage with `SERVER` storage, from the context that is kept. Entries that no longer apply are removed.
 - A match is not proof of who the caller is. The run is checked again.
 
 ### Changing the storage
