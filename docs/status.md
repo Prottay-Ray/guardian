@@ -81,8 +81,8 @@ About 30 statements of the specification were outdated or too short, and nine ru
 
 - 200 flows of a service take 1.2 s until it is ready. Only the SDK measured it.
 - `guardian-core` has 7.9 MB, nearly all of it for expressions (CEL). 0.7 MB could be removed. That needs a test with a native image first.
-- **The tests across repositories run on GitHub** after each push and every night, with two tokens of the owner that can only read. A pull request from a fork gets no tokens, so these tests skip themselves there until the repositories are public.
-- **The quickstart and the example have not been run from GitHub.** Docker cannot build from a private repository without a token, so they were tested with local copies of the sources, and on other ports. They have to be run again exactly as written when the repositories are public.
+- **The tests across repositories run on GitHub** after each push and every night, and for pull requests from forks.
+- **The example was started from GitHub as the README says,** without any login, on 28 December. Only the ports were different. The build cache was warm, so nobody has measured how long the first start takes on a new computer.
 - The first start says `denied` for the two images of Guardian before it builds them. This ends when images are published.
 - Coding agents that return to an address such as `cursor://` need a token from the console.
 - In one of two measurements with Redis and 200 connections, the slowest 1% of the requests took 49 ms instead of 7 ms. Nobody knows why.
@@ -95,4 +95,3 @@ About 30 statements of the specification were outdated or too short, and nine ru
 - Test instances use their own ports and container names: guardian-server 18100 to 18199 and `gdev-server-*`, console 18200 to 18299 and `gdev-console-*`, SDK 18300 to 18399 and `gdev-sdk-*`, `guardian` 18400 to 18499 and `gdev-guardian-*`.
 - Heavy test runs go through one lock, so that only one runs at a time: `lockf -k /tmp/guardian-heavy-tests.lock <command>`.
 - Builds of guardian-server never write to its `build/` folder, because an instance of the owner runs from there. They use another build directory.
-- CI minutes are limited while the repositories are private, so commits are pushed in groups.

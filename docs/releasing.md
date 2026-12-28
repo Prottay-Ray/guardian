@@ -1,6 +1,6 @@
 # Releasing Guardian
 
-This page is for the owner of the repositories. It has every step from the private repositories to version 1.0.0, in order, and then the steps of every later release.
+This page is for the owner of the repositories. It has every step to version 1.0.0, in order, and then the steps of every later release.
 
 **A tag publishes.** Pushing a tag such as `v1.0.0` to a repository runs all of its checks, and then publishes that version. Nothing else publishes anything.
 
@@ -36,7 +36,7 @@ python3 .github/set_up_repositories.py --apply
 | Only you create a tag `v*`, because it starts a release | You can | Applies |
 | A tag `v*` cannot be changed or deleted | Applies | Applies |
 
-On some plans, GitHub has no rules for private repositories. The script then says which ones are missing. Run it again as soon as the repositories are public.
+The script also switches on private reports of vulnerabilities, which `SECURITY.md` tells people to use. Run it again whenever you change it.
 
 ### 2. Prepare Maven Central
 
@@ -44,64 +44,24 @@ Follow [the page of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk/bl
 
 ### 3. Try a release candidate
 
-The repositories can still be private. Do this in each repository, in the order from above, and wait for each release to finish:
+The repositories are public, so everybody can see a release candidate. GitHub marks it as a pre-release. Do these steps in order:
 
-```bash
-git tag -s v1.0.0-rc.1 -m "Version 1.0.0-rc.1" && git push origin v1.0.0-rc.1
-```
+1. In guardian-server, and then in guardian-console, push the tag and wait for the release to finish:
 
-The images are private at first, so sign in to get them:
+   ```bash
+   git tag -s v1.0.0-rc.1 -m "Version 1.0.0-rc.1" && git push origin v1.0.0-rc.1
+   ```
 
-```bash
-gh auth refresh --scopes read:packages
-```
+2. Open the packages `guardian-server` and `guardian-console` below *Packages* of your account. When one is private, make it public in its settings. This cannot be undone. The release of this repository stops when it cannot get the images without signing in.
+3. Push the same tag in guardian-java-sdk, and then in this repository. Wait for each release to finish.
+4. Make the package `charts/guardian` public in the same way.
+5. Start the images, in this repository:
 
-```bash
-gh auth token | docker login ghcr.io --username Prottay-Ray --password-stdin
-```
-
-Then start them, in this repository:
-
-```bash
-GUARDIAN_VERSION=1.0.0-rc.1 docker compose up --no-build --wait
-```
+   ```bash
+   GUARDIAN_VERSION=1.0.0-rc.1 docker compose up --no-build --wait
+   ```
 
 It uses the ports 3000 and 8080. The [quickstart](quickstart.md) says how to choose others, and how to go on from there. Use everything that matters to you, best on a computer that has never seen Guardian. When something is wrong, correct it on `main` and try `v1.0.0-rc.2`.
-
-### 4. Look at what becomes public
-
-The whole history of a repository becomes public with it, not only the newest files. Every commit also names its author with an email address. See which ones they are:
-
-```bash
-git log --all --format='%ae%n%ce' | sort | uniq -c
-```
-
-Changing an address later means rewriting the history, and every copy and every link to a commit breaks. So look at it before the next step. Pull requests also keep old commits forever, even when no branch has them any more. The runs of the workflows and their logs become public too.
-
-### 5. Make the repositories public
-
-```bash
-gh repo edit Prottay-Ray/guardian-server --visibility public --accept-visibility-change-consequences
-```
-
-```bash
-gh repo edit Prottay-Ray/guardian-console --visibility public --accept-visibility-change-consequences
-```
-
-```bash
-gh repo edit Prottay-Ray/guardian-java-sdk --visibility public --accept-visibility-change-consequences
-```
-
-```bash
-gh repo edit Prottay-Ray/guardian --visibility public --accept-visibility-change-consequences
-```
-
-Then:
-
-1. Run the script of step 1 again. It now also switches on private reports of vulnerabilities, which `SECURITY.md` tells people to use.
-2. Open the packages `guardian-server`, `guardian-console` and `charts/guardian` below *Packages* of your account. In the settings of each, make it public. This cannot be undone. You can delete the release candidates there.
-3. Delete the secrets `GUARDIAN_READ_TOKEN` of guardian and `GUARDIAN_SERVER_TOKEN` of guardian-console, and both tokens in the settings of your account. They only let the tests read the private repositories.
-4. Look at the first results of *Code scanning*, which does not run in a private repository.
 
 ## Every release
 

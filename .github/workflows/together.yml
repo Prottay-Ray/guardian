@@ -34,7 +34,7 @@ jobs:
         id: access
         run: .github/can_read_repositories.sh
         env:
-          # The token of the workflow is enough once the repositories are public.
+          # The token of the workflow is enough for the public repositories. Private copies need one of their own.
           GH_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN || github.token }}
           HAS_OWN_TOKEN: ${{ secrets.GUARDIAN_READ_TOKEN != '' }}
       - name: Get the sources
