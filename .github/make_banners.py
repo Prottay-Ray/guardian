@@ -12,6 +12,7 @@ colours are those of its styles.css.
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -42,6 +43,10 @@ class Fonts:
         self.fonts = {weight: instantiateVariableFont(TTFont(sans), {"wght": weight}) for weight in (400, 500, 600)} | {
             "mono": TTFont(mono)
         }
+
+        # The tile of the logo is drawn in the header, which gives it a line around it.
+        logo = (console / "public/favicon.svg").read_text()
+        self.logo = re.sub(r"</?svg[^>]*>|<rect[^>]*/>", "", logo).strip()
 
     def width(self, text: str, size: float, weight=500) -> float:
         font = self.fonts[weight]
@@ -133,8 +138,7 @@ class Banner:
         self.add(
             '<g transform="translate(56 76) scale(2.25)"><rect width="32" height="32" rx="7" fill="#16191d"/>'
             '<rect x=".25" y=".25" width="31.5" height="31.5" rx="6.8" fill="none" stroke="#fff" stroke-opacity=".16"'
-            ' stroke-width=".5"/><path d="M16 7v6m0 0c0 4-7 3-7 8v3m7-11c0 4 7 3 7 8v3" fill="none" stroke="#fff"'
-            ' stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7.5" r="2.6" fill="#45c9ae"/></g>'
+            f' stroke-width=".5"/>{self.fonts.logo}</g>'
         )
         self.add(self.text("Guardian", 150, 131, 62, weight=600))
         if part:
@@ -300,8 +304,8 @@ def java_sdk(banner: Banner) -> str:
     banner.add(banner.box(x + 256, 56, 60, 228, 14, "ink", None))
     banner.add(
         f'<g transform="translate({x + 259} 141) scale(1.68)" fill="none" stroke="{banner.colours["canvas"]}" '
-        f'stroke-width="2.6" stroke-linecap="round"><path d="M16 7v6m0 0c0 4-7 3-7 8v3m7-11c0 4 7 3 7 8v3"/>'
-        f'<circle cx="16" cy="7.5" r="2.6" fill="#45c9ae" stroke="none"/></g>'
+        f'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24.6 7.2A12 12 0 1 0 28 16H17"/>'
+        f'<path d="M20.8 20.3a6.4 6.4 0 1 1 0-8.6"/><circle cx="16" cy="16" r="2.9" fill="#f2c65c" stroke="none"/></g>'
     )
     for middle, title, note in ((good, "POST /payments", "amount 450"), (bad, "POST /payments", "amount 45")):
         banner.add(banner.box(x, middle - 38, 190, 76))
