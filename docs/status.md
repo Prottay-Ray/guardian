@@ -4,7 +4,7 @@ Updated on 29 December 2026, after the last checks before version 1.0.0. [roadma
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `750fe55`, guardian-console `16fbb96`, guardian-java-sdk `4ed94a1`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `750fe55`, guardian-console `16fbb96`, guardian-java-sdk `5b56583`.
 
 | Part | State |
 |---|---|
