@@ -69,7 +69,7 @@ dependencies {
 Open <http://localhost:3000> and sign in. **Projects** shows four steps to your first flow. Follow the first two:
 
 1. Choose **Add service** and call it `shop`.
-2. Choose **Open the service**, and then **Generate credential** for *Development*. The dialog shows the secret once. Leave it open until the application has connected.
+2. Choose **Open the service**, and then **Create credential** for *Development*. The dialog shows the secret once. Leave it open until the application has connected.
 
 Add this to `src/main/resources/application.properties`. The ID of the credential is in the dialog. The port is only needed because Guardian uses 8080 itself:
 
@@ -98,7 +98,7 @@ Loaded Guardian configuration … for environment Development with 0 flows
 
 ## 4. Build the flow
 
-If you have a [flow file](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/flow-file.md), for example from your coding agent, choose **Import** next to **New flow**, look at it, and go on with **Finalize**. Otherwise build it here.
+If you have a [flow file](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/flow-file.md), for example from your coding agent, choose **Import** next to **New flow**. Choose the file or paste its JSON, look at the flow, and go on with **Finalize**. Otherwise build it here.
 
 Select **I have stored the secret** in the dialog, and close it with **Done**. Then go back to **Projects** and choose **New flow**. Call it `Order`, and choose **Start building**.
 

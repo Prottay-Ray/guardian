@@ -15,7 +15,7 @@ If the last version is the reason, publish the one before it afterwards. A versi
 
 ### When you cannot change the flow
 
-The flow may belong to another team, or guardian-server may be down. The page of your service in the console shows every flow that can block it, with its ID and whom to ask. Whoever runs a service can also let its requests pass alone:
+The flow may belong to another team, or guardian-server may be down. In the console, the tab **Flows** of your service shows every flow that can block it, with its ID and whom to ask. Whoever runs a service can also let its requests pass alone:
 
 | Set in the service, and restart it | What happens |
 |---|---|
@@ -143,7 +143,7 @@ Do this when somebody leaves who knew it, or as often as your rules say.
 
 1. In the console, open the service and choose **Rotate** in the environment. The old secret keeps working for the grace period of the service.
 2. Give the service the new secret, and deploy it.
-3. The page of the service shows which credential each instance uses. When none uses the old one any more, you can revoke it.
+3. **Show instances** in the environment says which credential each instance uses. When none uses the old one any more, you can revoke it in the menu beside it.
 
 If the secret was stolen, revoke it at once. Running instances go on with the flows that they have, but an instance that starts needs the new secret.
 

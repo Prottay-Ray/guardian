@@ -47,7 +47,7 @@ A flow is, for example, *create booking → pay → confirm*. Applications keep 
 | `guardian-console` | Interface for all of it | `guardian-server` only |
 | `guardian-core` | Configuration, expressions, flow rules, cookie and storage contracts. No Spring and no Servlet API | |
 | `guardian-spring-boot-starter` | Filter, connection to Redis, auto-configuration, `FlowContext`. The only dependency for `CLIENT`. For `SERVER`, an application also needs the Redis client Lettuce | `guardian-server` in the background, runtime Redis (only for `SERVER`) |
-| `guardian-spring-boot-test` | Lets applications test their flows without a server | |
+| `guardian-spring-boot-starter-test` | Lets applications test their flows without a server | |
 | `guardian` | Documentation, deployment and examples | |
 
 - PostgreSQL is the truth for the configuration.

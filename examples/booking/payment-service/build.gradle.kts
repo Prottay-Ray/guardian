@@ -23,7 +23,7 @@ dependencies {
     implementation("io.projectreactor:reactor-core:3.8.10")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("io.github.prottay-ray:guardian-spring-boot-test:1.0.0-SNAPSHOT")
+    testImplementation("io.github.prottay-ray:guardian-spring-boot-starter-test:1.0.0-SNAPSHOT")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
