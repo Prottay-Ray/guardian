@@ -19,7 +19,7 @@ No images are published yet, so the first start says `denied` for the two images
 The first start created an administrator with a random password. This shows it:
 
 ```bash
-docker compose logs setup
+docker compose logs --tail 9 setup
 ```
 
 Open <http://localhost:3000> and sign in. The console then leads you from the empty installation to your first published flow. [Protect your first service](connect-a-service.md) goes the same way with an application of your own.

@@ -50,7 +50,10 @@ docker compose down --volumes >/dev/null 2>&1
 start
 sign_in
 first_password=$password
-docker compose logs setup | grep --quiet --fixed-strings "$password" || fail "The log does not show the password"
+# Each start adds to this log, and the guides only show the last one.
+start
+shown=$(docker compose logs --tail 9 setup | grep --count --fixed-strings "$password") || true
+[ "$shown" = 1 ] || fail "The command of the guides shows the password $shown times"
 status=$(post --header 'Content-Type: application/json' --data '{"name":"Smoke test"}' "$api/environments")
 [ "$status" = 201 ] || fail "Adding an environment answers $status"
 

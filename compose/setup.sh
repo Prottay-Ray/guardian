@@ -30,6 +30,6 @@ cat <<END
   Password  $(cat GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD)
 
   This password is for the first sign-in. Change it under Account.
-  To see this again: docker compose logs setup
+  To see this again: docker compose logs --tail 9 setup
 
 END

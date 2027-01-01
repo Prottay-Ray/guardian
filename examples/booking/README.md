@@ -112,7 +112,7 @@ It is blocked with `FLOW_RUN_OUTDATED`, because this run has already moved on fr
 This shows the password of the administrator. Sign in at <http://localhost:3000>:
 
 ```bash
-docker compose --file examples/booking/compose.yaml logs setup
+docker compose --file examples/booking/compose.yaml logs --tail 9 setup
 ```
 
 Open the flow *Booking*, and choose the stage *Pay* to see the check that stopped the wrong amount. Then change the mode in Development to *Monitor*, wait 30 seconds, and pay without a booking again. The request now passes, and the log of the payment service says that it would have been blocked. This is how you introduce a flow in a running system: first watch, then enforce.
