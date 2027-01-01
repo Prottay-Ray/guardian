@@ -20,7 +20,7 @@ The flow may belong to another team, or guardian-server may be down. The page of
 | Set in the service, and restart it | What happens |
 |---|---|
 | `guardian.monitored-flows=12`, with the ID of the flow. Several are separated by commas | This service only monitors the flow, and the console shows a warning at it. Other services still enforce it, also for users who broke a rule here. As an environment variable, it is `GUARDIAN_MONITOREDFLOWS`. **Remove it when the flow is corrected** |
-| `guardian.enabled=false` | Switches off all flows in this service. It also gets no values from earlier requests, so an application that needs them does not work |
+| `guardian.enabled=false`, or the environment variable `GUARDIAN_ENABLED=false` | Guardian [does nothing at all in this service](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md#switch-guardian-off), and a warning at every start says so. The service also gets no values from earlier requests, so an application that needs them does not work. **Other services still enforce their flows, and block users who did a stage here.** To stop a whole flow without the console, set it in all of its services. In a native image, it is fixed when you build it |
 
 ## When something else is wrong
 

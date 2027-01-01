@@ -39,7 +39,7 @@ flowchart LR
 | The Redis for runs loses its data | Have to start flows again that were in Redis. For at most 24 hours, an old cookie can repeat a stage | Notice nothing |
 | guardian-console | Notice nothing | Cannot open the console. The API still works |
 
-An emergency exit exists at every level: a flow can be switched to *Monitor* or off in the console, which reaches all services within 30 seconds, and `guardian.enabled=false` switches the SDK of one service off without guardian-server.
+An emergency exit exists at every level: a flow can be switched to *Monitor* or off in the console, which reaches all services within 30 seconds, and `guardian.enabled=false` switches the SDK of one service off without guardian-server, after a restart. [Operate Guardian](operations.md#when-you-cannot-change-the-flow) says what this means for the other services of a flow.
 
 ## Where data is
 
