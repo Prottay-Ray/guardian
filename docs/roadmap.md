@@ -41,6 +41,7 @@ A company can adopt Guardian when four things are true: it protects real request
 | Violations of all services in the console | Teams already have a place for metrics and logs, and Guardian delivers both. A second one would need storage and a retention policy |
 | Allowed networks for single stages, for example for a payment webhook | The application or its gateway already checks who calls a webhook, and a signature is stronger than an address |
 | Examples that are kept with a flow and run as tests | Trying out a flow comes first. Its use will show what is worth keeping |
+| Archiving old entries of the audit log and old versions of flows | Guardian already removes entries after a year, or after the time that an installation sets. Moving them to another place first needs a design of its own |
 | Notifications | Alerts belong into the monitoring that a company already has |
 | A library of flow templates | The booking example and import cover the start. Which templates help will show in use |
 | Merging edits that conflict | A conflict is always reported, and rare with small teams per flow |
@@ -69,5 +70,6 @@ A company can adopt Guardian when four things are true: it protects real request
 | A version names the rules that an SDK must know | Otherwise an older SDK would not check a rule that was added later, and nobody would notice |
 | Agents get tokens that only work for the MCP server, with at most the rights of an Editor | A token that also worked for the REST API could do everything that the tools leave out |
 | An SDK loads each version once | With 5,000 old versions, one change made every instance load 72 MB again. Settings are now separate from versions, which never change |
+| The audit log records what a coding agent changes, not what it reads | An agent reads far more often than a person. Its reads would hide the changes and fill the database. The log of guardian-server has every call |
 | Publishing to Production does not ask for the password again, changing roles does | Switching a faulty flow off must be fast. Changing who has power must be deliberate |
 | OSV-Scanner checks dependencies in every repository, and actions are pinned to a commit | One tool for Gradle, npm and images, which needs no account |
