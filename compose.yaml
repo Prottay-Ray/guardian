@@ -1,4 +1,4 @@
-# Starts Guardian on this computer, to try it out. docs/quickstart.md explains how.
+# Starts Guardian on this computer, to try it out. docs/start/quickstart.md explains how.
 # For production, use your own PostgreSQL, Redis, secrets and HTTPS instead.
 name: guardian
 

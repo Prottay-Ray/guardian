@@ -14,11 +14,11 @@
 
 <p align="center">
   <a href="#try-it">Try it</a> ·
-  <a href="docs/connect-a-service.md">Protect your first service</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="docs/production.md">Production</a> ·
-  <a href="docs/coding-agents.md">Coding agents</a> ·
-  <a href="docs/specification.md">Specification</a>
+  <a href="docs/start/first-service.md">Protect your first service</a> ·
+  <a href="docs/tutorials/index.md">Tutorials</a> ·
+  <a href="docs/operate/production.md">Production</a> ·
+  <a href="docs/agents/set-up.md">Coding agents</a> ·
+  <a href="docs/reference">Reference</a>
 </p>
 
 **Guardian checks each request to your backend services against what really happened before it: which steps succeeded, when, and with which values.**
@@ -26,8 +26,8 @@
 A login proves who sends a request. A schema proves that it is well formed. Neither knows that this booking costs 450, that it was never paid, or that this payment was already used. So every team writes these checks again, in every service, and one that is forgotten is a hole. With Guardian you draw the process once, and your services enforce it together:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-editor-dark.png">
-  <img src="docs/images/flow-editor-light.png" alt="The flow editor of Guardian. Create booking leads to Pay, and Pay leads to Confirm. The settings of one stage are open next to the flow.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.webp">
+  <img src="docs/images/editor-light.webp" alt="The flow editor of Guardian with four stages: Create booking, Pay, Payment received and Confirm booking. The settings of Pay are open next to the flow.">
 </picture>
 
 ## What it stops
@@ -52,8 +52,8 @@ All of these requests can be well formed and come from a user who is signed in. 
   </tr>
   <tr>
     <td valign="top"><b>Watch first, then enforce</b><br>A flow can start by only reporting what it would block. You see its effect on real traffic before anybody is stopped.</td>
-    <td valign="top"><b>Fast, and independent</b><br>Checks run inside your services, in <a href="https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/operation.md#what-it-costs">about 0.1 ms, or 1 ms with Redis</a>. No request waits for guardian-server.</td>
-    <td valign="top"><b>Ready for your organization</b><br>Access levels, single sign-on, an audit log, metrics and alerts. <a href="docs/coding-agents.md">Coding agents</a> can prepare flows, but never change production.</td>
+    <td valign="top"><b>Fast, and independent</b><br>Checks run inside your services, in <a href="docs/java-sdk/performance.md">about 0.1 ms, or 1 ms with Redis</a>. No request waits for guardian-server.</td>
+    <td valign="top"><b>Ready for your organization</b><br>Access levels, single sign-on, an audit log, metrics and alerts. <a href="docs/agents/set-up.md">Coding agents</a> can prepare flows, but never change production.</td>
   </tr>
 </table>
 
@@ -62,8 +62,8 @@ It fits checkouts, bookings, sign-ups, approvals, refunds, and every other proce
 **See why, before you publish.** Try a flow out with requests in the console. Here somebody pays 45, but the booking costs 450:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/try-out-dark.png">
-  <img src="docs/images/try-out-light.png" alt="Trying out a flow. Pay is blocked with status 409, because the amount in the request is 45 and the price in the context is 450.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/try-out-blocked-dark.webp">
+  <img src="docs/images/try-out-blocked-light.webp" alt="Trying out a flow. Pay is blocked with status 409, because the amount in the request is 45 and the price in the context is 450.">
 </picture>
 
 ## Try it
@@ -83,8 +83,8 @@ https://github.com/Prottay-Ray/guardian
    stop or change anything that already runs here.
 2. Clone the repository into a new folder, and start the example as examples/booking/README.md
    says. The first start builds everything and takes several minutes.
-3. Go through that README with curl: first try to cheat, then do it right, then try to pay
-   twice. Show me each answer, and say in one sentence why Guardian allowed or blocked the
+3. Go through docs/tutorials/1-start-and-cheat.md and docs/tutorials/8-pay-once.md with curl:
+   first try to cheat, then do it right, then try to pay twice. Show me each answer, and say in one sentence why Guardian allowed or blocked the
    request.
 4. Tell me the address of the console, and the command that shows me the password. Do not print
    the password yourself. Say what I should look at first in the console.
@@ -120,7 +120,7 @@ Guardian blocks the request before it reaches the payment service:
 }
 ```
 
-[The example](examples/booking/README.md) goes on from there, and shows the flow in the console.
+[The tutorials](docs/tutorials/index.md) go on from there: you read the flow, build it yourself, publish it, and try to pay twice.
 
 ## Use it in your application
 
@@ -140,19 +140,22 @@ Payment pay(@RequestBody Card card) {
 }
 ```
 
-[Protect your first service](docs/connect-a-service.md) goes through all of it in about ten minutes.
+[Protect your first service](docs/start/first-service.md) goes through all of it in about ten minutes.
 
 ## Documentation
 
 | I want to | Read |
 |---|---|
-| See a flow at work | [Booking example](examples/booking/README.md) |
-| Start Guardian without the example | [Quickstart](docs/quickstart.md) |
-| Connect my own application | [Protect your first service](docs/connect-a-service.md) |
-| Decide whether Guardian fits | [Architecture](docs/architecture.md): the parts, what happens when one fails, and who has to trust whom |
-| Run it in production | [Guardian in production](docs/production.md), the [Helm chart](deploy/helm/guardian/README.md), [monitoring](deploy/monitoring/README.md) and [operations](docs/operations.md) |
-| Let a coding agent help with flows | [Coding agents](docs/coding-agents.md): Claude Code and others, without access to Production |
-| Know the exact rules | [Specification](docs/specification.md) |
+| Know what Guardian is, and whether it fits | [What is Guardian?](docs/start/what-is-guardian.md) and [Does it fit?](docs/start/does-it-fit.md) |
+| Try every feature step by step | [Tutorials](docs/tutorials/index.md) with the booking example |
+| Connect my own application | [Protect your first service](docs/start/first-service.md) |
+| Copy a flow | [Recipes](docs/recipes/index.md) for a checkout, a webhook, a sign-up, an approval, a refund and a quote |
+| Use the console | [The console](docs/console/index.md), page by page |
+| Write code with the SDK | [Pass values](docs/java-sdk/context.md), [test](docs/java-sdk/testing.md), [find mistakes](docs/java-sdk/troubleshooting.md) and [the rest](docs/java-sdk) |
+| Understand how it works | [Flows](docs/concepts/flows.md), [architecture](docs/concepts/architecture.md) and [security](docs/concepts/security.md) |
+| Run it for my company | [Guardian in production](docs/operate/production.md), [Kubernetes](docs/operate/kubernetes.md), [monitoring](docs/operate/monitoring.md) and [incidents](docs/operate/incidents.md) |
+| Let a coding agent help | [Set up your agent](docs/agents/set-up.md), and [what it can never do](docs/agents/tools-and-limits.md) |
+| Look something up | [Reference](docs/reference): settings, expressions, codes, metrics and limits |
 
 ## Status
 

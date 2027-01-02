@@ -18,4 +18,4 @@ NOTE: trustedProxies is empty. All people seem to have the same address, so they
 for wrong passwords, and the audit log does not say where somebody was.
 {{- end }}
 
-https://github.com/Prottay-Ray/guardian/blob/main/docs/production.md says what comes next.
+https://github.com/Prottay-Ray/guardian/blob/main/docs/operate/production.md says what comes next.

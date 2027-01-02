@@ -51,7 +51,7 @@ create_certificates() {
   echo "subjectAltName=DNS:postgres.default,DNS:redis.default" > "$work/names"
   openssl x509 -req -in "$work/tls.csr" -days 2 -CA "$work/ca.pem" -CAkey "$work/ca.key" -CAcreateserial \
     -extfile "$work/names" -out "$work/tls.pem" 2> "$work/openssl"
-  # The rights are those in docs/configuration.md of guardian-server.
+  # The rights are those in docs/operate/databases.md.
   echo "user default off" > "$work/users.acl"
   echo "user guardian on >$password resetchannels ~AUTH:* ~GUARDIAN:* ~SDK:* ~spring:session:* -@all +ping +info +get +mget +set +incr +decr +del +exists +rename +time +hget +hgetall +hvals +hset +hmset +hdel +pexpire +pexpireat +pttl +zadd +zrem +zcard +zrange +zrevrange +zrangebyscore +zremrangebyscore +eval +evalsha +client|setinfo +client|setname" \
     >> "$work/users.acl"
@@ -113,7 +113,7 @@ status=$(status_of --cookie-jar "$work/jar" --cookie "$work/jar" --header "X-XSR
   "http://localhost:$web_port/api/v1/auth/login")
 [ "$status" = 204 ] || fail "Signing in answered $status: $(cat "$work/answer")"
 
-echo "Remove the first password, as production.md says. The update below then starts without it"
+echo "Remove the first password, as docs/operate/kubernetes.md says. The update below then starts without it"
 kube --namespace guardian patch secret guardian --type json \
   --patch '[{"op": "remove", "path": "/data/GUARDIAN_BOOTSTRAP_ADMIN_PASSWORD"}]' > "$work/secret" \
   || fail "The first password cannot be removed"

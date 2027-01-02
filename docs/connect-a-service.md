@@ -176,7 +176,7 @@ request.segments[1] == string(context.tripId)
 | Use a value of the first request in the second one | [Pass values on](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/context.md#pass-values-on) |
 | Answer blocked requests in your own way, for example with a redirect | [Answer blocked requests](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/blocked-requests.md#answer-blocked-requests) |
 | Let a flow cover several services | [Several services in one flow](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/several-services.md#several-services-in-one-flow) |
-| Make sure that a payment counts exactly once | [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md), and the [booking example](../examples/booking/README.md#try-to-pay-twice) |
+| Make sure that a payment counts exactly once | [Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md), and the [booking example](tutorials/8-pay-once.md) |
 | Test your application without a Guardian server | [Test your application](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/testing.md#test-your-application) |
 | Protect the runs of users who sign in | [Let a run belong to its user](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/users.md) |
 | Run Guardian for your company | [Guardian in production](production.md) |

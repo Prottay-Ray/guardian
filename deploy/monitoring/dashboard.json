@@ -427,7 +427,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Refused requests by reason",
-      "description": "Blocked, and would be blocked in MONITOR. docs/operation.md of guardian-java-sdk explains each reason",
+      "description": "Blocked, and would be blocked in MONITOR. docs/java-sdk/metrics-and-logs.md of guardian explains each reason",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"

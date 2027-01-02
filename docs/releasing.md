@@ -63,7 +63,7 @@ The repositories are public, so everybody can see a release candidate. GitHub ma
    GUARDIAN_VERSION=1.0.0-rc.1 docker compose up --no-build --wait
    ```
 
-It uses the ports 3000 and 8080. The [quickstart](quickstart.md) says how to choose others, and how to go on from there. Use everything that matters to you, best on a computer that has never seen Guardian. When something is wrong, correct it on `main` and try `v1.0.0-rc.2`.
+It uses the ports 3000 and 8080. The [quickstart](start/quickstart.md) says how to choose others, and how to go on from there. Use everything that matters to you, best on a computer that has never seen Guardian. When something is wrong, correct it on `main` and try `v1.0.0-rc.2`.
 
 ## Every release
 
@@ -91,9 +91,9 @@ It uses the ports 3000 and 8080. The [quickstart](quickstart.md) says how to cho
 |---|---|---|
 | [compose.yaml](../compose.yaml) | `${GUARDIAN_VERSION:-main}`, twice, which is built from the sources | The version, so that everybody starts the images of the release |
 | [deploy/helm/guardian/Chart.yaml](../deploy/helm/guardian/Chart.yaml) | `1.0.0` is there already | `version` and `appVersion`. The release takes both from the tag |
-| [The README of the chart](../deploy/helm/guardian/README.md) and [production.md](production.md#images) | Say how to build the images | Say where the images and the chart are |
-| [quickstart.md](quickstart.md) and [the README](../README.md) | Say that the first start builds the images | Remove it |
-| [connect-a-service.md](connect-a-service.md) | Step 2 builds the SDK | Only the dependency with its version is left |
+| [Guardian on Kubernetes](operate/kubernetes.md) and [Guardian in production](operate/production.md#images) | Say how to build the images | Say where the images and the chart are |
+| [The quickstart](start/quickstart.md), [lesson 1](tutorials/1-start-and-cheat.md) and [the README](../README.md) | Say that the first start builds the images | Remove it |
+| [Protect your first service](start/first-service.md) | Step 2 builds the SDK | Only the dependency with its version is left |
 | [SECURITY.md](../SECURITY.md) and [status.md](status.md) | Say that Guardian has not been released | Remove it |
 
 ## When something goes wrong
