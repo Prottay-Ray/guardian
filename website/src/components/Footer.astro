@@ -1,6 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
-import { BASE, REPOSITORY } from '../lib/site';
+import { BASE, CONTACT, REPOSITORY } from '../lib/site';
 
 const links = [
   ['GitHub', REPOSITORY],
@@ -12,7 +12,13 @@ const links = [
 
 <Default><slot /></Default>
 <div class="about print:hidden">
-  <p>Guardian is open source, under the Apache License 2.0.</p>
+  <div>
+    <p>
+      Questions or ideas? Write to <a class="contact" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>,
+      {' '}or to <a class="contact" href={CONTACT.linkedIn} rel="me">Prottay Ray on LinkedIn</a>.
+    </p>
+    <p>Guardian is open source, under the Apache License 2.0.</p>
+  </div>
   <nav aria-label="About Guardian">
     {links.map(([label, href]) => <a href={href}>{label}</a>)}
   </nav>
@@ -35,12 +41,18 @@ const links = [
   }
   nav {
     display: flex;
+    align-self: start;
     flex-wrap: wrap;
     gap: 1.25rem;
   }
   a {
     color: var(--muted);
     text-decoration: none;
+  }
+  .contact {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
   a:hover {
     color: var(--ink);
