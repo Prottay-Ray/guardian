@@ -55,6 +55,9 @@ jobs:
       - name: Compare the shared examples
         if: steps.access.outputs.available == 'true'
         run: python3 .github/check_shared_files.py
+      - name: Compare the reference with the code
+        if: steps.access.outputs.available == 'true'
+        run: python3 .github/check_reference.py
       - name: Check the links between the repositories
         if: steps.access.outputs.available == 'true'
         run: python3 .github/check_links_between_repositories.py

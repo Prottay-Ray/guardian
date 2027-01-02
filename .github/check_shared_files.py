@@ -18,6 +18,7 @@ SHARED_WITH_SDK = (
     "hmac-vectors.json",
     "path-examples.json",
 )
+FLOW_FILE = Path(__file__).resolve().parent.parent / "docs/reference/flow-file.md"
 JSON_BLOCK = re.compile(r"^```json\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 
@@ -47,9 +48,9 @@ def problems() -> list[str]:
         for copy in copies:
             if copy.read_bytes() != (examples / name).read_bytes():
                 found.append(f"{name} is not the same in guardian-server and in guardian-java-sdk")
-    documented = map(parsed, JSON_BLOCK.findall((sdk / "docs/flow-file.md").read_text("utf-8")))
+    documented = map(parsed, JSON_BLOCK.findall(FLOW_FILE.read_text("utf-8")))
     if json.loads((examples / "flow-file-example.json").read_text("utf-8")) not in documented:
-        found.append("docs/flow-file.md of guardian-java-sdk does not show flow-file-example.json of guardian-server")
+        found.append("docs/reference/flow-file.md does not show flow-file-example.json of guardian-server")
     script = Path(__file__).with_name("release_notes.py")
     for repository in (server, source("GUARDIAN_CONSOLE_SOURCE"), sdk):
         copy = repository / ".github/release_notes.py"
