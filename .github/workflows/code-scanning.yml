@@ -1,6 +1,6 @@
 name: Code scanning
 
-# Looks for security mistakes in the scripts and workflows. GitHub offers this for free only to public repositories, so
+# Looks for security mistakes in the scripts, the workflows and the website. GitHub offers this for free only to public repositories, so
 # it skips itself in a private copy.
 on:
   pull_request:
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, python]
+        language: [actions, javascript-typescript, python]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

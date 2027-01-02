@@ -1,0 +1,164 @@
+---
+import { REPOSITORY, pathOf } from '../lib/site';
+
+const requests = [
+  { request: 'POST /payments', body: '{"amount": 450}', status: 200, why: 'It is the price of the booking', allowed: true },
+  { request: 'POST /payments', body: '{"amount": 45}', status: 409, why: 'The booking costs 450', allowed: false },
+  { request: 'POST /bookings/7/confirm', body: '', status: 409, why: 'Booking 7 was never paid', allowed: false },
+];
+---
+
+<div class="hero">
+  <div>
+    <h1 id="_top">The right order.<br />The right values.</h1>
+    <p class="lead">
+      Guardian checks each request to your backend services against <strong>what really happened before it</strong>: which steps succeeded, when, and with which values.
+    </p>
+    <p class="actions">
+      <a class="primary" href={pathOf('start/quickstart')}>Get started</a>
+      <a class="secondary" href={pathOf('start/what-is-guardian')}>What is Guardian?</a>
+    </p>
+    <p class="facts">Open source · Self-hosted · For Java and Spring Boot · <a href={REPOSITORY}>GitHub</a></p>
+  </div>
+
+  <figure>
+    <figcaption>A booking costs 450. What reaches your code?</figcaption>
+    <ol>
+      {
+        requests.map(({ request, body, status, why, allowed }) => (
+          <li class={allowed ? 'allowed' : 'blocked'}>
+            <code>{request} <span>{body}</span></code>
+            <p>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d={allowed ? 'm5 12.5 4.5 4.5L19 7.5' : 'M6.5 6.5l11 11m0-11-11 11'} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <b>{status} {allowed ? 'Allowed' : 'Blocked'}</b>
+              <span>{why}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </figure>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: center;
+    gap: 2.5rem 4rem;
+    padding-block: clamp(1.5rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+  h1 {
+    color: var(--ink);
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .lead {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+    line-height: 1.55;
+  }
+  .lead strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .actions a {
+    padding: 0.6rem 1.15rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.5rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .primary {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .primary:hover {
+    background: color-mix(in srgb, var(--ink) 85%, var(--surface));
+  }
+  .actions .secondary {
+    border-color: var(--line-medium);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--raised);
+  }
+  .actions .secondary:hover {
+    background: var(--hover);
+  }
+  .facts {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .facts a {
+    color: inherit;
+  }
+  figure {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--canvas) radial-gradient(var(--line-medium) 1px, transparent 1px) 0 0 / 20px 20px;
+    padding: 1.25rem;
+  }
+  figcaption {
+    width: fit-content;
+    background: var(--canvas);
+    padding-inline-end: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  ol {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: var(--surface);
+    box-shadow: var(--raised);
+  }
+  code {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  code span {
+    color: var(--muted);
+  }
+  li p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.45rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  li p span {
+    color: var(--muted);
+  }
+  b {
+    font-weight: 600;
+  }
+  .allowed :is(svg, b) {
+    color: var(--success);
+  }
+  .blocked :is(svg, b) {
+    color: var(--danger);
+  }
+</style>

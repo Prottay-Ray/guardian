@@ -32,6 +32,17 @@ updates:
     groups:
       spring-boot:
         patterns: ["org.springframework.boot*"]
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # astro check does not support a newer one yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

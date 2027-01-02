@@ -1,0 +1,50 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { BASE, REPOSITORY } from '../lib/site';
+
+const links = [
+  ['GitHub', REPOSITORY],
+  ['Changelog', `${REPOSITORY}/blob/main/CHANGELOG.md`],
+  ['Security', `${REPOSITORY}/blob/main/SECURITY.md`],
+  ['Contribute', `${REPOSITORY}/blob/main/CONTRIBUTING.md`],
+  ['llms.txt', `${BASE}/llms.txt`],
+];
+---
+
+<Default><slot /></Default>
+<div class="about print:hidden">
+  <p>Guardian is open source, under the Apache License 2.0.</p>
+  <nav aria-label="About Guardian">
+    {links.map(([label, href]) => <a href={href}>{label}</a>)}
+  </nav>
+</div>
+
+<style>
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  p {
+    margin: 0;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+  a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+</style>

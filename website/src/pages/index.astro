@@ -1,0 +1,216 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import dark from '../../../docs/images/editor-dark.webp';
+import light from '../../../docs/images/editor-light.webp';
+import { BASE, TAGLINE, pathOf } from '../lib/site';
+
+const reasons = [
+  ['Values, not only order', 'A check compares any field of a request with what an earlier step stored, even when another service did it.'],
+  ['Context for your code', 'The booking ID or the price is there in the next service, without a table, an extra call or trust in the browser.'],
+  ['Nothing to rewrite', 'Guardian does not run your process, it guards it. Storing a value for later is one line, and you can take Guardian out again.'],
+  ['Watch first, then enforce', 'A flow can start by only reporting what it would block. You see its effect on real traffic before anybody is stopped.'],
+  ['Fast, and independent', 'Checks run inside your services, in about 0.1 ms, or 1 ms with Redis. No request waits for guardian-server.'],
+  ['Ready for your organization', 'Access levels, single sign-on, an audit log, metrics and alerts. Coding agents prepare flows, but never change Production.'],
+];
+
+const ways = [
+  ['Try it out', 'Start a complete example on your computer and try to cheat. Then build the flow yourself.', 'tutorials', '11 tutorials'],
+  ['Protect a service', 'Add the SDK to a Spring Boot application, and block the first request.', 'start/first-service', 'Step by step'],
+  ['Copy a flow', 'Checkout, webhook, sign-up, approval, refund and quote, with files to import.', 'recipes', '6 recipes'],
+  ['Use the console', 'Build, try out, publish and watch flows, with every setting explained.', 'console', 'Guide'],
+  ['Run it for your company', 'Production, Kubernetes, single sign-on, monitoring, backups and updates.', 'operate/production', 'Checklist'],
+  ['Look something up', 'Expressions, settings, error codes, metrics and limits.', 'reference/expressions', 'Reference'],
+] as const;
+
+const code = `@PostMapping("/bookings")
+Booking create(@RequestBody Trip trip) {
+    Booking booking = bookings.create(trip);
+    flowContext.put("bookingId", booking.id());
+    flowContext.put("price", booking.price());
+    return booking;
+}`;
+---
+
+<StarlightPage
+  frontmatter={{ title: 'Guardian', description: TAGLINE, template: 'splash', hero: { tagline: TAGLINE }, pagefind: false, lastUpdated: false }}
+>
+  <div class="landing not-content">
+    <Image class="shot only-light" src={light} alt="The editor of Guardian with a flow of four stages. The settings of the stage Pay are open beside it." widths={[800, 1200, light.width]} sizes="(min-width: 72rem) 70rem, 100vw" loading="eager" />
+    <Image class="shot only-dark" src={dark} alt="The editor of Guardian with a flow of four stages. The settings of the stage Pay are open beside it." widths={[800, 1200, dark.width]} sizes="(min-width: 72rem) 70rem, 100vw" loading="eager" />
+
+    <section aria-labelledby="different">
+      <h2 id="different">Draw the process once. Your services enforce it together.</h2>
+      <p class="intro">
+        A login proves who sends a request. A schema proves that it is well formed. Neither knows that this booking costs 450, that it was never paid, or that this payment was already used.
+      </p>
+      <ul class="reasons">
+        {reasons.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="split" aria-labelledby="code">
+      <div>
+        <h2 id="code">One line to remember a value. One condition to check it.</h2>
+        <p class="intro">
+          A simple flow needs no change to your code at all. To compare values, store them where they are created. The next service can then check them, before its controller runs.
+        </p>
+        <p><a href={pathOf('java-sdk/context')}>Pass values to later requests</a></p>
+      </div>
+      <div>
+        <Code code={code} lang="java" title="booking-service" />
+        <Code code="request.body.amount == context.price" lang="js" title="The check of the stage Pay, in payment-service" />
+      </div>
+    </section>
+
+    <section aria-labelledby="ways">
+      <h2 id="ways">Where do you want to begin?</h2>
+      <ul class="ways">
+        {
+          ways.map(([title, text, page, kind]) => (
+            <li>
+              <span>{kind}</span>
+              <h3><a href={pathOf(page)}>{title}</a></h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="agents" aria-labelledby="agents">
+      <div>
+        <h2 id="agents">Made for your coding agent, too</h2>
+        <p class="intro">
+          Every page is also there as Markdown, and <a href={`${BASE}/llms.txt`}>llms.txt</a> lists them all. With the tools of Guardian, an agent explains a flow, prepares a new one and tests it. You decide what goes to Production.
+        </p>
+      </div>
+      <a class="button" href={pathOf('agents/set-up')}>Set up your agent</a>
+    </section>
+  </div>
+</StarlightPage>
+
+<style>
+  .landing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3rem, 8vw, 5.5rem);
+    padding-bottom: 2rem;
+  }
+  .shot {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    box-shadow: var(--floating);
+  }
+  h2 {
+    max-width: 38rem;
+    color: var(--ink);
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .intro {
+    max-width: 42rem;
+    margin-top: 0.85rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+  p a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  li p {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .reasons {
+    gap: 2rem 2.5rem;
+  }
+  .reasons li {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-medium);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: center;
+    gap: 2rem 4rem;
+  }
+  .split > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+  }
+  .ways {
+    gap: 1rem;
+  }
+  .ways li {
+    position: relative;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: var(--raised);
+    transition: border-color 0.15s;
+  }
+  .ways li:hover {
+    border-color: var(--accent);
+  }
+  .ways span {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .ways h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ways h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--canvas);
+  }
+  .agents > div {
+    flex: 1 1 26rem;
+  }
+  .button {
+    padding: 0.6rem 1.15rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: 500;
+    text-decoration: none;
+  }
+</style>

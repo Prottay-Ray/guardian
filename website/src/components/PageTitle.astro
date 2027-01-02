@@ -1,0 +1,155 @@
+---
+import { SECTIONS } from '../sidebar';
+import { SITE, markdownPathOf } from '../lib/site';
+
+const { entry } = Astro.locals.starlightRoute;
+const isDocument = entry.filePath?.startsWith('../docs/');
+const section = SECTIONS.find(({ pages }) => pages.includes(entry.id))?.label;
+const markdown = markdownPathOf(entry.id);
+const question = encodeURIComponent(`Read ${SITE}${markdown} and help me with my questions about it.`);
+---
+
+{section && <p class="section">{section}</p>}
+<div class="title">
+  <h1 id="_top">{entry.data.title}</h1>
+  {
+    isDocument && (
+      <page-actions class="print:hidden">
+        <button type="button" data-copy={markdown}>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V9ZM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span aria-live="polite">Copy page</span>
+        </button>
+        <details>
+          <summary aria-label="Use this page with an agent">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <ul>
+            <li><a href={markdown}>View as Markdown</a></li>
+            <li><a href={`https://claude.ai/new?q=${question}`} rel="noopener">Ask Claude about this page</a></li>
+            <li><a href={`https://chatgpt.com/?q=${question}`} rel="noopener">Ask ChatGPT about this page</a></li>
+          </ul>
+        </details>
+      </page-actions>
+    )
+  }
+</div>
+
+<style>
+  .section {
+    margin: 0 0 0.25rem;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  h1 {
+    flex: 1 1 18rem;
+    color: var(--ink);
+    font-size: var(--sl-text-h1);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  page-actions {
+    position: relative;
+    display: inline-flex;
+    margin-top: 0.3rem;
+    border: 1px solid var(--line-medium);
+    border-radius: 0.375rem;
+    background: var(--surface);
+    box-shadow: var(--raised);
+    font-size: 0.8125rem;
+  }
+  button,
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2rem;
+    padding: 0 0.7rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  summary {
+    padding: 0 0.45rem;
+    border-inline-start: 1px solid var(--line);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  button:hover,
+  summary:hover {
+    background: var(--hover);
+  }
+  ul {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 0;
+    top: calc(100% + 0.35rem);
+    min-width: 15rem;
+    margin: 0;
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    box-shadow: var(--floating);
+    list-style: none;
+  }
+  li a {
+    display: block;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.3rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  li a:hover {
+    background: var(--hover);
+  }
+  @media (max-width: 40rem) {
+    ul {
+      inset-inline: 0 auto;
+    }
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    const label = button.querySelector('span')!;
+    button.addEventListener('click', async () => {
+      try {
+        const answer = await fetch(button.dataset.copy!);
+        if (!answer.ok) throw new Error(String(answer.status));
+        await navigator.clipboard.writeText(await answer.text());
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Could not copy';
+      }
+      setTimeout(() => (label.textContent = 'Copy page'), 2000);
+    });
+  }
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('page-actions details')) {
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+  }
+</script>

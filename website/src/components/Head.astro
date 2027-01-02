@@ -1,0 +1,80 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+import { BASE, SITE, markdownPathOf } from '../lib/site';
+
+const { entry } = Astro.locals.starlightRoute;
+const isDocument = entry.filePath?.startsWith('../docs/');
+---
+
+<Default><slot /></Default>
+<meta property="og:image" content={`${SITE}${BASE}/social-preview.png`} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="alternate" type="text/plain" href={`${BASE}/llms.txt`} title="All pages, for agents" />
+{isDocument && <link rel="alternate" type="text/markdown" href={markdownPathOf(entry.id)} title="This page as Markdown" />}
+
+<script>
+  // A table that is wider than the screen can be moved with the keyboard too.
+  const tables = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+      else target.removeAttribute('tabindex');
+    }
+  });
+  for (const table of document.querySelectorAll('.sl-markdown-content table')) tables.observe(table);
+
+  // Only pages with a diagram load the library that draws it.
+  const diagrams = [...document.querySelectorAll<HTMLElement>('pre.mermaid')];
+  if (diagrams.length > 0) {
+    const sources = diagrams.map((diagram) => diagram.textContent ?? '');
+    const { default: mermaid } = await import('mermaid');
+    let count = 0;
+    const headings = [...document.querySelectorAll('h1, main h2, main h3')];
+    const nameOf = (diagram: HTMLElement) => {
+      const before = headings.filter(
+        (it) => it.compareDocumentPosition(diagram) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      return `Diagram: ${before.at(-1)?.textContent?.trim()}`;
+    };
+
+    async function draw() {
+      const style = getComputedStyle(document.documentElement);
+      const colour = (name: string) => style.getPropertyValue(`--${name}`).trim();
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        fontFamily: style.getPropertyValue('--sl-font'),
+        themeVariables: {
+          background: colour('surface'),
+          primaryColor: colour('surface'),
+          primaryBorderColor: colour('line-strong'),
+          primaryTextColor: colour('ink'),
+          secondaryColor: colour('accent-soft'),
+          tertiaryColor: colour('canvas'),
+          tertiaryBorderColor: colour('line-medium'),
+          lineColor: colour('muted'),
+          textColor: colour('ink'),
+          edgeLabelBackground: colour('canvas'),
+          actorBkg: colour('surface'),
+          actorBorder: colour('line-strong'),
+          signalColor: colour('muted'),
+          signalTextColor: colour('ink'),
+          noteBkgColor: colour('accent-soft'),
+          noteBorderColor: colour('accent'),
+          noteTextColor: colour('ink'),
+          fontSize: '14px',
+        },
+      });
+      for (const [index, diagram] of diagrams.entries()) {
+        const { svg } = await mermaid.render(`diagram-${++count}`, sources[index] ?? '');
+        diagram.innerHTML = svg;
+        diagram.firstElementChild?.setAttribute('aria-label', nameOf(diagram));
+        diagram.dataset.drawn = '';
+      }
+    }
+
+    await draw();
+    new MutationObserver(() => void draw()).observe(document.documentElement, {
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>

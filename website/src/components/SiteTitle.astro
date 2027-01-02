@@ -1,0 +1,31 @@
+---
+import { BASE } from '../lib/site';
+---
+
+<a href={`${BASE}/`} class="site-title">
+  <img src={`${BASE}/favicon.svg`} alt="" width="28" height="28" />
+  <span translate="no">Guardian</span>
+  <span class="part">Docs</span>
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  img {
+    border-radius: 0.4rem;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 16%);
+  }
+  .part {
+    color: var(--muted);
+    font-weight: 400;
+    margin-inline-start: -0.25rem;
+  }
+</style>
