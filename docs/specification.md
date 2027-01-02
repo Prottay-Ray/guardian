@@ -90,7 +90,7 @@ The migrations in `guardian-server/src/main/resources/db/migration` define the s
 ## D. People and access
 
 - An account is an administrator or a member. Members see only the projects and flows they were added to. The higher level counts.
-- The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403. For projects and flows, the answer names the level they need. [The concepts of the server](https://github.com/Prottay-Ray/guardian-server/blob/main/docs/concepts.md#access) have the full table.
+- The server decides every access. What someone cannot see is answered with 404, and what they cannot change with 403. For projects and flows, the answer names the level they need. [Who can do what](concepts/access.md) has the full table.
 - Only managers and administrators change what runs in Production and in other protected environments. Coding agents never do.
 - **Only administrators assign a service to a project.** A flow can block requests of its services, so this decides who can do that. Members see only the services of their projects. Whoever sees a service also sees which flows use it, of all projects: their names, projects, environments and modes, and whom to ask. What is in these flows stays hidden.
 - With single sign-on (OpenID Connect), the identity provider decides who signs in. Local passwords can then remain for emergencies.
@@ -211,7 +211,7 @@ response.statusCode >= 200 && response.statusCode < 300
 - All values of a group must match. One matching group is enough.
 - Groups that belong together agree in name, order, number and types. guardian-server checks the name and the number when a version is finalized. A difference in order or type only means that no run is found.
 - An expression that fails never counts as success.
-- **A request matcher has to fit every request that reaches the same code.** Guardian leaves a request alone that fits no stage. For a part of the path that changes, use `[^/]+`, which the console writes for `{}`. `[0-9]+` leaves a way around the flow, because [an application also reads other texts as a number](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/applications.md#a-part-of-a-path-that-changes), such as `0x7`.
+- **A request matcher has to fit every request that reaches the same code.** Guardian leaves a request alone that fits no stage. For a part of the path that changes, use `[^/]+`, which the console writes for `{}`. `[0-9]+` leaves a way around the flow, because [an application also reads other texts as a number](java-sdk/applications.md#a-part-of-a-path-that-changes), such as `0x7`.
 - `request.path` is already decoded, without path parameters, repeated slashes and a slash at the end. Upper and lower case stay different.
 - The pattern of `matches()` is a text in the expression itself, and never comes from the request. A pattern can take far more time than its length suggests.
 - One evaluation has a limited amount of work, see section I.
@@ -269,7 +269,7 @@ A version is delivered when it has a stage in the calling service, and after new
 
 ## J. Runtime state
 
-[Runs in Redis](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/redis.md) of the SDK has the names of the keys.
+[What is in Redis](java-sdk/server-side-storage.md#what-is-in-redis) has the names of the keys.
 
 **A run** has these values. With `CLIENT` they are in the cookie. With `SERVER` they are in Redis under the ID of the run, and the cookie only refers to them, with the ID of the run and its version. Both kinds of cookie also name the flow, the environment and the audience.
 

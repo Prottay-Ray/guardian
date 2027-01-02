@@ -51,7 +51,7 @@ git clone https://github.com/Prottay-Ray/guardian-java-sdk.git ../guardian-java-
 ../guardian-java-sdk/gradlew --project-dir ../guardian-java-sdk publishToMavenLocal
 ```
 
-In `build.gradle.kts` of your application, add the local repository and the starter. [This is how it looks with Maven](https://github.com/Prottay-Ray/guardian-java-sdk#by-hand):
+Then add the starter. With Gradle, `build.gradle.kts` needs the local repository too:
 
 ```kotlin
 repositories {
@@ -62,6 +62,16 @@ repositories {
 dependencies {
     implementation("io.github.prottay-ray:guardian-spring-boot-starter:1.0.0-SNAPSHOT")
 }
+```
+
+With Maven, which looks into the local repository by itself, this goes into `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>io.github.prottay-ray</groupId>
+    <artifactId>guardian-spring-boot-starter</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+</dependency>
 ```
 
 ## 3. Connect the application

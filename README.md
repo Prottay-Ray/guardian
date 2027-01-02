@@ -92,7 +92,7 @@ https://github.com/Prottay-Ray/guardian
    images. Do not run them.
 ```
 
-To protect a service of your own, go into its folder and use [the prompt of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk#with-your-ai-agent). There is also one [to prepare a flow](https://github.com/Prottay-Ray/guardian-console#with-your-ai-agent) and one [to run Guardian for your team](https://github.com/Prottay-Ray/guardian-server#with-your-ai-agent).
+[Set up your agent](docs/agents/set-up.md#ask-for-a-whole-task) has prompts to connect a service of your own, to prepare a flow, and to run Guardian for your team.
 
 ### By hand
 
