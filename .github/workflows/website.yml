@@ -1,6 +1,6 @@
 name: Website
 
-# Builds the documentation, and puts it on GitHub Pages once Pages is switched on in the settings of the repository.
+# Builds the documentation, and puts it on GitHub Pages. In a fork, this only happens once Pages is switched on in its settings.
 on:
   pull_request:
   push:
