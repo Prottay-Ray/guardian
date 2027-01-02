@@ -20,7 +20,7 @@ So update [the server first](../operate/update.md), and the services whenever it
 | Web framework | Spring MVC. **Not WebFlux** |
 | Redis for runs | A single Redis, with or without replica and Sentinel. Not Redis Cluster. [What it needs](../java-sdk/server-side-storage.md#set-up-redis) |
 | Native images of GraalVM | Yes, [tried by hand](../java-sdk/applications.md#native-image) |
-| Other languages | Not yet. [The API for SDKs](sdk-api.md) is described for whoever wants to write one |
+| Other languages | Planned, and not there yet. [The API for SDKs](sdk-api.md) is described for whoever wants to write one |
 
 [Applications of every kind](../java-sdk/applications.md) has Spring Security, proxies, CORS and more.
 

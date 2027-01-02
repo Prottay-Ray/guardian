@@ -8,7 +8,7 @@ import { BASE, TAGLINE, pathOf } from '../lib/site';
 
 const reasons = [
   ['Values, not only order', 'A check compares any field of a request with what an earlier step stored, even when another service did it.'],
-  ['Context for your code', 'The booking ID or the price is there in the next service, without a table, an extra call or trust in the browser.'],
+  ['Values that only matter now', 'A locked price, a seat on hold or the ID of a payment session reaches the next service, without a table for it, an extra call or trust in the browser.'],
   ['Nothing to rewrite', 'Guardian does not run your process, it guards it. Storing a value for later is one line, and you can take Guardian out again.'],
   ['Watch first, then enforce', 'A flow can start by only reporting what it would block. You see its effect on real traffic before anybody is stopped.'],
   ['Fast, and independent', 'Checks run inside your services, in about 0.1 ms, or 1 ms with Redis. No request waits for guardian-server.'],
@@ -54,7 +54,7 @@ Booking create(@RequestBody Trip trip) {
       <div>
         <h2 id="code">One line to remember a value. One condition to check it.</h2>
         <p class="intro">
-          A simple flow needs no change to your code at all. To compare values, store them where they are created. The next service can then check them, before its controller runs.
+          A simple flow needs no change to your code at all. To compare values, store them where they are created. The next service can then check them, before its controller runs. Change the rules in the console whenever you like, without a deployment.
         </p>
         <p><a href={pathOf('java-sdk/context')}>Pass values to later requests</a></p>
       </div>

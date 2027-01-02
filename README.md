@@ -47,7 +47,7 @@ All of these requests can be well formed and come from a user who is signed in. 
 <table>
   <tr>
     <td width="33%" valign="top"><b>Values, not only order</b><br>A check compares any field of a request with what an earlier step stored, even when another service did it: <code>request.body.amount == context.price</code></td>
-    <td width="33%" valign="top"><b>Context for your code</b><br>The booking ID or the price is there in the next service, without a table, an extra call or trust in the browser.</td>
+    <td width="33%" valign="top"><b>Values that only matter now</b><br>A locked price, a seat on hold or the ID of a payment session reaches the next service, without a table for it, an extra call or trust in the browser.</td>
     <td width="33%" valign="top"><b>Nothing to rewrite</b><br>Guardian does not run your process, it guards it. Storing a value for later is one line, and you can take Guardian out again.</td>
   </tr>
   <tr>
@@ -56,6 +56,9 @@ All of these requests can be well formed and come from a user who is signed in. 
     <td valign="top"><b>Ready for your organization</b><br>Access levels, single sign-on, an audit log, metrics and alerts. <a href="docs/agents/set-up.md">Coding agents</a> can prepare flows, but never change production.</td>
   </tr>
 </table>
+
+> [!NOTE]
+> The booking example is simple on purpose, to show how Guardian works. A check against a table that the service has anyway can stay in your code. Guardian helps most with [values that only matter for some minutes](docs/start/does-it-fit.md#values-that-only-matter-for-some-minutes), and with steps in other services.
 
 It fits checkouts, bookings, sign-ups, approvals, refunds, and every other process that takes several requests. It works next to your API gateway and your login, and replaces neither.
 
@@ -124,7 +127,7 @@ Guardian blocks the request before it reaches the payment service:
 
 ## Use it in your application
 
-You need Java 17 and Spring Boot 3.5 or 4.
+You need Java 17 and Spring Boot 3.5 or 4. SDKs for more languages and frameworks are planned.
 
 1. **Add one dependency** and a few settings to your services.
 2. **Draw the flow** in the console, or let your coding agent prepare it.
@@ -172,7 +175,7 @@ Payment pay(@RequestBody Card card) {
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says where a change belongs and how to test it. Please report vulnerabilities as [SECURITY.md](SECURITY.md) says, and not in an issue. [CHANGELOG.md](CHANGELOG.md) lists what changed.
+[CONTRIBUTING.md](CONTRIBUTING.md) says where a change belongs and how to test it. Please report vulnerabilities as [SECURITY.md](SECURITY.md) says, and not in an issue.
 
 ## License
 
