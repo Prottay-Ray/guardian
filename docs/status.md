@@ -4,7 +4,7 @@ Updated on 2 January 2027, after the owner had tried the console and the SDK had
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `37fe89e`, guardian-console `3434646`, guardian-java-sdk `0887265`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `37fe89e`, guardian-console `3434646`, guardian-java-sdk `88018b4`.
 
 | Part | State |
 |---|---|
@@ -33,7 +33,12 @@ The work for 1.0 is finished. The coordinator read the code that decides about s
 **On 1 and 2 January,** the owner tried the console, and the findings are closed. An administrator can let an agent read the audit log. The build of the server and of the SDK now checks what can be null.
 
 - **Used and read by the coordinator:** the page of a service, connecting an agent among 120 flows, assigning several services, importing by pasting JSON, the overview of a flow, and dates with their time zone, in Chrome, mostly in light, dark and the size of a phone. Three agents with different rights read the audit log. `guardian.enabled` was switched off and on again in the booking example.
-- **Only from the reports of the developers:** 200 projects with 2,000 flows, assigning a service that fails, a native image that cannot switch Guardian off, and a trial of the SDK with Java 11 and Spring Boot 2.7. The tests reach 98.7% of the lines of the server and 97.2% of the SDK. This was measured once.
+- **Only from the reports of the developers:** 200 projects with 2,000 flows, assigning a service that fails, a native image that cannot switch Guardian off, and a trial of the SDK with Java 11 and Spring Boot 2.7. The tests reach 98.7% of the lines of the server and 97.2% of the SDK. This was measured once, before the change below.
+
+**Later on 2 January,** the SDK got one rule for its own failures: they never break a request of the application. Before, only a failure while one flow was checked was handled. The [specification](specification.md#failures-and-load) says what happens when.
+
+- **Used and read by the coordinator:** all of the code. An application without the encryption library, and one whose metrics fail, answered every request. The first one let requests of an enforced flow pass, as decided, and logged each of them. Strange cookies got past no check with Tomcat, Undertow and Jetty.
+- **Only from the reports of the developer:** that requests are not slower, and that an application in which Guardian fails in the background keeps getting new flows.
 
 ## Reviews with fresh eyes
 
