@@ -1,6 +1,6 @@
 # Contributing
 
-Guardian is four repositories. This one has the documentation of the whole product, its deployment and its examples.
+Guardian is four repositories. This one has its deployment, its examples, and **all documentation for the people who use Guardian**. The other three only explain how to work on their own code.
 
 ## Where a change belongs
 
@@ -9,6 +9,7 @@ Guardian is four repositories. This one has the documentation of the whole produ
 | Accounts, access, validation, publishing, or the delivery to SDKs | [guardian-server](https://github.com/Prottay-Ray/guardian-server) |
 | A screen | [guardian-console](https://github.com/Prottay-Ray/guardian-console) |
 | How requests are checked in an application | [guardian-java-sdk](https://github.com/Prottay-Ray/guardian-java-sdk) |
+| Anything that a user can notice, in any repository | The code there, **and the documentation in `docs/` here** |
 | A concept or rule that several of them share | `docs/specification.md` here, and the code there |
 | How to start, deploy, run or learn Guardian | Here |
 
@@ -38,9 +39,40 @@ docker compose --file examples/booking/compose.yaml build
 ./deploy/helm/test.sh
 ```
 
+## Documentation
+
+Everything that users read is in the folders of `docs/`. Each folder is a section of the website, and [sidebar.ts](website/src/sidebar.ts) has the order. Files directly in `docs/`, such as the specification, are for people who work on Guardian, and not on the website.
+
+- **Write plain Markdown** that begins with `# Title`. It has to look right on GitHub, on the website and for an agent. Link to other documents as files. Write notes as `> [!NOTE]`, and diagrams as `mermaid`.
+- **The first paragraph** says what the page is about. Search engines and the list for agents show it.
+- **A change is finished when its documentation is.** No version is released before both fit.
+- **The reference has to name what the code has.** `python3 .github/check_reference.py` compares settings, defaults, codes and metrics with the sources. It needs the variables from above, and runs on GitHub after each push and every night.
+
+Look at the website while you write. It needs Node and pnpm in the versions of [package.json](website/package.json):
+
+```bash
+cd website
+pnpm install
+pnpm dev
+```
+
+`pnpm build` also finds mistakes, such as a link that leads nowhere or a page that is missing in the menu.
+
+### Pictures
+
+A script does what the tutorials say, in Google Chrome, and takes all pictures of the console in light and dark. So it also shows whether the tutorials still work. Run it before each release, and after a change of the console that a picture shows. It needs a new example with its usual ports free:
+
+```bash
+docker compose --file examples/booking/compose.yaml --profile monitoring up --detach --wait
+cd website
+node pictures/take.mjs
+```
+
+`node pictures/take.mjs customers showServices` only does the parts with these names. Afterwards, `docker compose --file examples/booking/compose.yaml --profile monitoring down --volumes` removes the example.
+
 ## Changes to a contract
 
-The server goes first, then the console and the SDK. A contract between two repositories is tested on both sides with shared examples, such as `hmac-vectors.json` of guardian-server. Copy such a file, never edit the copy. With the variables from above, `python3 .github/check_shared_files.py` says whether all copies are the same.
+The server goes first, then the console and the SDK, and then the documentation here. A contract between two repositories is tested on both sides with shared examples, such as `hmac-vectors.json` of guardian-server. Copy such a file, never edit the copy. With the variables from above, `python3 .github/check_shared_files.py` says whether all copies are the same.
 
 The repositories also link to the documents of each other. Before you rename a file or a heading, or after it, `python3 .github/check_links_between_repositories.py` finds every link that no longer leads anywhere. It needs the same variables.
 
