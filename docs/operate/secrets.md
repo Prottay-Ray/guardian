@@ -41,6 +41,8 @@ Keep the old key as long as you keep backups from before step 3, because they ne
 
 Without the console, `POST /api/v1/master-keys/re-encrypt` does step 3, and `GET /api/v1/master-keys` shows how many credentials still use each key.
 
+For a script, `GET /api/v1/master-keys` says for each key how many `credentials` still need it, and in `removable` whether it can go.
+
 ### What to know about it
 
 The server does not start with a key that somebody could guess, such as one that repeats a few bytes, counts or is readable text, or with the same key under two IDs. The message says how to create one.

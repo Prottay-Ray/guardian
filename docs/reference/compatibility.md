@@ -31,5 +31,5 @@ So update [the server first](../operate/update.md), and the services whenever it
 | Images | Linux on amd64 and arm64 |
 | PostgreSQL and Redis of the server | [The versions in this guide](../operate/production.md#what-you-need) |
 | Kubernetes | 1.30 or later, with Helm 3 |
-| Browsers for the console | Current versions of Chrome, Edge, Firefox and Safari |
+| Browsers for the console | Current versions of Chrome, Edge, Firefox and Safari. For Safari, only the engine was tested, and not the app itself |
 | Identity providers | Everyone that speaks OpenID Connect. [Which ones we know](../operate/single-sign-on.md) |

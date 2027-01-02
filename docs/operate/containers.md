@@ -106,8 +106,8 @@ Set these on `guardian-server`:
   the value that the console itself gets, because the server is behind the console. Otherwise
   every request seems to come from the console itself, so all sign-ins share one rate limit, and
   neither `GUARDIAN_CONSOLE_NETWORKS` nor the allowed networks of a service see the real address.
-  guardian-server describes both, [the proxies](networks.md#behind-a-proxy)
-  and [the networks](networks.md#allowed-networks).
+  [Networks](networks.md) explains both, [the proxies](networks.md#behind-a-proxy)
+  and [the allowed networks](networks.md#allowed-networks).
 
 The image speaks plain HTTP, so put something in front of it that handles HTTPS, such as your load balancer or
 Ingress. **That part also has to send `Strict-Transport-Security`**, because the console does not. It tells browsers

@@ -64,6 +64,23 @@ An emailed link also needs the one-time code of 6 digits from the same email. Th
 - An administrator can change the email address of an account with `PATCH /api/v1/users/{id}`, and people cannot change their own. The sessions, agent tokens and password links of the account end, and the password stays. Somebody who was invited needs a new link. The address of a `linked` account follows the identity provider, so this is refused with 409 `CONFLICT`.
 - When an invitation went to a wrong address and a stranger already accepted it, do not change the address, because the stranger knows the password. Deactivate that account, and invite the person again.
 
+### People and their access
+
+| Request | What it does |
+|---|---|
+| `GET /api/v1/projects/{projectId}/members` | Lists the people who were added to the project |
+| `PUT …/members/{userId}` | Adds somebody, or changes their level, with `accessLevel`: `VIEWER`, `EDITOR` or `MANAGER` |
+| `DELETE …/members/{userId}` | Removes somebody |
+| `GET /api/v1/projects/{projectId}/access` | Lists everybody who can see the project, and why |
+
+The same requests exist under `/api/v1/flows/{flowId}`, for a single flow. All of them need the level Manager there.
+
+`members` only has the people who were added in this place. `access` has everybody, each with the level that counts and with all reasons for it in `grants`: `ADMINISTRATOR`, `PROJECT` for access to the project, and `FLOW` for access to the flow itself. To take the access away from somebody, remove each of these reasons.
+
+### Checking a flow
+
+`POST /api/v1/editor-sessions/{id}/validate` says what would stop the working copy from being finalized, and changes nothing. The answer has `valid`, `errors` and `warnings`. Each of them has a [code](error-codes.md), a message, and the stage and field it is about.
+
 ### Trying out a flow
 
 | Request | Tries |
@@ -133,6 +150,23 @@ New runs only use a version when every connected instance of every service in it
 - `POST …/start` needs the same access level as publishing. Instances that cannot use the version go on with the one from before, or refuse requests in `ENFORCE` when there is none. It changes nothing when the version has started.
 - `POST …/cancel` goes back to the setting from before, or removes it when there was none, with an entry in the history. A mode or switch that somebody made less strict in the meantime stays. When the version from before is no longer delivered, because the flow was off or ran for other audiences for a long time, it waits first too. When one of its services is inactive now, the answer is 422 `FLOW_INVALID`. After the start, the answer is 409 `ALREADY_STARTED`.
 - After Redis or all servers were down, Guardian first listens for 90 seconds, so that it does not miss an instance. `instancesKnown` is false until then. `start` works during this time too.
+
+## Who uses a service
+
+`GET /api/v1/services/{id}/usage` names all projects and flows that use a service, also those that the caller cannot open, because each of them can block its requests. Everybody who sees the service can ask.
+
+- `assigned` of a project is false when only earlier versions still use the service.
+- `visible` says whether the caller can open the project or flow. For a flow that they cannot open, `managers` names up to three people to ask. When it is empty, an administrator can help.
+- `settings` of a flow says where it is on with this service. `monitoredByService` is true when the mode is `ENFORCE`, but at least one connected instance only monitors, because of [its own configuration](../java-sdk/switch-off.md). It is also false when nothing is known about the instances.
+
+**A service that is still needed** cannot be deactivated or taken away from a project:
+
+| Answer | Why | What to do |
+|---|---|---|
+| 409 `SERVICE_IN_USE` | A flow that is on needs it. `flows` names them | Switch these flows off, or publish versions without the service |
+| 409 `SERVICE_STILL_DELIVERED` | Runs of earlier versions can still use it. `versions` names them | Wait, which can take up to 31 days, or send `evenIfDelivered` |
+
+With `evenIfDelivered` set to `true`, the service goes at once. Runs of these versions can then no longer use it, and nobody can go back to these versions without it. It is a field of `PATCH /api/v1/services/{id}`, and a parameter of `DELETE /api/v1/projects/{projectId}/services/{serviceId}`. It does not help against `SERVICE_IN_USE`.
 
 ## Connected instances
 

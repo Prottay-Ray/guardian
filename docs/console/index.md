@@ -24,4 +24,4 @@ A new installation shows four steps under **Projects**: add a service, connect i
 - **Nothing is lost while you edit.** Your work is kept every time you pause. See [saving and conflicts](build-a-flow.md#saving).
 - **Light, dark, or as the system:** choose under your name. It applies to this browser.
 - **Everything works with the keyboard alone, and on a phone.** On a small window, the editor shows the flow as a list.
-- It works in current versions of Chrome, Edge, Firefox and Safari.
+- It works in current versions of Chrome, Edge, Firefox and Safari. For Safari, we only tested the engine, and not the app itself.
