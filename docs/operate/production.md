@@ -136,12 +136,14 @@ A run of the booking example takes about 2 KB. It grows with the values that you
 
 ## Before the first real user
 
-- [ ] A backup of PostgreSQL was restored once, on another machine
-- [ ] The master key and the shared keys of the services are in a second safe place
-- [ ] A second administrator exists
-- [ ] Every stage that must not happen twice, such as a payment, has the sign **Counts exactly once** in the console
-- [ ] The audit log shows the real addresses of people, and not the one of the load balancer
-- [ ] `/metrics` cannot be reached from outside
-- [ ] Your monitoring has the [alerts of Guardian](monitoring.md), and one of them has reached somebody
-- [ ] A **new** instance of each service, with an empty disk, was started while guardian-server was stopped. On Kubernetes, delete a pod
-- [ ] Everybody who is on call knows [how to switch a flow off](incidents.md#when-a-flow-blocks-the-wrong-requests)
+| Make sure that | Because |
+|---|---|
+| A [backup](backup.md) of PostgreSQL was restored once, on another machine | A backup that nobody has tried may not work |
+| The [master key](secrets.md#the-master-key) and the shared keys of the services are in a second safe place | Without the master key, every service needs a new credential. Without the shared keys, every user has to start again |
+| There is a second administrator | One person can be on holiday, or lose their account |
+| Every stage that must not happen twice, such as a payment, says **Counts exactly once** in the console | With client-side storage, a client can send an older state again |
+| The audit log shows the real addresses of people, and not the one of the load balancer | Otherwise everybody shares the limit for wrong passwords, and [allowed networks](networks.md#allowed-networks) do not work |
+| Nobody can reach `/metrics` from outside | The numbers are only for your monitoring |
+| Your monitoring has the [alerts of Guardian](monitoring.md), and one of them has reached somebody | An alert that nobody gets does not help |
+| A **new** instance of each service, with an empty disk, started while guardian-server was stopped. On Kubernetes, delete a pod | Only then you know that your services find their [saved flows](#saved-flows) |
+| Everybody who is on call knows [how to switch a flow off](incidents.md#when-a-flow-blocks-the-wrong-requests) | A mistake in a flow blocks real users |
