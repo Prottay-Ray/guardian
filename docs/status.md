@@ -1,10 +1,10 @@
 # Status
 
-Updated on 2 January 2027, after the owner had tried the console and the SDK had a strict review. [roadmap.md](roadmap.md) says what 1.0 contains and why.
+Updated on 2 January 2027, after all documentation for users had moved into this repository. [roadmap.md](roadmap.md) says what 1.0 contains and why.
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `37fe89e`, guardian-console `3434646`, guardian-java-sdk `88018b4`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `b6678a8`, guardian-console `b967c41`, guardian-java-sdk `4bc7cd4`.
 
 | Part | State |
 |---|---|
@@ -82,7 +82,7 @@ About 30 statements of the specification were outdated or too short, and nine ru
 
 ## How the guides were tested
 
-- **All documentation for users moved into this repository on 2 January,** with new tutorials, recipes, a guide for the console and a complete reference. A script did what the tutorials say in the console, from the empty editor to going back to an earlier version, and took all pictures. The commands of all lessons but lesson 10 ran as they are written, only on other ports. The test of the example imports every recipe into a real server. Nobody else has followed the tutorials yet, and lesson 10 with a coding agent was only read
+- **All documentation for users moved into this repository on 2 January,** with new tutorials, recipes, a guide for the console and a complete reference. A script did what the tutorials say in the console, from the empty editor to going back to an earlier version, and took all pictures. The commands of all lessons but lesson 10 ran as they are written, only on other ports. The other repositories only keep what people need to change their code. Every night, GitHub compares the reference with the code, compiles the Java examples and imports every recipe into a real server. Nobody else has followed the tutorials yet, and lesson 10 with a coding agent was only read
 - **The website** was checked on all 87 pages in light, dark and the size of a phone. No page had an error, was too wide or broke a rule of WCAG 2.2 AA that a tool can find. Nobody has tried it with a screen reader. It is not public yet, because the owner first has to switch on GitHub Pages
 - [Protect your first service](start/first-service.md): done in a browser with a new application from Spring Initializr, on other ports. From the empty installation to the first blocked request took about 4 minutes
 - [Operations](operate/backup.md): a backup was restored to another database. There, a credential that had been revoked after the backup was active again, and a flow was back in *Enforce*. Both were found in the log with the command of the guide, and corrected. In an earlier round, a service signed in there with its old secret. The shared key was replaced in the three steps, with a cookie from before. The master key was replaced in the four steps while a service kept its secret. After an update with data, the release before was started again, and everybody could go on
