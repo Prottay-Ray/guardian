@@ -45,7 +45,7 @@ Everything that users read is in the folders of `docs/`. Each folder is a sectio
 
 - **Write plain Markdown** that begins with `# Title`. It has to look right on GitHub, on the website and for an agent. Link to other documents as files. Write notes as `> [!NOTE]`, and diagrams as `mermaid`.
 - **The first paragraph** says what the page is about. Search engines and the list for agents show it.
-- **A change is finished when its documentation is.** No version is released before both fit.
+- **A change is finished when its documentation is.** No version is released before both fit. After the release of 1.0.0, what users notice also goes to `CHANGELOG.md`, and not before.
 - **The reference has to name what the code has.** `python3 .github/check_reference.py` compares settings, defaults, codes and metrics with the sources. It needs the variables from above, and runs on GitHub after each push and every night.
 - **Java examples that are a whole class have to compile.** guardian-java-sdk tests this with `GUARDIAN_SOURCE="$PWD/../guardian" ./gradlew :guardian-spring-boot-starter-test:test --tests '*DocumentExamplesTest'`. It runs on GitHub at the same times.
 
