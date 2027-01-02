@@ -15,6 +15,7 @@ SHARED_WITH_SDK = (
     "expression-examples.json",
     "flow-check-examples.json",
     "flow-examples.json",
+    "flow-file-example.json",
     "hmac-vectors.json",
     "path-examples.json",
 )
