@@ -31,6 +31,7 @@ Add [alerts.yaml](alerts.yaml) to `rule_files` of Prometheus. With the Prometheu
 | `GuardianFlowsAreOld` | warning | A service has not heard from guardian-server for 10 minutes, or has no flows at all |
 | `GuardianEnforcedFlowCannotBeChecked` | critical | A service can use no version of a flow in *Enforce*, usually because its SDK is too old. It answers the stages with 503, or, when it cannot even tell which requests they are, lets them pass |
 | `GuardianSettingCannotBeRead` | critical | A service cannot read the setting of a flow, because its SDK is too old. It goes on with the last one, so the console cannot switch the flow off there |
+| `GuardianLetsRequestsPassUnchecked` | critical | Guardian fails in a service before it knows to which flow a request belongs, usually because of a library that does not fit. The requests pass, also those of enforced flows |
 | `GuardianVersionCannotBeUsed` | warning | A service goes on with an older version, often because its SDK is too old |
 | `GuardianServerIsDown` | critical | Nobody can change flows, and new instances of services without [saved flows](../../docs/production.md#saved-flows) do not start. Running services go on, and your users notice nothing. Change it to `warning` when all your services have saved flows |
 | `GuardianServerHasNoRedis` | warning | Nobody can sign in to the console, because guardian-server cannot use its Redis. Services still get their flows |

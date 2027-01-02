@@ -45,6 +45,13 @@ groups:
         annotations:
           summary: "{{ $labels.job }} can use no version of the enforced flow {{ $labels.flow }}"
           description: "With the effect unavailable, {{ $labels.instance }} answers its stages with 503. With unprotected, it lets their requests pass unchecked. Here it is {{ $labels.effect }}. Set the flow to Monitor or publish the version before, then update the SDK of the service. The log of the service says why."
+      - alert: GuardianLetsRequestsPassUnchecked
+        expr: sum by (job) (increase(guardian_requests_total{result="not_checked", reason="unavailable"}[10m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Guardian fails in {{ $labels.job }}, and requests pass unchecked"
+          description: "Requests of enforced flows pass too, because Guardian fails before it knows to which flow a request belongs. Usually a library of the service does not fit. The log of the service has the error. Go back to the release of the service before."
       - alert: GuardianVersionCannotBeUsed
         expr: guardian_unusable_versions{mode!="off", effect!="waiting"} unless guardian_unusable_versions{mode="enforce", effect=~"unavailable|unprotected"}
         for: 5m

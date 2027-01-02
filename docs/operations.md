@@ -51,6 +51,7 @@ These alerts cannot wait. The first three mean that your users have a problem no
 | `GuardianCannotUseRedis` | Check the Redis for runs, and the network between it and the service. Until it is back, enforced stages with server-side storage answer 503. Everything else works |
 | `GuardianDoesNotSaveRuns` | Look into the log of the service. Usually Redis answered too late, or a cookie would have been too large |
 | `GuardianEnforcedFlowCannotBeChecked` | Set the flow to *Monitor*, or publish the version before. Then update the SDK of the service. Its log says what it does not understand |
+| `GuardianLetsRequestsPassUnchecked` | Go back to the release of the service before. Its log has the error, usually a library in a version that does not fit. Until then, its flows protect nothing |
 | `GuardianSettingCannotBeRead` | Update the SDK of the service. The console cannot change this flow there until then, but [the service itself](#when-you-cannot-change-the-flow) can |
 | `GuardianServerIsDown` | Running services go on, but new instances only start with [saved flows](production.md#saved-flows). Until guardian-server is back, do not deploy or scale down services that have none |
 

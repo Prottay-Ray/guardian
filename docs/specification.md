@@ -261,7 +261,7 @@ A version is delivered when it has a stage in the calling service, and after new
 | guardian-server is down or slow | None. No request waits for it, and the last configuration stays in use |
 | Redis is down | Only stages that use it are affected. `ENFORCE` answers 503 for them. Everything else continues, also flows with only `CLIENT` |
 | Redis is slow | Short time limits. After repeated failures, Guardian stops asking for a moment, so that requests do not pile up |
-| Guardian itself has a defect | `MONITOR` and `CONTEXT_ONLY` let the request pass. `ENFORCE` answers 503, only for a request that belongs to a stage |
+| Guardian itself has a defect, or a library does not fit | Before the flows are asked, the request passes in every mode, and is logged and counted. Nothing that the client sends can cause this. While a flow is asked, or once the request is known to belong to one, `ENFORCE` answers 503 and the other modes let it pass. After the handler, the response of the application is always sent |
 | Somebody sends a request that is expensive to check | An expression can read only a limited amount of text, and then counts as failed. The limit is a count and not a time, so the same request always gets the same answer |
 | The cookies of a user get too large | Guardian does not set a cookie that would bring the headers near the limit of the web server. The flow has to be started again, and the application stays reachable |
 | Somebody starts very many runs | With `CLIENT`, nothing is stored. With `SERVER`, a run is stored only after the handler of the application succeeded, its size is limited, and it always expires |

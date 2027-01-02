@@ -310,7 +310,7 @@
       "id": 6,
       "type": "timeseries",
       "title": "Requests by result",
-      "description": "What flows say about requests. not_checked is a flow in the mode CONTEXT_ONLY",
+      "description": "What flows say about requests. not_checked is a flow in the mode CONTEXT_ONLY, or, with the flow unknown, a request that passed because Guardian failed",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
