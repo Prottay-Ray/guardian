@@ -1,6 +1,6 @@
 # Applications of every kind
 
-Most applications need nothing more than the [README](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/README.md) says. This page lists what we tried in real applications with Spring Boot 3.5 and 4, and what yours has to do.
+Most applications need nothing more than [Protect your first service](../start/first-service.md) says. This page lists what we tried in real applications with Spring Boot 3.5 and 4, and what yours has to do.
 
 | Your application has | Does it work? | What you have to do |
 |---|---|---|
