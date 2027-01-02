@@ -1,10 +1,9 @@
 ---
 import { SECTIONS } from '../sidebar';
-import { SITE, markdownPathOf } from '../lib/site';
+import { SITE, idOf, isDocument, markdownPathOf } from '../lib/site';
 
 const { entry } = Astro.locals.starlightRoute;
-const isDocument = entry.filePath?.startsWith('../docs/');
-const section = SECTIONS.find(({ pages }) => pages.includes(entry.id))?.label;
+const section = SECTIONS.find(({ pages }) => pages.some((page) => idOf(page) === entry.id))?.label;
 const markdown = markdownPathOf(entry.id);
 const question = encodeURIComponent(`Read ${SITE}${markdown} and help me with my questions about it.`);
 ---
@@ -13,7 +12,7 @@ const question = encodeURIComponent(`Read ${SITE}${markdown} and help me with my
 <div class="title">
   <h1 id="_top">{entry.data.title}</h1>
   {
-    isDocument && (
+    isDocument(entry.filePath) && (
       <page-actions class="print:hidden">
         <button type="button" data-copy={markdown}>
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">

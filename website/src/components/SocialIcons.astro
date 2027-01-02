@@ -1,0 +1,27 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { FIRST_DOCUMENT, isDocument, pathOf } from '../lib/site';
+
+const isReading = isDocument(Astro.locals.starlightRoute.entry.filePath);
+---
+
+<a class="docs" href={pathOf(FIRST_DOCUMENT)} aria-current={isReading ? 'true' : undefined}>Docs</a>
+<Default />
+
+<style>
+  .docs {
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.375rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .docs:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .docs[aria-current] {
+    color: var(--ink);
+  }
+</style>

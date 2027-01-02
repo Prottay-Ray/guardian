@@ -28,7 +28,7 @@ function firstParagraph(body: string): string | undefined {
  * right on GitHub and in an editor. Files directly in docs/ are for people who work on Guardian, and not on the website.
  */
 export function documents(): Loader {
-  const files = glob({ base: '../docs', pattern: '*/**/*.md' });
+  const files = glob({ base: '..', pattern: 'docs/*/**/*.md' });
   return {
     name: 'guardian-documents',
     load: (context) => {

@@ -2,13 +2,14 @@ import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { guardianMarkdown } from './src/lib/markdown';
-import { BASE, REPOSITORY, SITE, TAGLINE } from './src/lib/site';
+import { BASE, FIRST_DOCUMENT, REPOSITORY, SITE, TAGLINE, idOf, pathOf } from './src/lib/site';
 import { SECTIONS } from './src/sidebar';
 
 export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: 'always',
+  redirects: { '/docs': pathOf(FIRST_DOCUMENT) },
   markdown: { processor: unified({ remarkPlugins: [guardianMarkdown], smartypants: false }) },
   integrations: [
     starlight({
@@ -20,7 +21,7 @@ export default defineConfig({
       sidebar: SECTIONS.map(({ label, pages }, index) => ({
         label,
         collapsed: index > 0,
-        items: pages.map((slug) => (slug.includes('/') ? { slug } : { slug, label: 'Overview' })),
+        items: pages.map((page) => ({ slug: idOf(page), ...(!page.includes('/') && { label: 'Overview' }) })),
       })),
       routeMiddleware: './src/lib/route.ts',
       customCss: ['./src/styles/theme.css'],
@@ -50,6 +51,7 @@ export default defineConfig({
         Hero: './src/components/Hero.astro',
         Head: './src/components/Head.astro',
         PageTitle: './src/components/PageTitle.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         ThemeSelect: './src/components/ThemeSelect.astro',
         Footer: './src/components/Footer.astro',

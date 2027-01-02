@@ -1,10 +1,9 @@
 import { existsSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
-import { BASE, REPOSITORY } from './site';
+import { BASE, REPOSITORY, markdownPathOf } from './site';
 
 // The build starts in website/.
 const ROOT = resolve('..');
-const DOCS = resolve(ROOT, 'docs');
 
 /**
  * Where a link of a document leads. Documents link to each other as files, which works on GitHub and in an editor.
@@ -16,10 +15,10 @@ export function resolveLink(link: string, file: string, asMarkdown = false): str
   const target = resolve(dirname(file), path);
   if (!existsSync(target)) throw new Error(`${relative(ROOT, file)}: ${link} leads nowhere`);
   const hash = anchor ? `#${anchor}` : '';
-  const inDocs = relative(DOCS, target);
-  if (/^[^./][^/]*\/.*\.md$/.test(inDocs)) {
-    const slug = inDocs.replace(/\.md$/, '').replace(/\/index$/, '');
-    return asMarkdown ? `${BASE}/${slug}.md${hash}` : `${BASE}/${slug}/${hash}`;
+  const name = relative(ROOT, target);
+  if (/^docs\/[^/]+\/.*\.md$/.test(name)) {
+    const id = name.replace(/(\/index)?\.md$/, '');
+    return asMarkdown ? `${markdownPathOf(id)}${hash}` : `${BASE}/${id}/${hash}`;
   }
-  return `${REPOSITORY}/blob/main/${relative(ROOT, target)}${hash}`;
+  return `${REPOSITORY}/blob/main/${name}${hash}`;
 }

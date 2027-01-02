@@ -1,11 +1,10 @@
 ---
-import { BASE } from '../lib/site';
+import { BASE, HOME } from '../lib/site';
 ---
 
-<a href={`${BASE}/`} class="site-title">
+<a href={HOME} class="site-title">
   <img src={`${BASE}/favicon.svg`} alt="" width="28" height="28" />
   <span translate="no">Guardian</span>
-  <span class="part">Docs</span>
 </a>
 
 <style>
@@ -22,10 +21,5 @@ import { BASE } from '../lib/site';
   img {
     border-radius: 0.4rem;
     box-shadow: 0 0 0 1px rgb(255 255 255 / 16%);
-  }
-  .part {
-    color: var(--muted);
-    font-weight: 400;
-    margin-inline-start: -0.25rem;
   }
 </style>

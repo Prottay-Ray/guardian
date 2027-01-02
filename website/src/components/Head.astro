@@ -2,10 +2,9 @@
 import Default from '@astrojs/starlight/components/Head.astro';
 import mono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import sans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
-import { BASE, SITE, markdownPathOf } from '../lib/site';
+import { BASE, SITE, isDocument, markdownPathOf } from '../lib/site';
 
 const { entry } = Astro.locals.starlightRoute;
-const isDocument = entry.filePath?.startsWith('../docs/');
 ---
 
 {/* A browser decides about the transition before it has our style sheet, so this is in the page. */}
@@ -15,7 +14,7 @@ const isDocument = entry.filePath?.startsWith('../docs/');
 <meta property="og:image" content={`${SITE}${BASE}/social-preview.png`} />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="text/plain" href={`${BASE}/llms.txt`} title="All pages, for agents" />
-{isDocument && <link rel="alternate" type="text/markdown" href={markdownPathOf(entry.id)} title="This page as Markdown" />}
+{isDocument(entry.filePath) && <link rel="alternate" type="text/markdown" href={markdownPathOf(entry.id)} title="This page as Markdown" />}
 
 <script>
   // A table that is wider than the screen can be moved with the keyboard too.

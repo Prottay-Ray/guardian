@@ -8,11 +8,11 @@ Coding agents such as Claude Code, Codex and Cursor can read this documentation,
 |---|---|
 | [llms.txt](https://prottay-ray.github.io/guardian/llms.txt) | A list of all pages with one line about each. Begin here |
 | [llms-full.txt](https://prottay-ray.github.io/guardian/llms-full.txt) | All pages in one file |
-| Any page with `.md` | The page as Markdown, such as `https://prottay-ray.github.io/guardian/concepts/flows.md` |
+| Any page with `.md` | The page as Markdown, such as `https://prottay-ray.github.io/guardian/docs/concepts/flows.md` |
 
 Every page also has **Copy page** at the top, to paste it into a conversation.
 
-The same files are in [the repository](https://github.com/Prottay-Ray/guardian/tree/main/docs), so an agent can also clone it and read them there. The website is not public yet. Until it is, use the repository.
+The same files are in [the repository](https://github.com/Prottay-Ray/guardian/tree/main/docs), so an agent can also clone it and read them there.
 
 ## Tell it about Guardian in your repository
 

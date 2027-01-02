@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { resolve } from 'node:path';
 import { SECTIONS } from '../sidebar';
 import { resolveLink } from './links';
-import { SITE, TAGLINE, markdownPathOf } from './site';
+import { BASE, SITE, TAGLINE, idOf, markdownPathOf } from './site';
 
 type Document = CollectionEntry<'docs'>;
 
@@ -32,9 +32,9 @@ export async function inOrder(): Promise<{ label: string; about: string; documen
   const sections = SECTIONS.map(({ pages, ...section }) => ({
     ...section,
     documents: pages.map((page) => {
-      const document = documents.get(page);
+      const document = documents.get(idOf(page));
       if (!document) throw new Error(`src/sidebar.ts names ${page}, which does not exist`);
-      documents.delete(page);
+      documents.delete(document.id);
       return document;
     }),
   }));
@@ -54,7 +54,7 @@ export async function overview(): Promise<string> {
   return [
     '# Guardian',
     `> ${TAGLINE}`,
-    `Every page of this documentation is also there as Markdown: add \`.md\` to its address, without the slash at the end. [One file with all pages](${SITE}${markdownPathOf('llms-full').replace('.md', '.txt')}) is much longer, so read single pages when you can.`,
+    `Every page of this documentation is also there as Markdown: add \`.md\` to its address, without the slash at the end. [One file with all pages](${SITE}${BASE}/llms-full.txt) is much longer, so read single pages when you can.`,
     ...sections,
   ].join('\n\n').concat('\n');
 }
