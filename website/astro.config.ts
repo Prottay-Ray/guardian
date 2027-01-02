@@ -15,7 +15,6 @@ export default defineConfig({
       title: 'Guardian',
       description: TAGLINE,
       favicon: '/favicon.svg',
-      lastUpdated: true,
       social: [{ icon: 'github', label: 'Guardian on GitHub', href: REPOSITORY }],
       // The section of the open page is always open.
       sidebar: SECTIONS.map(({ label, pages }, index) => ({

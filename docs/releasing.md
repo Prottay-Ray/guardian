@@ -68,22 +68,23 @@ It uses the ports 3000 and 8080. The [quickstart](start/quickstart.md) says how 
 ## Every release
 
 1. **Checks:** the newest commit on `main` is green in all four repositories, also *Everything together* here and the end-to-end tests of guardian-console.
-2. **Changelogs:** in each repository, rename `[Unreleased]` to the version and the date, such as `## [1.0.0] - 2027-01-31`, and add an empty `[Unreleased]` above. In this repository, also change the version in the places [below](#where-this-repository-names-a-version). Push it. *Everything together* here cannot get the new images yet, but it builds them from the sources, so it has to be green as well.
-3. **See whether the release would accept it,** in each repository. This prints the text of the release, or says what is missing:
+2. **Documentation:** take [all pictures again](../CONTRIBUTING.md#pictures), which also tries the tutorials in the console. Look at the pictures that changed, and push them.
+3. **Changelogs:** in each repository, rename `[Unreleased]` to the version and the date, such as `## [1.0.0] - 2027-01-31`, and add an empty `[Unreleased]` above. In this repository, also change the version in the places [below](#where-this-repository-names-a-version). Push it. *Everything together* here cannot get the new images yet, but it builds them from the sources, so it has to be green as well.
+4. **See whether the release would accept it,** in each repository. This prints the text of the release, or says what is missing:
 
    ```bash
    python3 .github/release_notes.py v1.0.0
    ```
 
-4. **Tag guardian-server,** signed with your key, and wait until its release has finished:
+5. **Tag guardian-server,** signed with your key, and wait until its release has finished:
 
    ```bash
    git tag -s v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
    ```
 
-5. **Tag guardian-console** with the same command.
-6. **Tag guardian-java-sdk** with the same command. When its release has finished, look at the files at [Maven Central](https://central.sonatype.com/publishing/deployments) and choose **Publish**. A version stays there forever, so read [the page of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md#every-release) first.
-7. **Tag this repository** with the same command. The release stops when the images of the version are missing or not public.
+6. **Tag guardian-console** with the same command.
+7. **Tag guardian-java-sdk** with the same command. When its release has finished, look at the files at [Maven Central](https://central.sonatype.com/publishing/deployments) and choose **Publish**. A version stays there forever, so read [the page of the SDK](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/releasing.md#every-release) first.
+8. **Tag this repository** with the same command. The release stops when the images of the version are missing or not public.
 
 ### Where this repository names a version
 
