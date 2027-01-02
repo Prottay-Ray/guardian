@@ -16,7 +16,7 @@ The SDK adds them to the metrics of your application, when it has the actuator. 
 | `guardian_redis_calls_seconds` | Summary | `result` | Time that requests wait for Redis |
 | `guardian_configuration_age_seconds` | Gauge | | Time since the flows were up to date. Infinite without any |
 | `guardian_configuration_refreshes_total` | Counter | `result`, `reason` | How often the service asked for changes |
-| `guardian_unusable_versions` | Gauge | `flow`, `flow_id`, `version`, `effect` | 1 for each version that the service cannot use |
+| `guardian_unusable_versions` | Gauge | `flow`, `flow_id`, `version`, `mode`, `effect` | 1 for each version that the service cannot use |
 | `guardian_unreadable_settings` | Gauge | `flow_id`, `effect` | 1 for each setting that the SDK is too old to read |
 | `guardian_keys` | Gauge | `key_id`, `fingerprint`, `active` | 1 for each key that the service accepts |
 | `guardian_refusals_dropped_total` | Counter | | Refused requests that a `FlowRefusalListener` missed |

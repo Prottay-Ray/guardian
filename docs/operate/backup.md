@@ -49,7 +49,7 @@ A backup brings the past back: **revoked credentials work again, people who left
    | Set the allowed networks | |
    | Publish the version and mode of each flow, above all those that were lowered to *Monitor* or switched off because they blocked the wrong requests | Your services get them within 30 seconds |
 
-   Credentials that were created after the backup are gone. The services with them get 401 and go on with the flows that they have, until you give them a new one. Versions that were finalized after it are gone too, so finalize them again from an exported file or a draft.
+   Credentials that were created after the backup are gone. The services with them get 401 and go on with the flows that they have, until you give them a new one. Versions that were finalized after it are gone too, so finalize them again from an exported file or a draft. Users who are in the middle of a flow with such a version have to start it again.
 5. Stop it, start the usual guardian-server and console with the restored database and an empty Redis, and look at **Services**: it shows which instances are connected.
 
 If nobody has the log, treat all credentials as stolen: rotate them, and go through the lists of people and flows with their teams.

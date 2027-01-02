@@ -7,7 +7,7 @@ Every property can also come from an environment variable, such as `GUARDIAN_CRE
 | `guardian.server-url` | required | Base URL of guardian-server |
 | `guardian.credential-id` | required | ID of the credential for this service and environment |
 | `guardian.credential-secret` | required | Its secret. Keep it out of files in version control |
-| `guardian.keys.<id>` | required | A key of 32 random bytes in Base64. The ID can have letters, digits, `_` and `-`, such as `k1` |
+| `guardian.keys.<id>` | required | A key of 32 random bytes in Base64, from `openssl rand -base64 32`. The application does not start with one that is easy to guess, such as readable text. The ID can have letters, digits, `_` and `-`, such as `k1` |
 | `guardian.active-key-id` | the only key | The key for new cookies, while there is more than one. [Decision 21](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/decisions.md#21-shared-keys) says how to change keys |
 | `guardian.service-name` | `spring.application.name` | Name of this service in the console |
 | `guardian.audience-id` | none | Separates teams that share an environment. Production ignores it |

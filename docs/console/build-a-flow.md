@@ -25,7 +25,7 @@ The editor has the services on the left, the flow in the middle, and the setting
 
 ## Match the request
 
-*Which request belongs to this stage?* Choose the method and the path. Write `{}` for a part that changes, such as `/trips/{}/payment`.
+*Which request belongs to this stage?* Choose the method and the path. Write `{}` for a part that changes, such as `/trips/{}/payment`. `{id}`, `:id`, `<id>` and `*` mean the same here, and the field shows what it understood.
 
 **Conditions** tell requests apart that share a method and a path, by a query parameter, a header, a cookie or a field of the body.
 
@@ -54,7 +54,7 @@ For a lookup, both sides name the same value. At the stage before, **Add a group
 - **Earliest and latest after the previous stage** limit the time. Without a latest time, it is the time that the stage before keeps the run.
 - **Can repeat** allows the stage several times, and **At most** limits it. With client-side storage, this limit is not exact.
 - **Request check** has to be true before your code runs. Each row compares a value of the request with the context or a fixed value. The form offers the parts of the path that change, too.
-- **Response check** decides whether the step counts. Without one, every status below 400 counts.
+- **Response check** decides whether the step counts. Without one, every status below 400 counts. With one, **only the check decides**. So with your first condition, the console also switches on **The status is from 200 to 299**. Leave it on, because otherwise an error can count too.
 
 **Expression** beside a form shows what it writes, and lets you [write your own](../reference/expressions.md).
 

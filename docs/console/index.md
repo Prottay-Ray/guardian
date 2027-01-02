@@ -22,6 +22,9 @@ A new installation shows four steps under **Projects**: add a service, connect i
 
 - **What you cannot do is not there.** Where you would look for it, a short text says who can do it.
 - **Nothing is lost while you edit.** Your work is kept every time you pause. See [saving and conflicts](build-a-flow.md#saving).
+- **You are signed out after 30 minutes without use,** and after 24 hours at the latest. Two minutes before the 30 minutes are over, the console asks whether you are still there.
+- **Some actions ask again who you are,** such as creating a credential. With single sign-on, this opens a new tab, and what you entered stays.
+- **Times are in the time zone of your browser.** Point at one to see it in UTC, as in the logs of a server.
 - **Light, dark, or as the system:** choose under your name. It applies to this browser.
-- **Everything works with the keyboard alone, and on a phone.** On a small window, the editor shows the flow as a list.
+- **Everything works with the keyboard alone, and on a phone.** On a small window, the editor shows the flow as a list. [Accessibility](https://github.com/Prottay-Ray/guardian-console/blob/main/docs/accessibility.md) has our review with WCAG 2.2 AA.
 - It works in current versions of Chrome, Edge, Firefox and Safari. For Safari, we only tested the engine, and not the app itself.

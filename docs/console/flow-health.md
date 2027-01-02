@@ -14,11 +14,14 @@ A flow can be published and still protect nothing, for example because of a mist
 | **No instance is connected** | The service does not run, or has no [credential](services.md#create-a-credential) for this environment |
 | A service that **has no Redis** | A stage has server-side storage, and the service has [no Redis](../java-sdk/server-side-storage.md#set-up-redis). In *Enforce*, its requests are answered with 503 |
 | **Cannot use this version** | Usually the SDK is too old. The page says whether users are blocked now |
+| **Cannot read the setting** of this flow | The SDK is too old for it. **No change of this flow reaches the service, not even switching it off.** Update the SDK there. Until then, [switch the flow off in the service](../java-sdk/switch-off.md) if you have to |
 | A service that **only monitors this flow** | Somebody set [`guardian.monitored-flows`](../java-sdk/switch-off.md) in the service |
 
 Red means that it does not work, amber that something needs attention, and grey that nobody knows yet.
 
-The services report a first request within 5 minutes. After you changed the path or the service of a stage, it starts again.
+The log of a service names a version by its number and its ID. The page of the version has the same **ID of this version**.
+
+The first request of a stage shows within about 30 seconds. After you changed the path or the service of a stage, it starts again.
 
 ## Prove it
 

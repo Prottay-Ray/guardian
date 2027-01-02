@@ -24,6 +24,22 @@ So update [the server first](../operate/update.md), and the services whenever it
 
 [Applications of every kind](../java-sdk/applications.md) has Spring Security, proxies, CORS and more.
 
+### What stays the same in 1.x
+
+An application that works with 1.0 also works with every later 1.x, without a change to its code, its properties or its dashboards:
+
+| Stays the same | Can change in every version |
+|---|---|
+| Public classes and methods | Everything in a package called `internal`, and all of `guardian-core` |
+| Properties, their types and defaults | Names of beans |
+| Status and `code` of blocked requests | Texts in the log and in exceptions |
+| Names and labels of the metrics, and the health | The form of cookies and of keys in Redis. The versions of 1.x understand each other |
+| [The flow file](flow-file.md) | |
+
+**New values can come.** So a `switch` over the reasons of a refusal needs a `default`, and a dashboard should not list all of them. [Decision 37](https://github.com/Prottay-Ray/guardian-java-sdk/blob/main/docs/decisions.md#37-what-stays-the-same-in-1x) has the details.
+
+Each library is published with a list of what it contains (SBOM, in the format of CycloneDX). For Java modules, the names are `io.github.prottayray.guardian.core`, `io.github.prottayray.guardian.spring` and `io.github.prottayray.guardian.spring.test`.
+
 ## Where Guardian runs
 
 | What | Works with |

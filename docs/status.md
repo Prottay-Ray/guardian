@@ -4,7 +4,7 @@ Updated on 2 January 2027, after all documentation for users had moved into this
 
 ## What works today
 
-Tested together with the booking example, the smoke test and the Helm chart: guardian-server `b6678a8`, guardian-console `b967c41`, guardian-java-sdk `4bc7cd4`.
+Tested together with the booking example, the smoke test and the Helm chart: guardian-server `6639d30`, guardian-console `f0f986d`, guardian-java-sdk `7d633fb`.
 
 | Part | State |
 |---|---|
