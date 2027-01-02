@@ -89,7 +89,7 @@
   --sl-text-h2: 1.4375rem;
   --sl-text-h3: 1.1875rem;
   --sl-text-h4: 1rem;
-  --sl-content-width: 48rem;
+  --sl-content-width: 52rem;
   --sl-sidebar-width: 17rem;
 }
 
@@ -120,6 +120,8 @@
   }
 
   & table {
+    width: fit-content;
+    max-width: 100%;
     border: 1px solid var(--line);
     border-radius: 0.5rem;
     font-size: 0.875rem;
@@ -259,6 +261,27 @@ site-search button {
   & .right-group .social-icons {
     @media (max-width: 50rem) {
       display: none;
+    }
+  }
+}
+
+/* Starlight gives half of the free space to the column "On this page". The text needs it more. */
+@media (min-width: 72rem) {
+  :root[data-has-toc] {
+    --toc-width: 14rem;
+
+    & .right-sidebar-container {
+      width: var(--toc-width);
+    }
+
+    & .main-pane {
+      --sl-content-margin-inline: auto;
+      width: calc(100% - var(--toc-width));
+    }
+
+    & .right-sidebar-panel .sl-container {
+      width: auto;
+      max-width: calc(var(--toc-width) - 2 * var(--sl-sidebar-pad-x));
     }
   }
 }
