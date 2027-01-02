@@ -1,9 +1,11 @@
 import type { Blockquote, Image, Paragraph, Root, RootContent } from 'mdast';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
 import { visit } from 'unist-util-visit';
 import type { VFile } from 'vfile';
+import diagrams from '../diagrams.json';
 import { resolveLink } from './links';
 
 const ALERT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
@@ -17,6 +19,18 @@ const ALERTS: Record<string, [kind: string, title: string]> = {
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+/** The browser draws it. Its place has the right size from the beginning, once `pnpm diagrams` has measured it. */
+function diagram(source: string, file: string): RootContent {
+  const id = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const size = (diagrams as Record<string, number[]>)[id];
+  if (!size) console.warn(`${file} has a new diagram. Run pnpm diagrams, so that the text below it does not jump.`);
+  const style = size ? ` style="--width: ${size[0]}px; --ratio: ${size[0]} / ${size[1]}"` : '';
+  return {
+    type: 'html',
+    value: `<pre class="mermaid not-content" data-diagram="${id}"${style}>${escape(source)}</pre>`,
+  };
+}
 
 /** `> [!NOTE]` is how GitHub writes a note. */
 function turnIntoAside(quote: Blockquote): void {
@@ -65,11 +79,7 @@ export function guardianMarkdown() {
       } else if (node.type === 'blockquote') {
         turnIntoAside(node);
       } else if (node.type === 'code' && node.lang === 'mermaid' && parent && index !== undefined) {
-        const diagram: RootContent = {
-          type: 'html',
-          value: `<pre class="mermaid not-content">${escape(node.value)}</pre>`,
-        };
-        parent.children.splice(index, 1, diagram);
+        parent.children.splice(index, 1, diagram(node.value, file));
       } else if (node.type === 'image' && parent && index !== undefined && !node.data) {
         const images = withDarkTwin(node, file);
         parent.children.splice(index, 1, ...images);

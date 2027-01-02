@@ -3,6 +3,62 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
+/* Arial with the size of our font. So nothing moves when our font arrives. */
+@font-face {
+  font-family: 'Plex Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 100 500;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 501 900;
+  size-adjust: 96.2%;
+  ascent-override: 106.5%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Mono Fallback';
+  src: local('Courier New'), local('Liberation Mono');
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* Only the text changes from page to page. The bar at the top and the menu stay where they are. Head.astro turns it on. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.16s;
+  }
+  .page > header {
+    view-transition-name: bar;
+  }
+  .sidebar-pane {
+    view-transition-name: menu;
+  }
+
+  /* Sections of the menu open and close softly. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  .sidebar-content details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.18s ease,
+      content-visibility 0.18s allow-discrete;
+  }
+  .sidebar-content details[open]::details-content {
+    height: auto;
+  }
+}
+
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -58,8 +114,8 @@
 :root,
 :root[data-theme='light'],
 :root[data-theme='dark'] {
-  --sl-font: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --sl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sl-font: 'IBM Plex Sans Variable', 'Plex Fallback', ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, monospace;
   --sl-color-white: var(--ink);
   --sl-color-gray-1: var(--ink);
   --sl-color-gray-2: var(--ink);
@@ -205,8 +261,14 @@ pre.mermaid {
 /* Until it is drawn, the text of the diagram would jump. It is still there without JavaScript. */
 @media (scripting: enabled) {
   pre.mermaid:not([data-drawn]) {
-    min-height: 12rem;
     color: transparent;
+    font-size: 0;
+
+    &::before {
+      content: '';
+      width: min(100%, var(--width, 40rem));
+      aspect-ratio: var(--ratio, 4 / 1);
+    }
   }
 }
 

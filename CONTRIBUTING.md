@@ -59,6 +59,8 @@ pnpm dev
 
 `pnpm build` also finds mistakes, such as a link that leads nowhere or a page that is missing in the menu.
 
+After a change to a diagram, run `pnpm diagrams` too. It measures the diagrams, so that the text below them does not jump while they are drawn.
+
 ### Pictures
 
 A script does what the tutorials say, in Google Chrome, and takes all pictures of the console in light and dark. So it also shows whether the tutorials still work. Run it before each release, and after a change of the console that a picture shows. It needs a new example with its usual ports free:

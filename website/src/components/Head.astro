@@ -1,12 +1,17 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro';
+import mono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import sans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
 import { BASE, SITE, markdownPathOf } from '../lib/site';
 
 const { entry } = Astro.locals.starlightRoute;
 const isDocument = entry.filePath?.startsWith('../docs/');
 ---
 
+{/* A browser decides about the transition before it has our style sheet, so this is in the page. */}
+<style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <Default><slot /></Default>
+{[sans, mono].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
 <meta property="og:image" content={`${SITE}${BASE}/social-preview.png`} />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="text/plain" href={`${BASE}/llms.txt`} title="All pages, for agents" />
