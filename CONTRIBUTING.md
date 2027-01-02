@@ -47,6 +47,7 @@ Everything that users read is in the folders of `docs/`. Each folder is a sectio
 - **The first paragraph** says what the page is about. Search engines and the list for agents show it.
 - **A change is finished when its documentation is.** No version is released before both fit.
 - **The reference has to name what the code has.** `python3 .github/check_reference.py` compares settings, defaults, codes and metrics with the sources. It needs the variables from above, and runs on GitHub after each push and every night.
+- **Java examples that are a whole class have to compile.** guardian-java-sdk tests this with `GUARDIAN_SOURCE="$PWD/../guardian" ./gradlew :guardian-spring-boot-starter-test:test --tests '*DocumentExamplesTest'`. It runs on GitHub at the same times.
 
 Look at the website while you write. It needs Node and pnpm in the versions of [package.json](website/package.json):
 

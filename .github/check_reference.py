@@ -65,7 +65,7 @@ def properties(file: Path) -> dict[str, str | None]:
 
 def metrics(folder: Path) -> set[str]:
     """The metrics in the code, without the endings that Prometheus adds."""
-    files = (file.read_text("utf-8") for file in folder.rglob("*.java") if "/src/main/" in file.as_posix())
+    files = (file.read_text("utf-8") for file in folder.rglob("*.java") if "/src/main/" in file.resolve().as_posix())
     code = "".join(text for text in files if "io.micrometer.core" in text)
     return {name.replace(".", "_") for name in re.findall(r'"(guardian\.[a-z.]+)"', code)}
 
