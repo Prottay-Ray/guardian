@@ -19,7 +19,7 @@ export default defineConfig({
       // The section of the open page is always open.
       sidebar: SECTIONS.map(({ label, pages }, index) => ({
         label,
-        collapsed: index > 1,
+        collapsed: index > 0,
         items: pages.map((slug) => (slug.includes('/') ? { slug } : { slug, label: 'Overview' })),
       })),
       routeMiddleware: './src/lib/route.ts',
