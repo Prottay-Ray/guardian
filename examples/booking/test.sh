@@ -105,6 +105,12 @@ check_metrics() {
   echo "Metrics: everything that the dashboard and the alerts need is there"
 }
 
+check_recipes() {
+  docker compose run --rm --no-deps --volume "$PWD/check_recipes.py:/example/check_recipes.py:ro" \
+    --volume "$PWD/../../docs/recipes:/recipes:ro" --entrypoint python booking-setup /example/check_recipes.py \
+    2>"$work/recipes" || { cat "$work/recipes" >&2; fail "A recipe in docs/recipes is wrong"; }
+}
+
 change_mode() {
   docker compose run --rm --no-deps booking-setup --mode "$1" >/dev/null 2>&1 || fail "The mode cannot be changed"
 }
@@ -117,6 +123,8 @@ echo "The tests of the payment service pass without guardian-server"
 docker compose --profile monitoring down --volumes >/dev/null 2>&1
 docker compose up --detach --wait --wait-timeout 300 booking-service payment-service guardian-console prometheus >"$work/start" 2>&1 ||
   { tail -20 "$work/start" >&2; fail "The example did not start"; }
+
+check_recipes
 
 new_browser
 expect 409 "Pay without a booking" "$payments" '{"bookingId":"unknown","amount":40}'
